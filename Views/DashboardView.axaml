@@ -1,0 +1,116 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dg="clr-namespace:Avalonia.Controls;assembly=Avalonia.Controls.DataGrid"
+             xmlns:shapes="using:Avalonia.Controls.Shapes"
+             x:CompileBindings="False"
+             x:Class="Stage.Views.DashboardView">
+    <StackPanel Spacing="20">
+        <Grid ColumnDefinitions="*,*,*">
+            <Border Grid.Column="0" Classes="Card" Margin="0,0,10,0">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Chiffre d'affaires · mois" Classes="MetricLabel" />
+                    <TextBlock Text="{Binding MonthlyRevenue}" Classes="MetricValue" />
+                    <TextBlock Text="+8,4 % par rapport au mois dernier" Classes="PositiveNote" />
+                    <TextBlock Text="{Binding YearlyRevenue, StringFormat='Année : {0}'}" Classes="MutedNote" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="1" Classes="Card" Margin="5,0">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Créances en attente" Classes="MetricLabel" />
+                    <TextBlock Text="{Binding OutstandingAmount}" Classes="MetricValue" />
+                    <TextBlock Text="2 factures à régler" Classes="MutedNote" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Classes="Card" Margin="10,0,0,0">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="Trésorerie actuelle" Classes="MetricLabel" />
+                    <TextBlock Text="{Binding CashBalance}" Classes="MetricValue" />
+                    <TextBlock Text="Solde du compte principal" Classes="MutedNote" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Grid ColumnDefinitions="1.5*,*" ColumnSpacing="16">
+            <Border Grid.Column="0" Classes="Card">
+                <StackPanel Spacing="12">
+                    <StackPanel Spacing="3">
+                        <TextBlock Text="Évolution du chiffre d'affaires" Classes="SectionTitle" />
+                        <TextBlock Text="Montants mensuels · 2026" Classes="MutedNote" />
+                    </StackPanel>
+                    <Grid RowDefinitions="*,Auto" Height="190">
+                        <Grid Grid.Row="0" RowDefinitions="*,*,*,*" Classes="ChartGrid">
+                            <Border Grid.Row="0" Classes="ChartRule" />
+                            <Border Grid.Row="1" Classes="ChartRule" />
+                            <Border Grid.Row="2" Classes="ChartRule" />
+                            <Border Grid.Row="3" Classes="ChartRule" />
+                            <shapes:Path Data="M 4,118 C 48,108 65,92 100,98 S 155,65 194,76 S 255,38 292,55 S 355,24 410,30"
+                                         Classes="RevenueLine"
+                                         Stretch="Fill"
+                                         Margin="4,4,4,8" />
+                        </Grid>
+                        <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*,*,*" Margin="0,8,0,0">
+                            <TextBlock Grid.Column="0" Text="Jan" Classes="ChartLabel" />
+                            <TextBlock Grid.Column="1" Text="Fév" Classes="ChartLabel" />
+                            <TextBlock Grid.Column="2" Text="Mar" Classes="ChartLabel" />
+                            <TextBlock Grid.Column="3" Text="Avr" Classes="ChartLabel" />
+                            <TextBlock Grid.Column="4" Text="Mai" Classes="ChartLabel" />
+                            <TextBlock Grid.Column="5" Text="Juin" Classes="ChartLabel" />
+                        </Grid>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="1" Classes="Card">
+                <StackPanel Spacing="14">
+                    <StackPanel Spacing="3">
+                        <TextBlock Text="État des factures" Classes="SectionTitle" />
+                        <TextBlock Text="Répartition par statut" Classes="MutedNote" />
+                    </StackPanel>
+                    <StackPanel Spacing="14">
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Payées" Classes="ChartLabelStrong" />
+                                <TextBlock Grid.Column="1" Text="8" Classes="ChartLabelStrong" />
+                            </Grid>
+                            <ProgressBar Value="80" Maximum="100" Classes="BarPaid" />
+                        </StackPanel>
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="En attente" Classes="ChartLabelStrong" />
+                                <TextBlock Grid.Column="1" Text="2" Classes="ChartLabelStrong" />
+                            </Grid>
+                            <ProgressBar Value="35" Maximum="100" Classes="BarPending" />
+                        </StackPanel>
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Annulées" Classes="ChartLabelStrong" />
+                                <TextBlock Grid.Column="1" Text="1" Classes="ChartLabelStrong" />
+                            </Grid>
+                            <ProgressBar Value="15" Maximum="100" Classes="BarCancelled" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Border Classes="Card">
+            <StackPanel Spacing="12">
+                <TextBlock Text="Dernières factures" Classes="SectionTitle" />
+                <dg:DataGrid x:CompileBindings="False"
+                             ItemsSource="{Binding RecentInvoices}"
+                             AutoGenerateColumns="False"
+                             IsReadOnly="True"
+                             GridLinesVisibility="Horizontal"
+                             Height="160">
+                    <dg:DataGrid.Columns>
+                        <dg:DataGridTextColumn Header="N° Facture" Binding="{Binding Number}" Width="*" />
+                        <dg:DataGridTextColumn Header="Date" Binding="{Binding Date}" Width="*" />
+                        <dg:DataGridTextColumn Header="Client" Binding="{Binding Client}" Width="2*" />
+                        <dg:DataGridTextColumn Header="Montant TTC" Binding="{Binding Amount}" Width="*" />
+                        <dg:DataGridTextColumn Header="Statut" Binding="{Binding Status}" Width="*" />
+                    </dg:DataGrid.Columns>
+                </dg:DataGrid>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

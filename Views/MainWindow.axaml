@@ -1,0 +1,29 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shared="using:Stage.Views.Shared"
+        x:CompileBindings="False"
+        x:Class="Stage.Views.MainWindow"
+        Title="Gestion Financière"
+        MinWidth="960"
+        MinHeight="640">
+    <Grid ColumnDefinitions="240,*">
+        <shared:NavigationView Grid.Column="0" />
+
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="32" Spacing="20">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding CurrentPage.Title}" Classes="PageTitle" />
+                        <TextBlock Text="{Binding CurrentPage.Description}" Classes="Subtitle" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1"
+                               Text="2 novembre 2026"
+                               Classes="DateLabel"
+                               VerticalAlignment="Center" />
+                </Grid>
+
+                <ContentControl Content="{Binding CurrentPage}" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Window>

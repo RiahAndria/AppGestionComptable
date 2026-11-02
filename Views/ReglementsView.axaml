@@ -1,0 +1,66 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dg="clr-namespace:Avalonia.Controls;assembly=Avalonia.Controls.DataGrid"
+             x:CompileBindings="False"
+             x:Class="Stage.Views.ReglementsView">
+    <StackPanel Spacing="16">
+        <Border Classes="Card">
+            <StackPanel Spacing="14">
+                <StackPanel Spacing="3">
+                    <TextBlock Text="Historique des règlements" Classes="SectionTitle" />
+                    <TextBlock Text="Paiements reçus et factures associées" Classes="MutedNote" />
+                </StackPanel>
+                <dg:DataGrid x:CompileBindings="False"
+                             ItemsSource="{Binding Payments}"
+                             AutoGenerateColumns="False"
+                             IsReadOnly="True"
+                             GridLinesVisibility="Horizontal"
+                             Height="160">
+                    <dg:DataGrid.Columns>
+                        <dg:DataGridTextColumn Header="Date" Binding="{Binding Date}" Width="*" />
+                        <dg:DataGridTextColumn Header="Référence" Binding="{Binding Reference}" Width="*" />
+                        <dg:DataGridTextColumn Header="Facture" Binding="{Binding InvoiceNumber}" Width="*" />
+                        <dg:DataGridTextColumn Header="Client" Binding="{Binding Client}" Width="2*" />
+                        <dg:DataGridTextColumn Header="Mode de paiement" Binding="{Binding Method}" Width="*" />
+                        <dg:DataGridTextColumn Header="Montant" Binding="{Binding Amount}" Width="*" />
+                    </dg:DataGrid.Columns>
+                </dg:DataGrid>
+            </StackPanel>
+        </Border>
+
+        <Border Classes="Card">
+            <StackPanel Spacing="14">
+                <StackPanel Spacing="3">
+                    <TextBlock Text="Enregistrer un règlement" Classes="SectionTitle" />
+                    <TextBlock Text="Sélectionner une facture en attente et renseigner le paiement" Classes="MutedNote" />
+                </StackPanel>
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="12">
+                    <StackPanel Grid.Row="0" Grid.Column="0" Spacing="5">
+                        <TextBlock Text="Facture impayée" Classes="FieldLabel" />
+                        <ComboBox PlaceholderText="Sélectionner une facture">
+                            <ComboBoxItem Content="FAC-2026-013 · Dupont Conseil · 1 850,00 AR" />
+                            <ComboBoxItem Content="FAC-2026-012 · Studio Lenoir · 960,00 AR" />
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Grid.Row="0" Grid.Column="1" Spacing="5">
+                        <TextBlock Text="Montant versé" Classes="FieldLabel" />
+                        <TextBox PlaceholderText="0,00 AR" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="0" Spacing="5">
+                        <TextBlock Text="Date du règlement" Classes="FieldLabel" />
+                        <DatePicker />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="5">
+                        <TextBlock Text="Mode de paiement" Classes="FieldLabel" />
+                        <ComboBox PlaceholderText="Sélectionner un mode">
+                            <ComboBoxItem Content="Virement" />
+                            <ComboBoxItem Content="Carte bancaire" />
+                            <ComboBoxItem Content="Chèque" />
+                        </ComboBox>
+                    </StackPanel>
+                </Grid>
+                <Button Content="Valider le règlement" Classes="PrimaryButton" HorizontalAlignment="Right" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

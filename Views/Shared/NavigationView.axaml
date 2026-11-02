@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:CompileBindings="False"
+             x:Class="Stage.Views.Shared.NavigationView">
+    <Border Classes="Sidebar">
+        <Grid RowDefinitions="Auto,*,Auto">
+            <StackPanel Grid.Row="0" Margin="24,24,24,32" Spacing="4">
+                <TextBlock Text="Finances" Classes="BrandTitle" />
+                <TextBlock Text="Module de gestion" Classes="Subtitle" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Spacing="4" Margin="12,0">
+                <Button Content="Tableau de bord"
+                        Classes="MenuButton"
+                        Command="{Binding ShowDashboardCommand}" />
+                <Button Content="Facturation"
+                        Classes="MenuButton"
+                        Command="{Binding ShowFacturationCommand}" />
+                <Button Content="Règlements"
+                        Classes="MenuButton"
+                        Command="{Binding ShowReglementsCommand}" />
+                <Button Content="Comptabilité"
+                        Classes="MenuButton"
+                        Command="{Binding ShowComptabiliteCommand}" />
+            </StackPanel>
+
+            <Border Grid.Row="2" Classes="Profile">
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Border Classes="Avatar">
+                        <TextBlock Text="U" Classes="AvatarText" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center" Spacing="2">
+                        <TextBlock Text="Utilisateur Admin" Classes="ProfileName" />
+                        <TextBlock Text="Administrateur" Classes="ProfileRole" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

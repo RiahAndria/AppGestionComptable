@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dg="clr-namespace:Avalonia.Controls;assembly=Avalonia.Controls.DataGrid"
+             x:CompileBindings="False"
+             x:Class="Stage.Views.FacturationView">
+    <StackPanel Spacing="16">
+        <Border Classes="Card">
+            <StackPanel Spacing="14">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="3">
+                        <TextBlock Text="Factures" Classes="SectionTitle" />
+                        <TextBlock Text="Suivi des factures émises" Classes="MutedNote" />
+                    </StackPanel>
+                    <TextBox Grid.Column="1"
+                             Width="220"
+                             PlaceholderText="Rechercher une facture"
+                             Classes="SearchBox" />
+                </Grid>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Content="Toutes" Classes="FilterButtonSelected" />
+                    <Button Content="Payées" Classes="FilterButton" />
+                    <Button Content="En attente" Classes="FilterButton" />
+                    <Button Content="Annulées" Classes="FilterButton" />
+                </StackPanel>
+                <dg:DataGrid x:CompileBindings="False"
+                             ItemsSource="{Binding Invoices}"
+                             AutoGenerateColumns="False"
+                             IsReadOnly="True"
+                             GridLinesVisibility="Horizontal"
+                             Height="190">
+                    <dg:DataGrid.Columns>
+                        <dg:DataGridTextColumn Header="N° Facture" Binding="{Binding Number}" Width="*" />
+                        <dg:DataGridTextColumn Header="Date" Binding="{Binding Date}" Width="*" />
+                        <dg:DataGridTextColumn Header="Client" Binding="{Binding Client}" Width="2*" />
+                        <dg:DataGridTextColumn Header="Montant TTC" Binding="{Binding Amount}" Width="*" />
+                        <dg:DataGridTextColumn Header="Statut" Binding="{Binding Status}" Width="*" />
+                    </dg:DataGrid.Columns>
+                </dg:DataGrid>
+            </StackPanel>
+        </Border>
+
+        <Border Classes="Card">
+            <StackPanel Spacing="14">
+                <StackPanel Spacing="3">
+                    <TextBlock Text="Nouvelle facture" Classes="SectionTitle" />
+                    <TextBlock Text="Aperçu du formulaire de création" Classes="MutedNote" />
+                </StackPanel>
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="12">
+                    <StackPanel Grid.Row="0" Grid.Column="0" Spacing="5">
+                        <TextBlock Text="Client" Classes="FieldLabel" />
+                        <ComboBox PlaceholderText="Sélectionner un client">
+                            <ComboBoxItem Content="Atelier Martin" />
+                            <ComboBoxItem Content="Dupont Conseil" />
+                            <ComboBoxItem Content="Studio Lenoir" />
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Grid.Row="0" Grid.Column="1" Spacing="5">
+                        <TextBlock Text="Date d'émission" Classes="FieldLabel" />
+                        <DatePicker />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="0" Spacing="5">
+                        <TextBlock Text="Date d'échéance" Classes="FieldLabel" />
+                        <DatePicker />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="5">
+                        <TextBlock Text="Montant TTC" Classes="FieldLabel" />
+                        <TextBox PlaceholderText="0,00 AR" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Spacing="5">
+                        <TextBlock Text="Description" Classes="FieldLabel" />
+                        <TextBox PlaceholderText="Description des prestations" />
+                    </StackPanel>
+                </Grid>
+                <Button Content="Enregistrer la facture" Classes="PrimaryButton" HorizontalAlignment="Right" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>
