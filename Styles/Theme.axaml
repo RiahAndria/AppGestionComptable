@@ -24,13 +24,38 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="#0F172A" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="MinHeight" Value="42" />
         <Setter Property="Padding" Value="12,10" />
-        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Cursor" Value="Hand" />
     </Style>
     <Style Selector="Button.MenuButton:pointerover">
-        <Setter Property="Background" Value="#F4F6F9" />
+        <Setter Property="Background" Value="#F1F5F9" />
         <Setter Property="Foreground" Value="#2563EB" />
+        <Setter Property="BorderBrush" Value="#E2E8F0" />
+    </Style>
+    <Style Selector="Button.MenuButton.active">
+        <Setter Property="Background" Value="#EFF6FF" />
+        <Setter Property="Foreground" Value="#1D4ED8" />
+        <Setter Property="BorderBrush" Value="#DBEAFE" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Button.MenuButton.active:pointerover">
+        <Setter Property="Background" Value="#DBEAFE" />
+        <Setter Property="BorderBrush" Value="#BFDBFE" />
+    </Style>
+    <Style Selector="Button.MenuButton:pressed">
+        <Setter Property="Background" Value="#E2E8F0" />
+    </Style>
+    <Style Selector="Button.MenuButton.active:pressed">
+        <Setter Property="Background" Value="#BFDBFE" />
+    </Style>
+    <Style Selector="Button.MenuButton:focus">
+        <Setter Property="BorderBrush" Value="#93C5FD" />
     </Style>
     <Style Selector="Button.PrimaryButton">
         <Setter Property="Background" Value="#2563EB" />
@@ -160,6 +185,17 @@
     </Style>
     <Style Selector="TextBox.SearchBox">
         <Setter Property="Height" Value="32" />
+    </Style>
+    <Style Selector="TextBox, ComboBox, DatePicker">
+        <Setter Property="Background" Value="#FFFFFF" />
+        <Setter Property="Foreground" Value="#0F172A" />
+        <Setter Property="BorderBrush" Value="#CBD5E1" />
+    </Style>
+    <Style Selector="TextBox:pointerover, ComboBox:pointerover, DatePicker:pointerover">
+        <Setter Property="BorderBrush" Value="#94A3B8" />
+    </Style>
+    <Style Selector="TextBox:focus, ComboBox:focus, DatePicker:focus">
+        <Setter Property="BorderBrush" Value="#2563EB" />
     </Style>
     <Style Selector="DataGrid">
         <Setter Property="Background" Value="#FFFFFF" />

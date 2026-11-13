@@ -13,6 +13,14 @@ public partial class MainViewModel : ViewModelBase
         _currentPage = new DashboardViewModel();
     }
 
+    public bool IsDashboardActive => CurrentPage is DashboardViewModel;
+
+    public bool IsFacturationActive => CurrentPage is FacturationViewModel;
+
+    public bool IsReglementsActive => CurrentPage is ReglementsViewModel;
+
+    public bool IsComptabiliteActive => CurrentPage is ComptabiliteViewModel;
+
     [RelayCommand]
     private void ShowDashboard() => CurrentPage = new DashboardViewModel();
 
@@ -24,4 +32,12 @@ public partial class MainViewModel : ViewModelBase
 
     [RelayCommand]
     private void ShowComptabilite() => CurrentPage = new ComptabiliteViewModel();
+
+    partial void OnCurrentPageChanged(ViewModelBase value)
+    {
+        OnPropertyChanged(nameof(IsDashboardActive));
+        OnPropertyChanged(nameof(IsFacturationActive));
+        OnPropertyChanged(nameof(IsReglementsActive));
+        OnPropertyChanged(nameof(IsComptabiliteActive));
+    }
 }

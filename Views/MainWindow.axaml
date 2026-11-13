@@ -3,6 +3,7 @@
         xmlns:shared="using:Stage.Views.Shared"
         x:CompileBindings="False"
         x:Class="Stage.Views.MainWindow"
+        RequestedThemeVariant="Light"
         Title="Gestion Financière"
         MinWidth="960"
         MinHeight="640">
