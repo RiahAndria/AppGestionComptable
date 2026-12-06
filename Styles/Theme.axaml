@@ -102,6 +102,63 @@
     <Style Selector="Button.MenuButton:focus">
         <Setter Property="BorderBrush" Value="#93C5FD" />
     </Style>
+    <Style Selector="Button.NavCategory">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="#0F172A" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="MinHeight" Value="42" />
+        <Setter Property="Padding" Value="10,9" />
+        <Setter Property="CornerRadius" Value="7" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.NavCategory:pointerover">
+        <Setter Property="Background" Value="#F1F5F9" />
+        <Setter Property="Foreground" Value="#1D4ED8" />
+    </Style>
+    <Style Selector="Button.NavCategory.active">
+        <Setter Property="Background" Value="#EFF6FF" />
+        <Setter Property="Foreground" Value="#1D4ED8" />
+    </Style>
+    <Style Selector="Button.NavCategory:pressed">
+        <Setter Property="Background" Value="#E2E8F0" />
+    </Style>
+    <Style Selector="Button.NavPage">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="#475569" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="Padding" Value="10,7" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.NavPage:pointerover">
+        <Setter Property="Background" Value="#F1F5F9" />
+        <Setter Property="Foreground" Value="#1D4ED8" />
+    </Style>
+    <Style Selector="Button.NavPage.active">
+        <Setter Property="Background" Value="#EFF6FF" />
+        <Setter Property="Foreground" Value="#1D4ED8" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.NavCategoryIcon">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="#64748B" />
+    </Style>
+    <Style Selector="TextBlock.NavChevron">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="#64748B" />
+        <Setter Property="Margin" Value="8,0,2,0" />
+    </Style>
     <Style Selector="Button.PrimaryButton">
         <Setter Property="Background" Value="#2563EB" />
         <Setter Property="Foreground" Value="#FFFFFF" />

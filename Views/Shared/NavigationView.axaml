@@ -10,154 +10,198 @@
             </StackPanel>
 
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                <StackPanel Spacing="4" Margin="12,0">
-                    <TextBlock Text="TABLEAU DE BORD &amp; ANALYTIQUE"
-                               Classes="NavSectionTitle"
-                               Margin="12,8,0,6" />
-                    <Button Content="Tableau de bord"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsDashboardActive}"
-                            Command="{Binding ShowDashboardCommand}" />
+                <StackPanel Spacing="3" Margin="12,0">
+                    <StackPanel Spacing="2">
+                        <Button Classes="NavCategory"
+                                Classes.active="{Binding IsDashboardCategoryActive}"
+                                Command="{Binding ToggleDashboardGroupCommand}">
+                            <Grid ColumnDefinitions="22,*,Auto">
+                                <TextBlock Text="⌂" Classes="NavCategoryIcon" />
+                                <TextBlock Grid.Column="1" Text="Tableau de bord" />
+                                <TextBlock Grid.Column="2" Text="⌄"
+                                           IsVisible="{Binding IsDashboardGroupExpanded}"
+                                           Classes="NavChevron" />
+                                <TextBlock Grid.Column="2" Text="›"
+                                           IsVisible="{Binding IsDashboardGroupCollapsed}"
+                                           Classes="NavChevron" />
+                            </Grid>
+                        </Button>
+                        <StackPanel IsVisible="{Binding IsDashboardGroupExpanded}"
+                                    Margin="8,2,4,8" Spacing="2">
+                            <Button Content="Vue d’ensemble"
+                                    Classes="NavPage"
+                                    Classes.active="{Binding IsDashboardActive}"
+                                    Command="{Binding ShowDashboardCommand}" />
+                        </StackPanel>
+                    </StackPanel>
 
-                    <TextBlock Text="RÉFÉRENTIELS MÉTIERS"
-                               Classes="NavSectionTitle"
-                               Margin="12,18,0,6" />
-                    <Button Content="Clients"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsClientsActive}"
-                            Command="{Binding ShowClientsCommand}" />
-                    <Button Content="Fournisseurs"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsSuppliersActive}"
-                            Command="{Binding ShowSuppliersCommand}" />
-                    <Button Content="Fiche tiers"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsTierDetailsActive}"
-                            Command="{Binding ShowTierDetailsCommand}" />
-                    <Button Content="Articles &amp; services"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsArticlesActive}"
-                            Command="{Binding ShowArticlesCommand}" />
+                    <StackPanel Spacing="2">
+                        <Button Classes="NavCategory"
+                                Classes.active="{Binding IsReferencesCategoryActive}"
+                                Command="{Binding ToggleReferencesGroupCommand}">
+                            <Grid ColumnDefinitions="22,*,Auto">
+                                <TextBlock Text="◇" Classes="NavCategoryIcon" />
+                                <TextBlock Grid.Column="1" Text="Tiers &amp; Catalogue" />
+                                <TextBlock Grid.Column="2" Text="⌄"
+                                           IsVisible="{Binding IsReferencesGroupExpanded}"
+                                           Classes="NavChevron" />
+                                <TextBlock Grid.Column="2" Text="›"
+                                           IsVisible="{Binding IsReferencesGroupCollapsed}"
+                                           Classes="NavChevron" />
+                            </Grid>
+                        </Button>
+                        <StackPanel IsVisible="{Binding IsReferencesGroupExpanded}"
+                                    Margin="8,2,4,8" Spacing="2">
+                            <Button Content="Clients" Classes="NavPage"
+                                    Classes.active="{Binding IsClientsActive}"
+                                    Command="{Binding ShowClientsCommand}" />
+                            <Button Content="Fournisseurs" Classes="NavPage"
+                                    Classes.active="{Binding IsSuppliersActive}"
+                                    Command="{Binding ShowSuppliersCommand}" />
+                            <Button Content="Articles &amp; services" Classes="NavPage"
+                                    Classes.active="{Binding IsArticlesActive}"
+                                    Command="{Binding ShowArticlesCommand}" />
+                        </StackPanel>
+                    </StackPanel>
 
-                    <TextBlock Text="FACTURATION"
-                               Classes="NavSectionTitle"
-                               Margin="12,18,0,6" />
-                    <Button Content="Liste des factures"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsFacturationActive}"
-                            Command="{Binding ShowFacturationCommand}" />
-                    <Button Content="Éditeur de facture"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsInvoiceEditorActive}"
-                            Command="{Binding ShowInvoiceEditorCommand}" />
-                    <Button Content="Détail d’une facture"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsInvoiceDetailsActive}"
-                            Command="{Binding ShowInvoiceDetailsCommand}" />
-                    <Button Content="Avoirs"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsCreditNotesActive}"
-                            Command="{Binding ShowCreditNotesCommand}" />
-                    <Button Content="Factures d’acompte"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsAdvanceInvoicesActive}"
-                            Command="{Binding ShowAdvanceInvoicesCommand}" />
-                    <Button Content="Devis"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsQuotesActive}"
-                            Command="{Binding ShowQuotesCommand}" />
-                    <Button Content="Éditeur de devis"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsQuoteEditorActive}"
-                            Command="{Binding ShowQuoteEditorCommand}" />
-                    <Button Content="Contrats récurrents"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsRecurringContractsActive}"
-                            Command="{Binding ShowRecurringContractsCommand}" />
+                    <StackPanel Spacing="2">
+                        <Button Classes="NavCategory"
+                                Classes.active="{Binding IsBillingCategoryActive}"
+                                Command="{Binding ToggleBillingGroupCommand}">
+                            <Grid ColumnDefinitions="22,*,Auto">
+                                <TextBlock Text="▤" Classes="NavCategoryIcon" />
+                                <TextBlock Grid.Column="1" Text="Facturation" />
+                                <TextBlock Grid.Column="2" Text="⌄"
+                                           IsVisible="{Binding IsBillingGroupExpanded}"
+                                           Classes="NavChevron" />
+                                <TextBlock Grid.Column="2" Text="›"
+                                           IsVisible="{Binding IsBillingGroupCollapsed}"
+                                           Classes="NavChevron" />
+                            </Grid>
+                        </Button>
+                        <StackPanel IsVisible="{Binding IsBillingGroupExpanded}"
+                                    Margin="8,2,4,8" Spacing="2">
+                            <Button Content="Factures" Classes="NavPage"
+                                    Classes.active="{Binding IsFacturationActive}"
+                                    Command="{Binding ShowFacturationCommand}" />
+                            <Button Content="Avoirs" Classes="NavPage"
+                                    Classes.active="{Binding IsCreditNotesActive}"
+                                    Command="{Binding ShowCreditNotesCommand}" />
+                            <Button Content="Factures d’acompte" Classes="NavPage"
+                                    Classes.active="{Binding IsAdvanceInvoicesActive}"
+                                    Command="{Binding ShowAdvanceInvoicesCommand}" />
+                            <Button Content="Devis" Classes="NavPage"
+                                    Classes.active="{Binding IsQuotesActive}"
+                                    Command="{Binding ShowQuotesCommand}" />
+                            <Button Content="Contrats récurrents" Classes="NavPage"
+                                    Classes.active="{Binding IsRecurringContractsActive}"
+                                    Command="{Binding ShowRecurringContractsCommand}" />
+                        </StackPanel>
+                    </StackPanel>
 
-                    <TextBlock Text="PAIEMENTS &amp; TRÉSORERIE"
-                               Classes="NavSectionTitle"
-                               Margin="12,18,0,6" />
-                    <Button Content="Comptes de trésorerie"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsTreasuryAccountsActive}"
-                            Command="{Binding ShowTreasuryAccountsCommand}" />
-                    <Button Content="Liste des règlements"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsPaymentsActive}"
-                            Command="{Binding ShowPaymentsCommand}" />
-                    <Button Content="Saisie d’un règlement"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsPaymentEntryActive}"
-                            Command="{Binding ShowPaymentEntryCommand}" />
-                    <Button Content="Détail d’un règlement"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsPaymentDetailsActive}"
-                            Command="{Binding ShowPaymentDetailsCommand}" />
-                    <Button Content="Incidents de paiement"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsPaymentIncidentsActive}"
-                            Command="{Binding ShowPaymentIncidentsCommand}" />
+                    <StackPanel Spacing="2">
+                        <Button Classes="NavCategory"
+                                Classes.active="{Binding IsTreasuryCategoryActive}"
+                                Command="{Binding ToggleTreasuryGroupCommand}">
+                            <Grid ColumnDefinitions="22,*,Auto">
+                                <TextBlock Text="↔" Classes="NavCategoryIcon" />
+                                <TextBlock Grid.Column="1" Text="Paiements &amp; Trésorerie"
+                                           TextWrapping="Wrap" />
+                                <TextBlock Grid.Column="2" Text="⌄"
+                                           IsVisible="{Binding IsTreasuryGroupExpanded}"
+                                           Classes="NavChevron" />
+                                <TextBlock Grid.Column="2" Text="›"
+                                           IsVisible="{Binding IsTreasuryGroupCollapsed}"
+                                           Classes="NavChevron" />
+                            </Grid>
+                        </Button>
+                        <StackPanel IsVisible="{Binding IsTreasuryGroupExpanded}"
+                                    Margin="8,2,4,8" Spacing="2">
+                            <Button Content="Comptes de trésorerie" Classes="NavPage"
+                                    Classes.active="{Binding IsTreasuryAccountsActive}"
+                                    Command="{Binding ShowTreasuryAccountsCommand}" />
+                            <Button Content="Règlements" Classes="NavPage"
+                                    Classes.active="{Binding IsPaymentsActive}"
+                                    Command="{Binding ShowPaymentsCommand}" />
+                            <Button Content="Incidents de paiement" Classes="NavPage"
+                                    Classes.active="{Binding IsPaymentIncidentsActive}"
+                                    Command="{Binding ShowPaymentIncidentsCommand}" />
+                        </StackPanel>
+                    </StackPanel>
 
-                    <TextBlock Text="COMPTABILITÉ GÉNÉRALE"
-                               Classes="NavSectionTitle"
-                               Margin="12,18,0,6" />
-                    <Button Content="Plan comptable"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsAccountPlanActive}"
-                            Command="{Binding ShowAccountPlanCommand}" />
-                    <Button Content="Journaux comptables"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsJournalsActive}"
-                            Command="{Binding ShowJournalsCommand}" />
-                    <Button Content="Écritures comptables"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsAccountingEntriesActive}"
-                            Command="{Binding ShowAccountingEntriesCommand}" />
-                    <Button Content="Saisie d’écriture (OD)"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsEntryEditorActive}"
-                            Command="{Binding ShowEntryEditorCommand}" />
-                    <Button Content="Détail d’une écriture"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsEntryDetailsActive}"
-                            Command="{Binding ShowEntryDetailsCommand}" />
-                    <Button Content="Lettrage des comptes"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsLettrageActive}"
-                            Command="{Binding ShowLettrageCommand}" />
-                    <Button Content="États comptables"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsStatementsActive}"
-                            Command="{Binding ShowStatementsCommand}" />
+                    <StackPanel Spacing="2">
+                        <Button Classes="NavCategory"
+                                Classes.active="{Binding IsAccountingCategoryActive}"
+                                Command="{Binding ToggleAccountingGroupCommand}">
+                            <Grid ColumnDefinitions="22,*,Auto">
+                                <TextBlock Text="≡" Classes="NavCategoryIcon" />
+                                <TextBlock Grid.Column="1" Text="Comptabilité" />
+                                <TextBlock Grid.Column="2" Text="⌄"
+                                           IsVisible="{Binding IsAccountingGroupExpanded}"
+                                           Classes="NavChevron" />
+                                <TextBlock Grid.Column="2" Text="›"
+                                           IsVisible="{Binding IsAccountingGroupCollapsed}"
+                                           Classes="NavChevron" />
+                            </Grid>
+                        </Button>
+                        <StackPanel IsVisible="{Binding IsAccountingGroupExpanded}"
+                                    Margin="8,2,4,8" Spacing="2">
+                            <Button Content="Plan comptable" Classes="NavPage"
+                                    Classes.active="{Binding IsAccountPlanActive}"
+                                    Command="{Binding ShowAccountPlanCommand}" />
+                            <Button Content="Journaux" Classes="NavPage"
+                                    Classes.active="{Binding IsJournalsActive}"
+                                    Command="{Binding ShowJournalsCommand}" />
+                            <Button Content="Écritures" Classes="NavPage"
+                                    Classes.active="{Binding IsAccountingEntriesActive}"
+                                    Command="{Binding ShowAccountingEntriesCommand}" />
+                            <Button Content="Lettrage" Classes="NavPage"
+                                    Classes.active="{Binding IsLettrageActive}"
+                                    Command="{Binding ShowLettrageCommand}" />
+                            <Button Content="États comptables" Classes="NavPage"
+                                    Classes.active="{Binding IsStatementsActive}"
+                                    Command="{Binding ShowStatementsCommand}" />
+                        </StackPanel>
+                    </StackPanel>
 
-                    <TextBlock Text="ADMINISTRATION &amp; PARAMÈTRES"
-                               Classes="NavSectionTitle"
-                               Margin="12,18,0,6" />
-                    <Button Content="Paramètres de la structure"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsStructureActive}"
-                            Command="{Binding ShowStructureCommand}" />
-                    <Button Content="Utilisateurs &amp; rôles"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsUsersRolesActive}"
-                            Command="{Binding ShowUsersRolesCommand}" />
-                    <Button Content="Journal d’audit"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsAuditActive}"
-                            Command="{Binding ShowAuditCommand}" />
-                    <Button Content="Exercices &amp; périodes"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsFiscalPeriodsActive}"
-                            Command="{Binding ShowFiscalPeriodsCommand}" />
-                    <Button Content="Séquences de numérotation"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsNumberingActive}"
-                            Command="{Binding ShowNumberingCommand}" />
-                    <Button Content="Taxes &amp; paiements"
-                            Classes="MenuButton"
-                            Classes.active="{Binding IsTaxesPaymentsActive}"
-                            Command="{Binding ShowTaxesPaymentsCommand}" />
+                    <StackPanel Spacing="2" Margin="0,14,0,0">
+                        <Button Classes="NavCategory"
+                                Classes.active="{Binding IsAdministrationCategoryActive}"
+                                Command="{Binding ToggleAdministrationGroupCommand}">
+                            <Grid ColumnDefinitions="22,*,Auto">
+                                <TextBlock Text="⚙" Classes="NavCategoryIcon" />
+                                <TextBlock Grid.Column="1" Text="Paramètres &amp; Administration"
+                                           TextWrapping="Wrap" />
+                                <TextBlock Grid.Column="2" Text="⌄"
+                                           IsVisible="{Binding IsAdministrationGroupExpanded}"
+                                           Classes="NavChevron" />
+                                <TextBlock Grid.Column="2" Text="›"
+                                           IsVisible="{Binding IsAdministrationGroupCollapsed}"
+                                           Classes="NavChevron" />
+                            </Grid>
+                        </Button>
+                        <StackPanel IsVisible="{Binding IsAdministrationGroupExpanded}"
+                                    Margin="8,2,4,8" Spacing="2">
+                            <Button Content="Paramètres de la structure" Classes="NavPage"
+                                    Classes.active="{Binding IsStructureActive}"
+                                    Command="{Binding ShowStructureCommand}" />
+                            <Button Content="Utilisateurs &amp; rôles" Classes="NavPage"
+                                    Classes.active="{Binding IsUsersRolesActive}"
+                                    Command="{Binding ShowUsersRolesCommand}" />
+                            <Button Content="Journal d’audit" Classes="NavPage"
+                                    Classes.active="{Binding IsAuditActive}"
+                                    Command="{Binding ShowAuditCommand}" />
+                            <Button Content="Exercices &amp; périodes" Classes="NavPage"
+                                    Classes.active="{Binding IsFiscalPeriodsActive}"
+                                    Command="{Binding ShowFiscalPeriodsCommand}" />
+                            <Button Content="Séquences de numérotation" Classes="NavPage"
+                                    Classes.active="{Binding IsNumberingActive}"
+                                    Command="{Binding ShowNumberingCommand}" />
+                            <Button Content="Taxes &amp; paiements" Classes="NavPage"
+                                    Classes.active="{Binding IsTaxesPaymentsActive}"
+                                    Command="{Binding ShowTaxesPaymentsCommand}" />
+                        </StackPanel>
+                    </StackPanel>
                 </StackPanel>
             </ScrollViewer>
 

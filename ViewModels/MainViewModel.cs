@@ -1,10 +1,13 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using System.Collections.Generic;
 
 namespace Stage.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {
+    private readonly HashSet<string> _manuallyExpandedGroups = [];
+
     [ObservableProperty]
     private ViewModelBase _currentPage;
 
@@ -19,6 +22,59 @@ public partial class MainViewModel : ViewModelBase
     public bool IsLoginVisible => !IsAuthenticated;
 
     public bool IsDashboardActive => CurrentPage is DashboardViewModel;
+
+    public bool IsDashboardCategoryActive => IsDashboardActive;
+
+    public bool IsDashboardGroupExpanded =>
+        IsDashboardCategoryActive || _manuallyExpandedGroups.Contains("dashboard");
+
+    public bool IsDashboardGroupCollapsed => !IsDashboardGroupExpanded;
+
+    public bool IsReferencesCategoryActive =>
+        IsClientsActive || IsSuppliersActive || IsTierDetailsActive || IsArticlesActive;
+
+    public bool IsReferencesGroupExpanded =>
+        IsReferencesCategoryActive || _manuallyExpandedGroups.Contains("references");
+
+    public bool IsReferencesGroupCollapsed => !IsReferencesGroupExpanded;
+
+    public bool IsBillingCategoryActive =>
+        IsFacturationActive || IsInvoiceEditorActive || IsInvoiceDetailsActive ||
+        IsCreditNotesActive || IsAdvanceInvoicesActive || IsQuotesActive ||
+        IsQuoteEditorActive || IsRecurringContractsActive;
+
+    public bool IsBillingGroupExpanded =>
+        IsBillingCategoryActive || _manuallyExpandedGroups.Contains("billing");
+
+    public bool IsBillingGroupCollapsed => !IsBillingGroupExpanded;
+
+    public bool IsTreasuryCategoryActive =>
+        IsReglementsActive || IsTreasuryAccountsActive || IsPaymentsActive ||
+        IsPaymentEntryActive || IsPaymentDetailsActive || IsPaymentIncidentsActive;
+
+    public bool IsTreasuryGroupExpanded =>
+        IsTreasuryCategoryActive || _manuallyExpandedGroups.Contains("treasury");
+
+    public bool IsTreasuryGroupCollapsed => !IsTreasuryGroupExpanded;
+
+    public bool IsAccountingCategoryActive =>
+        IsComptabiliteActive || IsAccountPlanActive || IsJournalsActive ||
+        IsAccountingEntriesActive || IsEntryEditorActive || IsEntryDetailsActive ||
+        IsLettrageActive || IsStatementsActive;
+
+    public bool IsAccountingGroupExpanded =>
+        IsAccountingCategoryActive || _manuallyExpandedGroups.Contains("accounting");
+
+    public bool IsAccountingGroupCollapsed => !IsAccountingGroupExpanded;
+
+    public bool IsAdministrationCategoryActive =>
+        IsStructureActive || IsUsersRolesActive || IsAuditActive ||
+        IsFiscalPeriodsActive || IsNumberingActive || IsTaxesPaymentsActive;
+
+    public bool IsAdministrationGroupExpanded =>
+        IsAdministrationCategoryActive || _manuallyExpandedGroups.Contains("administration");
+
+    public bool IsAdministrationGroupCollapsed => !IsAdministrationGroupExpanded;
 
     public bool IsFacturationActive => CurrentPage is FacturationViewModel;
 
@@ -89,6 +145,25 @@ public partial class MainViewModel : ViewModelBase
 
     [RelayCommand]
     private void Logout() => IsAuthenticated = false;
+
+    [RelayCommand]
+    private void ToggleDashboardGroup() => ToggleGroup("dashboard", IsDashboardCategoryActive);
+
+    [RelayCommand]
+    private void ToggleReferencesGroup() => ToggleGroup("references", IsReferencesCategoryActive);
+
+    [RelayCommand]
+    private void ToggleBillingGroup() => ToggleGroup("billing", IsBillingCategoryActive);
+
+    [RelayCommand]
+    private void ToggleTreasuryGroup() => ToggleGroup("treasury", IsTreasuryCategoryActive);
+
+    [RelayCommand]
+    private void ToggleAccountingGroup() => ToggleGroup("accounting", IsAccountingCategoryActive);
+
+    [RelayCommand]
+    private void ToggleAdministrationGroup() =>
+        ToggleGroup("administration", IsAdministrationCategoryActive);
 
     [RelayCommand]
     private void ShowDashboard() => CurrentPage = CreateDashboard();
@@ -192,6 +267,7 @@ public partial class MainViewModel : ViewModelBase
 
     partial void OnCurrentPageChanged(ViewModelBase value)
     {
+        _manuallyExpandedGroups.Clear();
         OnPropertyChanged(nameof(IsDashboardActive));
         OnPropertyChanged(nameof(IsFacturationActive));
         OnPropertyChanged(nameof(IsReglementsActive));
@@ -225,6 +301,7 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsEntryDetailsActive));
         OnPropertyChanged(nameof(IsLettrageActive));
         OnPropertyChanged(nameof(IsStatementsActive));
+        NotifyNavigationGroupProperties();
     }
 
     partial void OnIsAuthenticatedChanged(bool value)
@@ -246,6 +323,43 @@ public partial class MainViewModel : ViewModelBase
 
     private void ShowFinancePage(FinancePage page) =>
         CurrentPage = new FinancePageViewModel(page, ShowFinancePage, ShowBusinessPage);
+
+    private void ToggleGroup(string group, bool isActive)
+    {
+        if (isActive)
+        {
+            return;
+        }
+
+        if (!_manuallyExpandedGroups.Add(group))
+        {
+            _manuallyExpandedGroups.Remove(group);
+        }
+
+        NotifyNavigationGroupProperties();
+    }
+
+    private void NotifyNavigationGroupProperties()
+    {
+        OnPropertyChanged(nameof(IsDashboardCategoryActive));
+        OnPropertyChanged(nameof(IsDashboardGroupExpanded));
+        OnPropertyChanged(nameof(IsDashboardGroupCollapsed));
+        OnPropertyChanged(nameof(IsReferencesCategoryActive));
+        OnPropertyChanged(nameof(IsReferencesGroupExpanded));
+        OnPropertyChanged(nameof(IsReferencesGroupCollapsed));
+        OnPropertyChanged(nameof(IsBillingCategoryActive));
+        OnPropertyChanged(nameof(IsBillingGroupExpanded));
+        OnPropertyChanged(nameof(IsBillingGroupCollapsed));
+        OnPropertyChanged(nameof(IsTreasuryCategoryActive));
+        OnPropertyChanged(nameof(IsTreasuryGroupExpanded));
+        OnPropertyChanged(nameof(IsTreasuryGroupCollapsed));
+        OnPropertyChanged(nameof(IsAccountingCategoryActive));
+        OnPropertyChanged(nameof(IsAccountingGroupExpanded));
+        OnPropertyChanged(nameof(IsAccountingGroupCollapsed));
+        OnPropertyChanged(nameof(IsAdministrationCategoryActive));
+        OnPropertyChanged(nameof(IsAdministrationGroupExpanded));
+        OnPropertyChanged(nameof(IsAdministrationGroupCollapsed));
+    }
 
     private DashboardViewModel CreateDashboard() =>
         new(
