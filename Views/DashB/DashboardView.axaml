@@ -1,115 +1,179 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:dg="clr-namespace:Avalonia.Controls;assembly=Avalonia.Controls.DataGrid"
-             xmlns:shapes="using:Avalonia.Controls.Shapes"
              x:CompileBindings="False"
              x:Class="Stage.Views.DashboardView">
-    <StackPanel Spacing="20">
-        <Grid ColumnDefinitions="*,*,*">
-            <Border Grid.Column="0" Classes="Card" Margin="0,0,10,0">
-                <StackPanel Spacing="8">
-                    <TextBlock Text="Chiffre d'affaires · mois" Classes="MetricLabel" />
-                    <TextBlock Text="{Binding MonthlyRevenue}" Classes="MetricValue" />
-                    <TextBlock Text="+8,4 % par rapport au mois dernier" Classes="PositiveNote" />
-                    <TextBlock Text="{Binding YearlyRevenue, StringFormat='Année : {0}'}" Classes="MutedNote" />
+    <StackPanel Spacing="16">
+        <Border Classes="Card">
+            <StackPanel Spacing="10">
+                <TextBlock Text="Filtres globaux" Classes="SectionTitle" />
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10">
+                    <ComboBox PlaceholderText="Exercice comptable" />
+                    <DatePicker Grid.Column="1" />
+                    <DatePicker Grid.Column="2" />
+                    <ComboBox Grid.Column="3" PlaceholderText="Devise" />
+                </Grid>
+                <TextBlock Text="Sélectionnez un exercice, une période et une devise pour filtrer les indicateurs."
+                           Classes="MutedNote" />
+            </StackPanel>
+        </Border>
+
+        <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+            <Border Grid.Row="0" Grid.Column="0" Classes="Card">
+                <StackPanel Spacing="7">
+                    <TextBlock Text="Chiffre d’affaires facturé" Classes="MetricLabel" />
+                    <TextBlock Text="{Binding InvoicedRevenue}" Classes="MetricValue" />
                 </StackPanel>
             </Border>
-            <Border Grid.Column="1" Classes="Card" Margin="5,0">
-                <StackPanel Spacing="8">
-                    <TextBlock Text="Créances en attente" Classes="MetricLabel" />
-                    <TextBlock Text="{Binding OutstandingAmount}" Classes="MetricValue" />
-                    <TextBlock Text="2 factures à régler" Classes="MutedNote" />
+            <Border Grid.Row="0" Grid.Column="1" Classes="Card">
+                <StackPanel Spacing="7">
+                    <TextBlock Text="Montant encaissé" Classes="MetricLabel" />
+                    <TextBlock Text="{Binding CollectedAmount}" Classes="MetricValue" />
                 </StackPanel>
             </Border>
-            <Border Grid.Column="2" Classes="Card" Margin="10,0,0,0">
-                <StackPanel Spacing="8">
-                    <TextBlock Text="Trésorerie actuelle" Classes="MetricLabel" />
-                    <TextBlock Text="{Binding CashBalance}" Classes="MetricValue" />
-                    <TextBlock Text="Solde du compte principal" Classes="MutedNote" />
+            <Border Grid.Row="0" Grid.Column="2" Classes="Card">
+                <StackPanel Spacing="7">
+                    <TextBlock Text="Taux de recouvrement" Classes="MetricLabel" />
+                    <TextBlock Text="{Binding CollectionRate}" Classes="MetricValue" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Row="1" Grid.Column="0" Classes="Card">
+                <StackPanel Spacing="7">
+                    <TextBlock Text="Trésorerie totale disponible" Classes="MetricLabel" />
+                    <TextBlock Text="{Binding TreasuryTotal}" Classes="MetricValue" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Row="1" Grid.Column="1" Classes="Card">
+                <StackPanel Spacing="7">
+                    <TextBlock Text="Créances clients en retard" Classes="MetricLabel" />
+                    <TextBlock Text="{Binding OverdueReceivablesTotal}" Classes="MetricValue" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Row="1" Grid.Column="2" Classes="Card">
+                <StackPanel Spacing="7">
+                    <TextBlock Text="Dettes fournisseurs à échoir" Classes="MetricLabel" />
+                    <TextBlock Text="{Binding UpcomingPayablesTotal}" Classes="MetricValue" />
                 </StackPanel>
             </Border>
         </Grid>
 
-        <Grid ColumnDefinitions="1.5*,*" ColumnSpacing="16">
-            <Border Grid.Column="0" Classes="Card">
-                <StackPanel Spacing="12">
-                    <StackPanel Spacing="3">
-                        <TextBlock Text="Évolution du chiffre d'affaires" Classes="SectionTitle" />
-                        <TextBlock Text="Montants mensuels · 2026" Classes="MutedNote" />
-                    </StackPanel>
-                    <Grid RowDefinitions="*,Auto" Height="190">
-                        <Grid Grid.Row="0" RowDefinitions="*,*,*,*" Classes="ChartGrid">
-                            <Border Grid.Row="0" Classes="ChartRule" />
-                            <Border Grid.Row="1" Classes="ChartRule" />
-                            <Border Grid.Row="2" Classes="ChartRule" />
-                            <Border Grid.Row="3" Classes="ChartRule" />
-                            <shapes:Path Data="M 4,118 C 48,108 65,92 100,98 S 155,65 194,76 S 255,38 292,55 S 355,24 410,30"
-                                         Classes="RevenueLine"
-                                         Stretch="Fill"
-                                         Margin="4,4,4,8" />
-                        </Grid>
-                        <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*,*,*" Margin="0,8,0,0">
-                            <TextBlock Grid.Column="0" Text="Jan" Classes="ChartLabel" />
-                            <TextBlock Grid.Column="1" Text="Fév" Classes="ChartLabel" />
-                            <TextBlock Grid.Column="2" Text="Mar" Classes="ChartLabel" />
-                            <TextBlock Grid.Column="3" Text="Avr" Classes="ChartLabel" />
-                            <TextBlock Grid.Column="4" Text="Mai" Classes="ChartLabel" />
-                            <TextBlock Grid.Column="5" Text="Juin" Classes="ChartLabel" />
-                        </Grid>
-                    </Grid>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+            <Border Classes="Card">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Facturé vs encaissé — évolution mensuelle" Classes="SectionTitle" />
+                    <Border Background="#F8FAFC" MinHeight="150" CornerRadius="6">
+                        <TextBlock Text="Aucune donnée disponible pour le graphique."
+                                   Classes="MutedNote"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Border>
                 </StackPanel>
             </Border>
-
             <Border Grid.Column="1" Classes="Card">
-                <StackPanel Spacing="14">
-                    <StackPanel Spacing="3">
-                        <TextBlock Text="État des factures" Classes="SectionTitle" />
-                        <TextBlock Text="Répartition par statut" Classes="MutedNote" />
-                    </StackPanel>
-                    <StackPanel Spacing="14">
-                        <StackPanel Spacing="6">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Text="Payées" Classes="ChartLabelStrong" />
-                                <TextBlock Grid.Column="1" Text="8" Classes="ChartLabelStrong" />
-                            </Grid>
-                            <ProgressBar Value="80" Maximum="100" Classes="BarPaid" />
-                        </StackPanel>
-                        <StackPanel Spacing="6">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Text="En attente" Classes="ChartLabelStrong" />
-                                <TextBlock Grid.Column="1" Text="2" Classes="ChartLabelStrong" />
-                            </Grid>
-                            <ProgressBar Value="35" Maximum="100" Classes="BarPending" />
-                        </StackPanel>
-                        <StackPanel Spacing="6">
-                            <Grid ColumnDefinitions="*,Auto">
-                                <TextBlock Text="Annulées" Classes="ChartLabelStrong" />
-                                <TextBlock Grid.Column="1" Text="1" Classes="ChartLabelStrong" />
-                            </Grid>
-                            <ProgressBar Value="15" Maximum="100" Classes="BarCancelled" />
-                        </StackPanel>
-                    </StackPanel>
+                <StackPanel Spacing="10">
+                    <TextBlock Text="Produits vs charges — évolution mensuelle" Classes="SectionTitle" />
+                    <Border Background="#F8FAFC" MinHeight="150" CornerRadius="6">
+                        <TextBlock Text="Aucune donnée disponible pour le graphique."
+                                   Classes="MutedNote"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                    </Border>
                 </StackPanel>
             </Border>
         </Grid>
 
         <Border Classes="Card">
-            <StackPanel Spacing="12">
-                <TextBlock Text="Dernières factures" Classes="SectionTitle" />
-                <dg:DataGrid x:CompileBindings="False"
-                             ItemsSource="{Binding RecentInvoices}"
-                             AutoGenerateColumns="False"
-                             IsReadOnly="True"
-                             GridLinesVisibility="Horizontal"
-                             Height="160">
+            <StackPanel Spacing="10">
+                <TextBlock Text="Répartition de la trésorerie par compte" Classes="SectionTitle" />
+                <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True"
+                             GridLinesVisibility="Horizontal" MinHeight="120">
                     <dg:DataGrid.Columns>
-                        <dg:DataGridTextColumn Header="N° Facture" Binding="{Binding Number}" Width="*" />
-                        <dg:DataGridTextColumn Header="Date" Binding="{Binding Date}" Width="*" />
-                        <dg:DataGridTextColumn Header="Client" Binding="{Binding Client}" Width="2*" />
-                        <dg:DataGridTextColumn Header="Montant TTC" Binding="{Binding Amount}" Width="*" />
-                        <dg:DataGridTextColumn Header="Statut" Binding="{Binding Status}" Width="*" />
+                        <dg:DataGridTextColumn Header="Compte de trésorerie" Width="2*" />
+                        <dg:DataGridTextColumn Header="Type" Width="*" />
+                        <dg:DataGridTextColumn Header="Solde disponible" Width="*" />
+                        <dg:DataGridTextColumn Header="Part du total" Width="*" />
                     </dg:DataGrid.Columns>
                 </dg:DataGrid>
+                <TextBlock Text="Aucun compte de trésorerie à afficher." Classes="MutedNote" />
+            </StackPanel>
+        </Border>
+
+        <Border Classes="Card">
+            <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="3">
+                        <TextBlock Text="Balance âgée des créances" Classes="SectionTitle" />
+                        <TextBlock Text="Ouvrez une fiche tiers depuis une ligne pour consulter le détail."
+                                   Classes="MutedNote" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Ouvrir les fiches tiers" Classes="FilterButton"
+                            Command="{Binding NavigateToTierDetailsCommand}" />
+                </Grid>
+                <dg:DataGrid ItemsSource="{Binding AgedReceivables}"
+                             AutoGenerateColumns="False" IsReadOnly="True"
+                             GridLinesVisibility="Horizontal" MinHeight="150">
+                    <dg:DataGrid.Columns>
+                        <dg:DataGridTextColumn Header="Code tiers" Binding="{Binding ThirdPartyCode}" Width="*" />
+                        <dg:DataGridTextColumn Header="Client" Binding="{Binding ThirdPartyName}" Width="2*" />
+                        <dg:DataGridTextColumn Header="0–30 j" Binding="{Binding Days0To30}" Width="*" />
+                        <dg:DataGridTextColumn Header="31–60 j" Binding="{Binding Days31To60}" Width="*" />
+                        <dg:DataGridTextColumn Header="61–90 j" Binding="{Binding Days61To90}" Width="*" />
+                        <dg:DataGridTextColumn Header="+90 j" Binding="{Binding DaysOver90}" Width="*" />
+                        <dg:DataGridTextColumn Header="Total" Binding="{Binding Total}" Width="*" />
+                        <dg:DataGridTemplateColumn Header="Fiche tiers" Width="Auto">
+                            <dg:DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="Ouvrir" Classes="FilterButton"
+                                            Command="{Binding OpenTierDetailsCommand}" />
+                                </DataTemplate>
+                            </dg:DataGridTemplateColumn.CellTemplate>
+                        </dg:DataGridTemplateColumn>
+                    </dg:DataGrid.Columns>
+                </dg:DataGrid>
+                <TextBlock Text="Aucune créance en retard à afficher." Classes="MutedNote" />
+            </StackPanel>
+        </Border>
+
+        <Border Classes="Card">
+            <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="*,Auto">
+                    <StackPanel Spacing="3">
+                        <TextBlock Text="Dernières factures en retard" Classes="SectionTitle" />
+                        <TextBlock Text="Les actions d’une ligne ouvrent la fiche facture ou celle du client."
+                                   Classes="MutedNote" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="Ouvrir les factures"
+                            Classes="FilterButton"
+                            Command="{Binding NavigateToInvoiceDetailsCommand}" />
+                </Grid>
+                <dg:DataGrid ItemsSource="{Binding OverdueInvoices}"
+                             AutoGenerateColumns="False" IsReadOnly="True"
+                             GridLinesVisibility="Horizontal" MinHeight="150">
+                    <dg:DataGrid.Columns>
+                        <dg:DataGridTextColumn Header="N° facture" Binding="{Binding InvoiceNumber}" Width="*" />
+                        <dg:DataGridTextColumn Header="Échéance" Binding="{Binding DueDate}" Width="*" />
+                        <dg:DataGridTextColumn Header="Client" Binding="{Binding ThirdPartyName}" Width="2*" />
+                        <dg:DataGridTextColumn Header="Solde restant dû" Binding="{Binding RemainingBalance}" Width="*" />
+                        <dg:DataGridTextColumn Header="Jours de retard" Binding="{Binding DaysOverdue}" Width="*" />
+                        <dg:DataGridTemplateColumn Header="Fiche facture" Width="Auto">
+                            <dg:DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="Facture" Classes="FilterButton"
+                                            Command="{Binding OpenInvoiceDetailsCommand}" />
+                                </DataTemplate>
+                            </dg:DataGridTemplateColumn.CellTemplate>
+                        </dg:DataGridTemplateColumn>
+                        <dg:DataGridTemplateColumn Header="Fiche client" Width="Auto">
+                            <dg:DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="Client" Classes="FilterButton"
+                                            Command="{Binding OpenTierDetailsCommand}" />
+                                </DataTemplate>
+                            </dg:DataGridTemplateColumn.CellTemplate>
+                        </dg:DataGridTemplateColumn>
+                    </dg:DataGrid.Columns>
+                </dg:DataGrid>
+                <TextBlock Text="Aucune facture en retard à afficher." Classes="MutedNote" />
             </StackPanel>
         </Border>
     </StackPanel>

@@ -8,20 +8,21 @@
             <StackPanel Spacing="12">
                 <StackPanel Spacing="3">
                     <TextBlock Text="Plan comptable" Classes="SectionTitle" />
-                    <TextBlock Text="Comptes utilisés dans les exemples de saisie" Classes="MutedNote" />
+                    <TextBlock Text="Comptes définis dans le plan comptable" Classes="MutedNote" />
                 </StackPanel>
                 <dg:DataGrid x:CompileBindings="False"
                              ItemsSource="{Binding Accounts}"
                              AutoGenerateColumns="False"
                              IsReadOnly="True"
                              GridLinesVisibility="Horizontal"
-                             Height="130">
+                             MinHeight="130">
                     <dg:DataGrid.Columns>
                         <dg:DataGridTextColumn Header="Numéro" Binding="{Binding Number}" Width="*" />
                         <dg:DataGridTextColumn Header="Intitulé" Binding="{Binding Name}" Width="2*" />
                         <dg:DataGridTextColumn Header="Type" Binding="{Binding Category}" Width="*" />
                     </dg:DataGrid.Columns>
                 </dg:DataGrid>
+                <TextBlock Text="Aucun compte comptable à afficher." Classes="MutedNote" />
             </StackPanel>
         </Border>
 
@@ -46,6 +47,7 @@
                         <dg:DataGridTextColumn Header="Montant" Binding="{Binding Amount}" Width="*" />
                     </dg:DataGrid.Columns>
                 </dg:DataGrid>
+                <TextBlock Text="Aucune écriture à afficher." Classes="MutedNote" />
             </StackPanel>
         </Border>
 
@@ -53,7 +55,7 @@
             <StackPanel Spacing="12">
                 <StackPanel Spacing="3">
                     <TextBlock Text="Grand livre" Classes="SectionTitle" />
-                    <TextBlock Text="Extrait des mouvements du compte 411000 · Clients" Classes="MutedNote" />
+                    <TextBlock Text="Mouvements des comptes de la structure" Classes="MutedNote" />
                 </StackPanel>
                 <dg:DataGrid x:CompileBindings="False"
                              ItemsSource="{Binding LedgerEntries}"
@@ -70,6 +72,7 @@
                         <dg:DataGridTextColumn Header="Solde" Binding="{Binding Balance}" Width="*" />
                     </dg:DataGrid.Columns>
                 </dg:DataGrid>
+                <TextBlock Text="Aucun mouvement à afficher." Classes="MutedNote" />
             </StackPanel>
         </Border>
     </StackPanel>

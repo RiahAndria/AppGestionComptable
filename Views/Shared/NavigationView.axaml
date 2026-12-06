@@ -4,38 +4,171 @@
              x:Class="Stage.Views.Shared.NavigationView">
     <Border Classes="Sidebar">
         <Grid RowDefinitions="Auto,*,Auto">
-            <StackPanel Grid.Row="0" Margin="24,24,24,32" Spacing="4">
+            <StackPanel Grid.Row="0" Margin="24,24,24,20" Spacing="4">
                 <TextBlock Text="Finances" Classes="BrandTitle" />
-                <TextBlock Text="Module de gestion" Classes="Subtitle" />
+                <TextBlock Text="Gestion comptable" Classes="Subtitle" />
             </StackPanel>
 
-            <StackPanel Grid.Row="1" Spacing="4" Margin="12,0">
-                <Button Content="Tableau de bord"
-                        Classes="MenuButton"
-                        Classes.active="{Binding IsDashboardActive}"
-                        Command="{Binding ShowDashboardCommand}" />
-                <Button Content="Facturation"
-                        Classes="MenuButton"
-                        Classes.active="{Binding IsFacturationActive}"
-                        Command="{Binding ShowFacturationCommand}" />
-                <Button Content="Règlements"
-                        Classes="MenuButton"
-                        Classes.active="{Binding IsReglementsActive}"
-                        Command="{Binding ShowReglementsCommand}" />
-                <Button Content="Comptabilité"
-                        Classes="MenuButton"
-                        Classes.active="{Binding IsComptabiliteActive}"
-                        Command="{Binding ShowComptabiliteCommand}" />
-            </StackPanel>
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel Spacing="4" Margin="12,0">
+                    <TextBlock Text="TABLEAU DE BORD &amp; ANALYTIQUE"
+                               Classes="NavSectionTitle"
+                               Margin="12,8,0,6" />
+                    <Button Content="Tableau de bord"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsDashboardActive}"
+                            Command="{Binding ShowDashboardCommand}" />
+
+                    <TextBlock Text="RÉFÉRENTIELS MÉTIERS"
+                               Classes="NavSectionTitle"
+                               Margin="12,18,0,6" />
+                    <Button Content="Clients"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsClientsActive}"
+                            Command="{Binding ShowClientsCommand}" />
+                    <Button Content="Fournisseurs"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsSuppliersActive}"
+                            Command="{Binding ShowSuppliersCommand}" />
+                    <Button Content="Fiche tiers"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsTierDetailsActive}"
+                            Command="{Binding ShowTierDetailsCommand}" />
+                    <Button Content="Articles &amp; services"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsArticlesActive}"
+                            Command="{Binding ShowArticlesCommand}" />
+
+                    <TextBlock Text="FACTURATION"
+                               Classes="NavSectionTitle"
+                               Margin="12,18,0,6" />
+                    <Button Content="Liste des factures"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsFacturationActive}"
+                            Command="{Binding ShowFacturationCommand}" />
+                    <Button Content="Éditeur de facture"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsInvoiceEditorActive}"
+                            Command="{Binding ShowInvoiceEditorCommand}" />
+                    <Button Content="Détail d’une facture"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsInvoiceDetailsActive}"
+                            Command="{Binding ShowInvoiceDetailsCommand}" />
+                    <Button Content="Avoirs"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsCreditNotesActive}"
+                            Command="{Binding ShowCreditNotesCommand}" />
+                    <Button Content="Factures d’acompte"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsAdvanceInvoicesActive}"
+                            Command="{Binding ShowAdvanceInvoicesCommand}" />
+                    <Button Content="Devis"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsQuotesActive}"
+                            Command="{Binding ShowQuotesCommand}" />
+                    <Button Content="Éditeur de devis"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsQuoteEditorActive}"
+                            Command="{Binding ShowQuoteEditorCommand}" />
+                    <Button Content="Contrats récurrents"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsRecurringContractsActive}"
+                            Command="{Binding ShowRecurringContractsCommand}" />
+
+                    <TextBlock Text="PAIEMENTS &amp; TRÉSORERIE"
+                               Classes="NavSectionTitle"
+                               Margin="12,18,0,6" />
+                    <Button Content="Comptes de trésorerie"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsTreasuryAccountsActive}"
+                            Command="{Binding ShowTreasuryAccountsCommand}" />
+                    <Button Content="Liste des règlements"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsPaymentsActive}"
+                            Command="{Binding ShowPaymentsCommand}" />
+                    <Button Content="Saisie d’un règlement"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsPaymentEntryActive}"
+                            Command="{Binding ShowPaymentEntryCommand}" />
+                    <Button Content="Détail d’un règlement"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsPaymentDetailsActive}"
+                            Command="{Binding ShowPaymentDetailsCommand}" />
+                    <Button Content="Incidents de paiement"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsPaymentIncidentsActive}"
+                            Command="{Binding ShowPaymentIncidentsCommand}" />
+
+                    <TextBlock Text="COMPTABILITÉ GÉNÉRALE"
+                               Classes="NavSectionTitle"
+                               Margin="12,18,0,6" />
+                    <Button Content="Plan comptable"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsAccountPlanActive}"
+                            Command="{Binding ShowAccountPlanCommand}" />
+                    <Button Content="Journaux comptables"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsJournalsActive}"
+                            Command="{Binding ShowJournalsCommand}" />
+                    <Button Content="Écritures comptables"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsAccountingEntriesActive}"
+                            Command="{Binding ShowAccountingEntriesCommand}" />
+                    <Button Content="Saisie d’écriture (OD)"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsEntryEditorActive}"
+                            Command="{Binding ShowEntryEditorCommand}" />
+                    <Button Content="Détail d’une écriture"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsEntryDetailsActive}"
+                            Command="{Binding ShowEntryDetailsCommand}" />
+                    <Button Content="Lettrage des comptes"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsLettrageActive}"
+                            Command="{Binding ShowLettrageCommand}" />
+                    <Button Content="États comptables"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsStatementsActive}"
+                            Command="{Binding ShowStatementsCommand}" />
+
+                    <TextBlock Text="ADMINISTRATION &amp; PARAMÈTRES"
+                               Classes="NavSectionTitle"
+                               Margin="12,18,0,6" />
+                    <Button Content="Paramètres de la structure"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsStructureActive}"
+                            Command="{Binding ShowStructureCommand}" />
+                    <Button Content="Utilisateurs &amp; rôles"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsUsersRolesActive}"
+                            Command="{Binding ShowUsersRolesCommand}" />
+                    <Button Content="Journal d’audit"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsAuditActive}"
+                            Command="{Binding ShowAuditCommand}" />
+                    <Button Content="Exercices &amp; périodes"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsFiscalPeriodsActive}"
+                            Command="{Binding ShowFiscalPeriodsCommand}" />
+                    <Button Content="Séquences de numérotation"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsNumberingActive}"
+                            Command="{Binding ShowNumberingCommand}" />
+                    <Button Content="Taxes &amp; paiements"
+                            Classes="MenuButton"
+                            Classes.active="{Binding IsTaxesPaymentsActive}"
+                            Command="{Binding ShowTaxesPaymentsCommand}" />
+                </StackPanel>
+            </ScrollViewer>
 
             <Border Grid.Row="2" Classes="Profile">
                 <StackPanel Orientation="Horizontal" Spacing="12">
                     <Border Classes="Avatar">
-                        <TextBlock Text="U" Classes="AvatarText" />
+                        <TextBlock Text="F" Classes="AvatarText" />
                     </Border>
                     <StackPanel VerticalAlignment="Center" Spacing="2">
-                        <TextBlock Text="Utilisateur Admin" Classes="ProfileName" />
-                        <TextBlock Text="Administrateur" Classes="ProfileRole" />
+                        <TextBlock Text="Espace utilisateur" Classes="ProfileName" />
+                        <TextBlock Text="Profil non configuré" Classes="ProfileRole" />
                     </StackPanel>
                 </StackPanel>
             </Border>

@@ -1,26 +1,111 @@
+using System;
 using System.Collections.ObjectModel;
-using Stage.Models;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace Stage.ViewModels;
 
-public sealed class DashboardViewModel : ViewModelBase
+public sealed partial class DashboardViewModel : ViewModelBase
 {
-    public DashboardViewModel() : base("Tableau de bord", "Vue d'ensemble de l'activité financière")
+    public DashboardViewModel(Action openInvoiceDetails, Action openTierDetails)
+        : base("Tableau de bord", "Indicateurs de gestion et états synthétiques")
     {
+        AgedReceivables = [];
+        OverdueInvoices = [];
+        OpenInvoiceDetails = openInvoiceDetails;
+        OpenTierDetails = openTierDetails;
     }
 
-    public string MonthlyRevenue => "45 850,00 AR";
+    public string InvoicedRevenue => "—";
 
-    public string YearlyRevenue => "468 200,00 AR";
+    public string CollectedAmount => "—";
 
-    public string OutstandingAmount => "2 810,00 AR";
+    public string CollectionRate => "—";
 
-    public string CashBalance => "62 430,50 AR";
+    public string TreasuryTotal => "—";
 
-    public ObservableCollection<Invoice> RecentInvoices { get; } =
-    [
-        new("FAC-2026-014", "02/11/2026", "Atelier Martin", "2 400,00 AR", "Payée"),
-        new("FAC-2026-013", "29/10/2026", "Dupont Conseil", "1 850,00 AR", "En attente"),
-        new("FAC-2026-012", "25/10/2026", "Studio Lenoir", "960,00 AR", "Annulée")
-    ];
+    public string OverdueReceivablesTotal => "—";
+
+    public string UpcomingPayablesTotal => "—";
+
+    public ObservableCollection<AgedReceivableRowViewModel> AgedReceivables { get; }
+
+    public ObservableCollection<OverdueInvoiceRowViewModel> OverdueInvoices { get; }
+
+    public Action OpenInvoiceDetails { get; }
+
+    public Action OpenTierDetails { get; }
+
+    [RelayCommand]
+    private void NavigateToInvoiceDetails() => OpenInvoiceDetails();
+
+    [RelayCommand]
+    private void NavigateToTierDetails() => OpenTierDetails();
+}
+
+public partial class AgedReceivableRowViewModel : ObservableObject
+{
+    private readonly Action _openTierDetails;
+
+    [ObservableProperty]
+    private string _thirdPartyCode = string.Empty;
+
+    [ObservableProperty]
+    private string _thirdPartyName = string.Empty;
+
+    [ObservableProperty]
+    private string _days0To30 = string.Empty;
+
+    [ObservableProperty]
+    private string _days31To60 = string.Empty;
+
+    [ObservableProperty]
+    private string _days61To90 = string.Empty;
+
+    [ObservableProperty]
+    private string _daysOver90 = string.Empty;
+
+    [ObservableProperty]
+    private string _total = string.Empty;
+
+    public AgedReceivableRowViewModel(Action openTierDetails)
+    {
+        _openTierDetails = openTierDetails;
+    }
+
+    [RelayCommand]
+    private void OpenTierDetails() => _openTierDetails();
+}
+
+public partial class OverdueInvoiceRowViewModel : ObservableObject
+{
+    private readonly Action _openInvoiceDetails;
+    private readonly Action _openTierDetails;
+
+    [ObservableProperty]
+    private string _invoiceNumber = string.Empty;
+
+    [ObservableProperty]
+    private string _dueDate = string.Empty;
+
+    [ObservableProperty]
+    private string _thirdPartyName = string.Empty;
+
+    [ObservableProperty]
+    private string _remainingBalance = string.Empty;
+
+    [ObservableProperty]
+    private string _daysOverdue = string.Empty;
+
+    public OverdueInvoiceRowViewModel(Action openInvoiceDetails, Action openTierDetails)
+    {
+        _openInvoiceDetails = openInvoiceDetails;
+        _openTierDetails = openTierDetails;
+    }
+
+    [RelayCommand]
+    private void OpenInvoiceDetails() => _openInvoiceDetails();
+
+    [RelayCommand]
+    private void OpenTierDetails() => _openTierDetails();
 }

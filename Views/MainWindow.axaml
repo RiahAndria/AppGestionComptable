@@ -5,26 +5,85 @@
         x:Class="Stage.Views.MainWindow"
         RequestedThemeVariant="Light"
         Title="Gestion Financière"
-        MinWidth="960"
+        MinWidth="980"
         MinHeight="640">
-    <Grid ColumnDefinitions="240,*">
-        <shared:NavigationView Grid.Column="0" />
+    <Grid>
+        <Grid IsVisible="{Binding IsLoginVisible}" Background="#F4F6F9">
+            <Border Classes="LoginCard" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Grid ColumnDefinitions="*,*" MinWidth="760">
+                    <Border Grid.Column="0" Classes="LoginBrandPanel">
+                        <StackPanel VerticalAlignment="Center" Spacing="16">
+                            <TextBlock Text="Finances" Classes="LoginBrandTitle" />
+                            <TextBlock Text="Gestion comptable" Classes="LoginBrandSubtitle" />
+                            <TextBlock Text="Un espace simple pour suivre votre activité et configurer votre structure."
+                                       Classes="LoginBrandDescription"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="40" VerticalAlignment="Center" Spacing="16">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Connexion" Classes="PageTitle" />
+                            <TextBlock Text="Saisissez vos identifiants pour continuer." Classes="Subtitle" />
+                        </StackPanel>
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Identifiant" Classes="FieldLabel" />
+                            <TextBox PlaceholderText="Votre identifiant" />
+                        </StackPanel>
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Mot de passe" Classes="FieldLabel" />
+                            <TextBox PasswordChar="*" PlaceholderText="Votre mot de passe" />
+                        </StackPanel>
+                        <Button Content="Continuer"
+                                Classes="PrimaryButton"
+                                HorizontalAlignment="Stretch"
+                                Command="{Binding LoginCommand}" />
+                        <TextBlock Text="Écran de présentation — aucune authentification n’est encore reliée."
+                                   Classes="MutedNote"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
 
-        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="32" Spacing="20">
-                <Grid ColumnDefinitions="*,Auto">
+        <Grid IsVisible="{Binding IsAuthenticated}" ColumnDefinitions="240,*" RowDefinitions="Auto,*">
+            <shared:NavigationView Grid.Column="0" Grid.RowSpan="2" />
+
+            <Border Grid.Column="1" Grid.Row="0" Classes="TopBar">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="20">
+                    <TextBlock Text="Espace de gestion"
+                               Classes="TopBarBrand"
+                               VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Spacing="4">
+                        <TextBlock Text="Exercice comptable" Classes="FieldLabel" />
+                        <ComboBox Width="210"
+                                  PlaceholderText="Aucun exercice disponible"
+                                  IsEnabled="False" />
+                    </StackPanel>
+                    <Border Grid.Column="2" Classes="CurrencyBadge" VerticalAlignment="Center">
+                        <TextBlock Text="Devise de base : non définie" Classes="CurrencyText" />
+                    </Border>
+                    <Button Grid.Column="3"
+                            Content="Profil ▾"
+                            Classes="FilterButton"
+                            VerticalAlignment="Center">
+                        <Button.Flyout>
+                            <MenuFlyout>
+                                <MenuItem Header="Déconnexion" Command="{Binding LogoutCommand}" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                </Grid>
+            </Border>
+
+            <ScrollViewer Grid.Column="1" Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="32" Spacing="20">
                     <StackPanel Spacing="4">
                         <TextBlock Text="{Binding CurrentPage.Title}" Classes="PageTitle" />
                         <TextBlock Text="{Binding CurrentPage.Description}" Classes="Subtitle" />
                     </StackPanel>
-                    <TextBlock Grid.Column="1"
-                               Text="2 novembre 2026"
-                               Classes="DateLabel"
-                               VerticalAlignment="Center" />
-                </Grid>
-
-                <ContentControl Content="{Binding CurrentPage}" />
-            </StackPanel>
-        </ScrollViewer>
+                    <ContentControl Content="{Binding CurrentPage}" />
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
     </Grid>
 </Window>

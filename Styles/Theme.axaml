@@ -14,6 +14,51 @@
         <Setter Property="BorderBrush" Value="#E2E8F0" />
         <Setter Property="BorderThickness" Value="0,1,0,0" />
     </Style>
+    <Style Selector="Border.TopBar">
+        <Setter Property="Background" Value="#FFFFFF" />
+        <Setter Property="Padding" Value="18,12" />
+        <Setter Property="BorderBrush" Value="#E2E8F0" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+    <Style Selector="Border.LoginCard">
+        <Setter Property="Background" Value="#FFFFFF" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="BorderBrush" Value="#E2E8F0" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BoxShadow" Value="0 12 36 0 #120F172A" />
+    </Style>
+    <Style Selector="Border.LoginBrandPanel">
+        <Setter Property="Background" Value="#EFF6FF" />
+        <Setter Property="Padding" Value="40" />
+        <Setter Property="CornerRadius" Value="12,0,0,12" />
+    </Style>
+    <Style Selector="Border.CurrencyBadge">
+        <Setter Property="Background" Value="#F8FAFC" />
+        <Setter Property="BorderBrush" Value="#E2E8F0" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="10,8" />
+    </Style>
+    <Style Selector="Border.InfoBanner">
+        <Setter Property="Background" Value="#EFF6FF" />
+        <Setter Property="BorderBrush" Value="#BFDBFE" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="12,10" />
+    </Style>
+    <Style Selector="Border.DialogCard">
+        <Setter Property="Background" Value="#FFFFFF" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="24" />
+        <Setter Property="BorderBrush" Value="#E2E8F0" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Border.InvoicePreview">
+        <Setter Property="Background" Value="#FFFFFF" />
+        <Setter Property="BorderBrush" Value="#CBD5E1" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="20" />
+    </Style>
     <Style Selector="Border.Avatar">
         <Setter Property="Width" Value="36" />
         <Setter Property="Height" Value="36" />
@@ -84,6 +129,12 @@
         <Setter Property="CornerRadius" Value="5" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
+    <Style Selector="Button.FilterButton.selected">
+        <Setter Property="Background" Value="#EFF6FF" />
+        <Setter Property="Foreground" Value="#2563EB" />
+        <Setter Property="BorderBrush" Value="#BFDBFE" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
     <Style Selector="Border.Card">
         <Setter Property="Background" Value="#FFFFFF" />
         <Setter Property="CornerRadius" Value="8" />
@@ -100,6 +151,39 @@
         <Setter Property="FontSize" Value="18" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Foreground" Value="#0F172A" />
+    </Style>
+    <Style Selector="TextBlock.LoginBrandTitle">
+        <Setter Property="FontSize" Value="30" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="#1D4ED8" />
+    </Style>
+    <Style Selector="TextBlock.LoginBrandSubtitle">
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="#0F172A" />
+    </Style>
+    <Style Selector="TextBlock.LoginBrandDescription">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Foreground" Value="#475569" />
+        <Setter Property="MaxWidth" Value="260" />
+    </Style>
+    <Style Selector="TextBlock.TopBarBrand">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="#334155" />
+    </Style>
+    <Style Selector="TextBlock.CurrencyText">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="#475569" />
+    </Style>
+    <Style Selector="TextBlock.InfoText">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="#1E40AF" />
+    </Style>
+    <Style Selector="TextBlock.NavSectionTitle">
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="#94A3B8" />
     </Style>
     <Style Selector="TextBlock.Subtitle">
         <Setter Property="FontSize" Value="13" />

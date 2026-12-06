@@ -15,7 +15,7 @@
                              AutoGenerateColumns="False"
                              IsReadOnly="True"
                              GridLinesVisibility="Horizontal"
-                             Height="160">
+                             MinHeight="160">
                     <dg:DataGrid.Columns>
                         <dg:DataGridTextColumn Header="Date" Binding="{Binding Date}" Width="*" />
                         <dg:DataGridTextColumn Header="Référence" Binding="{Binding Reference}" Width="*" />
@@ -25,6 +25,7 @@
                         <dg:DataGridTextColumn Header="Montant" Binding="{Binding Amount}" Width="*" />
                     </dg:DataGrid.Columns>
                 </dg:DataGrid>
+                <TextBlock Text="Aucun règlement à afficher." Classes="MutedNote" />
             </StackPanel>
         </Border>
 
@@ -32,19 +33,16 @@
             <StackPanel Spacing="14">
                 <StackPanel Spacing="3">
                     <TextBlock Text="Enregistrer un règlement" Classes="SectionTitle" />
-                    <TextBlock Text="Sélectionner une facture en attente et renseigner le paiement" Classes="MutedNote" />
+                    <TextBlock Text="Renseigner les informations du règlement" Classes="MutedNote" />
                 </StackPanel>
                 <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="12">
                     <StackPanel Grid.Row="0" Grid.Column="0" Spacing="5">
                         <TextBlock Text="Facture impayée" Classes="FieldLabel" />
-                        <ComboBox PlaceholderText="Sélectionner une facture">
-                            <ComboBoxItem Content="FAC-2026-013 · Dupont Conseil · 1 850,00 AR" />
-                            <ComboBoxItem Content="FAC-2026-012 · Studio Lenoir · 960,00 AR" />
-                        </ComboBox>
+                        <ComboBox PlaceholderText="Sélectionner une facture" />
                     </StackPanel>
                     <StackPanel Grid.Row="0" Grid.Column="1" Spacing="5">
                         <TextBlock Text="Montant versé" Classes="FieldLabel" />
-                        <TextBox PlaceholderText="0,00 AR" />
+                        <TextBox PlaceholderText="Montant en devise principale" />
                     </StackPanel>
                     <StackPanel Grid.Row="1" Grid.Column="0" Spacing="5">
                         <TextBlock Text="Date du règlement" Classes="FieldLabel" />
@@ -52,11 +50,7 @@
                     </StackPanel>
                     <StackPanel Grid.Row="1" Grid.Column="1" Spacing="5">
                         <TextBlock Text="Mode de paiement" Classes="FieldLabel" />
-                        <ComboBox PlaceholderText="Sélectionner un mode">
-                            <ComboBoxItem Content="Virement" />
-                            <ComboBoxItem Content="Carte bancaire" />
-                            <ComboBoxItem Content="Chèque" />
-                        </ComboBox>
+                        <ComboBox PlaceholderText="Sélectionner un mode" />
                     </StackPanel>
                 </Grid>
                 <Button Content="Valider le règlement" Classes="PrimaryButton" HorizontalAlignment="Right" />

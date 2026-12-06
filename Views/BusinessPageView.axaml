@@ -1,0 +1,1059 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dg="clr-namespace:Avalonia.Controls;assembly=Avalonia.Controls.DataGrid"
+             x:CompileBindings="False"
+             x:Class="Stage.Views.BusinessPageView">
+    <Grid>
+        <StackPanel Spacing="16">
+            <Border Classes="InfoBanner">
+                <TextBlock Text="Interface de présentation uniquement. Aucune donnée n’est chargée ni enregistrée."
+                           Classes="InfoText"
+                           TextWrapping="Wrap" />
+            </Border>
+
+            <StackPanel IsVisible="{Binding IsClientsPage}" Spacing="14">
+                <Border Classes="Card">
+                    <StackPanel Spacing="14">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="Répertoire clients" Classes="SectionTitle" />
+                                <TextBlock Text="Recherche, statut du compte et solde restant dû."
+                                           Classes="MutedNote" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                <Button Content="Créer un client" Classes="FilterButton"
+                                        VerticalAlignment="Center"
+                                        Command="{Binding ShowTierDialogCommand}" />
+                                <Button Content="Modifier un client" Classes="PrimaryButton"
+                                        VerticalAlignment="Center"
+                                        Command="{Binding ShowTierDialogCommand}" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <TextBox PlaceholderText="Rechercher un client" Classes="SearchBox" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                <Button Content="Tous"
+                                        Classes="FilterButton"
+                                        Classes.selected="{Binding IsAllStatusFilter}"
+                                        Command="{Binding ShowAllStatusFilterCommand}" />
+                                <Button Content="Actifs"
+                                        Classes="FilterButton"
+                                        Classes.selected="{Binding IsActiveStatusFilter}"
+                                        Command="{Binding ShowActiveStatusFilterCommand}" />
+                                <Button Content="Bloqués"
+                                        Classes="FilterButton"
+                                        Classes.selected="{Binding IsBlockedStatusFilter}"
+                                        Command="{Binding ShowBlockedStatusFilterCommand}" />
+                            </StackPanel>
+                        </Grid>
+                        <dg:DataGrid AutoGenerateColumns="False"
+                                     IsReadOnly="True"
+                                     GridLinesVisibility="Horizontal"
+                                     MinHeight="250">
+                            <dg:DataGrid.Columns>
+                                <dg:DataGridTextColumn Header="Code tiers" Width="*" />
+                                <dg:DataGridTextColumn Header="Nom / raison sociale" Width="2*" />
+                                <dg:DataGridTextColumn Header="E-mail" Width="2*" />
+                                <dg:DataGridTextColumn Header="Téléphone" Width="*" />
+                                <dg:DataGridTextColumn Header="Solde restant dû" Width="*" />
+                                <dg:DataGridTextColumn Header="Statut" Width="*" />
+                            </dg:DataGrid.Columns>
+                        </dg:DataGrid>
+                        <TextBlock Text="Aucun client à afficher." Classes="MutedNote" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding IsSuppliersPage}" Spacing="14">
+                <Border Classes="Card">
+                    <StackPanel Spacing="14">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="Répertoire fournisseurs" Classes="SectionTitle" />
+                                <TextBlock Text="Recherche, statut du compte et solde restant dû."
+                                           Classes="MutedNote" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                <Button Content="Créer un fournisseur" Classes="FilterButton"
+                                        VerticalAlignment="Center"
+                                        Command="{Binding ShowTierDialogCommand}" />
+                                <Button Content="Modifier un fournisseur" Classes="PrimaryButton"
+                                        VerticalAlignment="Center"
+                                        Command="{Binding ShowTierDialogCommand}" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                            <TextBox PlaceholderText="Rechercher un fournisseur" Classes="SearchBox" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                <Button Content="Tous"
+                                        Classes="FilterButton"
+                                        Classes.selected="{Binding IsAllStatusFilter}"
+                                        Command="{Binding ShowAllStatusFilterCommand}" />
+                                <Button Content="Actifs"
+                                        Classes="FilterButton"
+                                        Classes.selected="{Binding IsActiveStatusFilter}"
+                                        Command="{Binding ShowActiveStatusFilterCommand}" />
+                                <Button Content="Bloqués"
+                                        Classes="FilterButton"
+                                        Classes.selected="{Binding IsBlockedStatusFilter}"
+                                        Command="{Binding ShowBlockedStatusFilterCommand}" />
+                            </StackPanel>
+                        </Grid>
+                        <dg:DataGrid AutoGenerateColumns="False"
+                                     IsReadOnly="True"
+                                     GridLinesVisibility="Horizontal"
+                                     MinHeight="250">
+                            <dg:DataGrid.Columns>
+                                <dg:DataGridTextColumn Header="Code tiers" Width="*" />
+                                <dg:DataGridTextColumn Header="Nom / raison sociale" Width="2*" />
+                                <dg:DataGridTextColumn Header="E-mail" Width="2*" />
+                                <dg:DataGridTextColumn Header="Téléphone" Width="*" />
+                                <dg:DataGridTextColumn Header="Solde restant dû" Width="*" />
+                                <dg:DataGridTextColumn Header="Statut" Width="*" />
+                            </dg:DataGrid.Columns>
+                        </dg:DataGrid>
+                        <TextBlock Text="Aucun fournisseur à afficher." Classes="MutedNote" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding IsTierDetailsPage}" Spacing="14">
+                <Border Classes="Card">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Fiche tiers" Classes="SectionTitle" />
+                            <TextBlock Text="Aucun tiers sélectionné." Classes="MutedNote" />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                Content="Modifier la fiche"
+                                Classes="PrimaryButton"
+                                VerticalAlignment="Center"
+                                Command="{Binding ShowTierDialogCommand}" />
+                    </Grid>
+                </Border>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Button Content="Informations générales &amp; comptables"
+                            Classes="FilterButton"
+                            Classes.selected="{Binding IsGeneralTab}"
+                            Command="{Binding ShowGeneralTabCommand}" />
+                    <Button Content="Adresses"
+                            Classes="FilterButton"
+                            Classes.selected="{Binding IsAddressesTab}"
+                            Command="{Binding ShowAddressesTabCommand}" />
+                    <Button Content="Contacts"
+                            Classes="FilterButton"
+                            Classes.selected="{Binding IsContactsTab}"
+                            Command="{Binding ShowContactsTabCommand}" />
+                    <Button Content="Coordonnées bancaires"
+                            Classes="FilterButton"
+                            Classes.selected="{Binding IsBankDetailsTab}"
+                            Command="{Binding ShowBankDetailsTabCommand}" />
+                    <Button Content="Historique"
+                            Classes="FilterButton"
+                            Classes.selected="{Binding IsHistoryTab}"
+                            Command="{Binding ShowHistoryTabCommand}" />
+                </StackPanel>
+
+                <Border IsVisible="{Binding IsGeneralTab}" Classes="Card">
+                    <StackPanel Spacing="14">
+                        <TextBlock Text="Informations générales &amp; comptables" Classes="SectionTitle" />
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="12">
+                            <StackPanel Grid.Row="0" Grid.Column="0" Spacing="5">
+                                <TextBlock Text="Code tiers" Classes="FieldLabel" />
+                                <TextBox IsReadOnly="True" PlaceholderText="Non renseigné" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="0" Grid.Column="1" Spacing="5">
+                                <TextBlock Text="Nom / raison sociale" Classes="FieldLabel" />
+                                <TextBox IsReadOnly="True" PlaceholderText="Non renseigné" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="0" Spacing="5">
+                                <TextBlock Text="Identifiant fiscal" Classes="FieldLabel" />
+                                <TextBox IsReadOnly="True" PlaceholderText="Non renseigné" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="1" Spacing="5">
+                                <TextBlock Text="Régime TVA" Classes="FieldLabel" />
+                                <TextBox IsReadOnly="True" PlaceholderText="Non renseigné" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Grid.Column="0" Spacing="5">
+                                <TextBlock Text="Compte auxiliaire" Classes="FieldLabel" />
+                                <TextBox IsReadOnly="True" PlaceholderText="Non renseigné" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Grid.Column="1" Spacing="5">
+                                <TextBlock Text="Plafond de crédit" Classes="FieldLabel" />
+                                <TextBox IsReadOnly="True" PlaceholderText="Non renseigné" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="3" Grid.Column="0" Spacing="5">
+                                <TextBlock Text="Conditions par défaut" Classes="FieldLabel" />
+                                <TextBox IsReadOnly="True" PlaceholderText="Non renseigné" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="3" Grid.Column="1" Spacing="5">
+                                <TextBlock Text="Statut" Classes="FieldLabel" />
+                                <TextBox IsReadOnly="True" PlaceholderText="Non renseigné" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <Border IsVisible="{Binding IsAddressesTab}" Classes="Card">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Adresses du tiers" Classes="SectionTitle" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                <Button Content="Ajouter une adresse" Classes="FilterButton"
+                                        Command="{Binding ShowAddressDialogCommand}" />
+                                <Button Content="Modifier une adresse" Classes="PrimaryButton"
+                                        Command="{Binding ShowAddressDialogCommand}" />
+                            </StackPanel>
+                        </Grid>
+                        <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="200">
+                            <dg:DataGrid.Columns>
+                                <dg:DataGridTextColumn Header="Type" Width="*" />
+                                <dg:DataGridTextColumn Header="Adresse" Width="2*" />
+                                <dg:DataGridTextColumn Header="Code postal" Width="*" />
+                                <dg:DataGridTextColumn Header="Ville" Width="*" />
+                                <dg:DataGridTextColumn Header="Pays" Width="*" />
+                                <dg:DataGridTextColumn Header="Principale" Width="*" />
+                                <dg:DataGridTextColumn Header="Actions" Width="*" />
+                            </dg:DataGrid.Columns>
+                        </dg:DataGrid>
+                        <TextBlock Text="Aucune adresse enregistrée." Classes="MutedNote" />
+                    </StackPanel>
+                </Border>
+
+                <Border IsVisible="{Binding IsContactsTab}" Classes="Card">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Contacts du tiers" Classes="SectionTitle" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                <Button Content="Ajouter un contact" Classes="FilterButton"
+                                        Command="{Binding ShowContactDialogCommand}" />
+                                <Button Content="Modifier un contact" Classes="PrimaryButton"
+                                        Command="{Binding ShowContactDialogCommand}" />
+                            </StackPanel>
+                        </Grid>
+                        <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="200">
+                            <dg:DataGrid.Columns>
+                                <dg:DataGridTextColumn Header="Nom" Width="*" />
+                                <dg:DataGridTextColumn Header="Prénom" Width="*" />
+                                <dg:DataGridTextColumn Header="Fonction" Width="*" />
+                                <dg:DataGridTextColumn Header="E-mail" Width="2*" />
+                                <dg:DataGridTextColumn Header="Téléphone" Width="*" />
+                                <dg:DataGridTextColumn Header="Principal" Width="*" />
+                                <dg:DataGridTextColumn Header="Actions" Width="*" />
+                            </dg:DataGrid.Columns>
+                        </dg:DataGrid>
+                        <TextBlock Text="Aucun contact enregistré." Classes="MutedNote" />
+                    </StackPanel>
+                </Border>
+
+                <Border IsVisible="{Binding IsBankDetailsTab}" Classes="Card">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Coordonnées bancaires" Classes="SectionTitle" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                <Button Content="Ajouter des coordonnées" Classes="FilterButton"
+                                        Command="{Binding ShowBankDialogCommand}" />
+                                <Button Content="Modifier les coordonnées" Classes="PrimaryButton"
+                                        Command="{Binding ShowBankDialogCommand}" />
+                            </StackPanel>
+                        </Grid>
+                        <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="200">
+                            <dg:DataGrid.Columns>
+                                <dg:DataGridTextColumn Header="Banque" Width="*" />
+                                <dg:DataGridTextColumn Header="Titulaire" Width="*" />
+                                <dg:DataGridTextColumn Header="N° de compte" Width="2*" />
+                                <dg:DataGridTextColumn Header="BIC" Width="*" />
+                                <dg:DataGridTextColumn Header="Principale" Width="*" />
+                                <dg:DataGridTextColumn Header="Actions" Width="*" />
+                            </dg:DataGrid.Columns>
+                        </dg:DataGrid>
+                        <TextBlock Text="Aucune coordonnée bancaire enregistrée." Classes="MutedNote" />
+                    </StackPanel>
+                </Border>
+
+                <StackPanel IsVisible="{Binding IsHistoryTab}" Spacing="12">
+                    <Border Classes="Card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Factures" Classes="SectionTitle" />
+                            <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="120">
+                                <dg:DataGrid.Columns>
+                                    <dg:DataGridTextColumn Header="N° facture" Width="*" />
+                                    <dg:DataGridTextColumn Header="Date" Width="*" />
+                                    <dg:DataGridTextColumn Header="Échéance" Width="*" />
+                                    <dg:DataGridTextColumn Header="Montant" Width="*" />
+                                    <dg:DataGridTextColumn Header="Statut" Width="*" />
+                                </dg:DataGrid.Columns>
+                            </dg:DataGrid>
+                            <TextBlock Text="Aucune facture." Classes="MutedNote" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="Card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Règlements" Classes="SectionTitle" />
+                            <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="120">
+                                <dg:DataGrid.Columns>
+                                    <dg:DataGridTextColumn Header="N° règlement" Width="*" />
+                                    <dg:DataGridTextColumn Header="Date" Width="*" />
+                                    <dg:DataGridTextColumn Header="Mode" Width="*" />
+                                    <dg:DataGridTextColumn Header="Montant" Width="*" />
+                                    <dg:DataGridTextColumn Header="Statut" Width="*" />
+                                </dg:DataGrid.Columns>
+                            </dg:DataGrid>
+                            <TextBlock Text="Aucun règlement." Classes="MutedNote" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="Card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Écritures comptables" Classes="SectionTitle" />
+                            <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="120">
+                                <dg:DataGrid.Columns>
+                                    <dg:DataGridTextColumn Header="N° écriture" Width="*" />
+                                    <dg:DataGridTextColumn Header="Date" Width="*" />
+                                    <dg:DataGridTextColumn Header="Référence pièce" Width="*" />
+                                    <dg:DataGridTextColumn Header="Libellé" Width="2*" />
+                                    <dg:DataGridTextColumn Header="Statut" Width="*" />
+                                </dg:DataGrid.Columns>
+                            </dg:DataGrid>
+                            <TextBlock Text="Aucune écriture comptable." Classes="MutedNote" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding IsArticlesPage}" Spacing="14">
+                <Border Classes="Card">
+                    <StackPanel Spacing="14">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="Articles &amp; services" Classes="SectionTitle" />
+                                <TextBlock Text="Filtrer par catégorie et par type de vente ou d’achat."
+                                           Classes="MutedNote" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="Créer / modifier un article"
+                                    Classes="PrimaryButton" VerticalAlignment="Center"
+                                    Command="{Binding ShowArticleDialogCommand}" />
+                        </Grid>
+                        <ComboBox PlaceholderText="Toutes les catégories" />
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Button Content="Tous les types" Classes="FilterButton"
+                                    Classes.selected="{Binding IsAllArticleType}"
+                                    Command="{Binding ShowAllArticleTypeCommand}" />
+                            <Button Content="Vendables" Classes="FilterButton"
+                                    Classes.selected="{Binding IsSellableArticleType}"
+                                    Command="{Binding ShowSellableArticleTypeCommand}" />
+                            <Button Content="Achetable" Classes="FilterButton"
+                                    Classes.selected="{Binding IsPurchasableArticleType}"
+                                    Command="{Binding ShowPurchasableArticleTypeCommand}" />
+                        </StackPanel>
+                        <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8">
+                            <Button Content="Gérer les catégories" Classes="FilterButton"
+                                    Command="{Binding ShowCategoryDialogCommand}" />
+                            <Button Grid.Column="1" Content="Gérer les unités de mesure" Classes="FilterButton"
+                                    Command="{Binding ShowUnitDialogCommand}" />
+                            <TextBox Grid.Column="2" PlaceholderText="Rechercher un article ou service"
+                                     Classes="SearchBox" HorizontalAlignment="Right" Width="260" />
+                        </Grid>
+                        <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="240">
+                            <dg:DataGrid.Columns>
+                                <dg:DataGridTextColumn Header="Référence" Width="*" />
+                                <dg:DataGridTextColumn Header="Désignation" Width="2*" />
+                                <dg:DataGridTextColumn Header="Catégorie" Width="*" />
+                                <dg:DataGridTextColumn Header="Type" Width="*" />
+                                <dg:DataGridTextColumn Header="Unité" Width="*" />
+                                <dg:DataGridTextColumn Header="Prix vente HT" Width="*" />
+                                <dg:DataGridTextColumn Header="Prix achat HT" Width="*" />
+                                <dg:DataGridTextColumn Header="Actif" Width="*" />
+                            </dg:DataGrid.Columns>
+                        </dg:DataGrid>
+                        <TextBlock Text="Aucun article ou service à afficher." Classes="MutedNote" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding IsInvoiceEditorPage}" Spacing="14">
+                <Border Classes="Card">
+                    <StackPanel Spacing="14">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Informations de la facture" Classes="SectionTitle" />
+                            <Button Grid.Column="1" Content="Créer rapidement un tiers"
+                                    Classes="FilterButton"
+                                    Command="{Binding ShowQuickTierDialogCommand}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="14" RowSpacing="12">
+                            <StackPanel Grid.Row="0" Grid.Column="0" Spacing="5">
+                                <TextBlock Text="Client" Classes="FieldLabel" />
+                                <ComboBox PlaceholderText="Sélectionner un client" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="0" Grid.Column="1" Spacing="5">
+                                <TextBlock Text="Exercice comptable" Classes="FieldLabel" />
+                                <ComboBox PlaceholderText="Sélectionner un exercice" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="0" Spacing="5">
+                                <TextBlock Text="Date d’émission" Classes="FieldLabel" />
+                                <DatePicker />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="1" Spacing="5">
+                                <TextBlock Text="Date d’échéance" Classes="FieldLabel" />
+                                <DatePicker />
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Grid.Column="0" Spacing="5">
+                                <TextBlock Text="Objet" Classes="FieldLabel" />
+                                <TextBox PlaceholderText="Objet de la facture" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Grid.Column="1" Spacing="5">
+                                <TextBlock Text="Référence du tiers" Classes="FieldLabel" />
+                                <TextBox PlaceholderText="Référence facultative" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <Border Classes="Card">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Lignes de facture" Classes="SectionTitle" />
+                            <Button Grid.Column="1" Content="Ajouter une ligne" Classes="FilterButton" />
+                        </Grid>
+                        <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="180">
+                            <dg:DataGrid.Columns>
+                                <dg:DataGridTextColumn Header="Désignation" Width="2*" />
+                                <dg:DataGridTextColumn Header="Quantité" Width="*" />
+                                <dg:DataGridTextColumn Header="Prix unitaire HT" Width="*" />
+                                <dg:DataGridTextColumn Header="Remise" Width="*" />
+                                <dg:DataGridTextColumn Header="TVA appliquée" Width="*" />
+                                <dg:DataGridTextColumn Header="Total HT" Width="*" />
+                            </dg:DataGrid.Columns>
+                        </dg:DataGrid>
+                        <TextBlock Text="Aucune ligne ajoutée." Classes="MutedNote" />
+                        <Button Content="Enregistrer la facture" Classes="PrimaryButton" HorizontalAlignment="Right" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding IsInvoiceDetailsPage}" Spacing="14">
+                <Border Classes="Card">
+                    <StackPanel Spacing="14">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Résumé de la facture" Classes="SectionTitle" />
+                                <TextBlock Text="Aucune facture sélectionnée." Classes="MutedNote" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                <Button Content="Aperçu / PDF" Classes="FilterButton"
+                                        Command="{Binding ShowPreviewDialogCommand}" />
+                                <Button Content="Créer un avoir" Classes="FilterButton"
+                                        Command="{Binding ShowCreditDialogCommand}" />
+                                <Button Content="Déduire un acompte" Classes="FilterButton"
+                                        Command="{Binding ShowAdvanceDialogCommand}" />
+                                <Button Content="Enregistrer un paiement" Classes="PrimaryButton"
+                                        Command="{Binding ShowQuickPaymentDialogCommand}" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="10">
+                            <StackPanel Grid.Row="0" Grid.Column="0" Spacing="4">
+                                <TextBlock Text="Client" Classes="FieldLabel" />
+                                <TextBlock Text="—" Classes="ChartLabelStrong" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="0" Grid.Column="1" Spacing="4">
+                                <TextBlock Text="Date d’émission" Classes="FieldLabel" />
+                                <TextBlock Text="—" Classes="ChartLabelStrong" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="0" Grid.Column="2" Spacing="4">
+                                <TextBlock Text="Échéance" Classes="FieldLabel" />
+                                <TextBlock Text="—" Classes="ChartLabelStrong" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="0" Grid.Column="3" Spacing="4">
+                                <TextBlock Text="Statut" Classes="FieldLabel" />
+                                <TextBlock Text="—" Classes="ChartLabelStrong" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="0" Spacing="4">
+                                <TextBlock Text="Total HT" Classes="FieldLabel" />
+                                <TextBlock Text="—" Classes="ChartLabelStrong" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
+                                <TextBlock Text="TVA" Classes="FieldLabel" />
+                                <TextBlock Text="—" Classes="ChartLabelStrong" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="2" Spacing="4">
+                                <TextBlock Text="Total TTC" Classes="FieldLabel" />
+                                <TextBlock Text="—" Classes="ChartLabelStrong" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="3" Spacing="4">
+                                <TextBlock Text="Référence tiers" Classes="FieldLabel" />
+                                <TextBlock Text="—" Classes="ChartLabelStrong" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="Écriture comptable générée : aucune écriture liée."
+                                   Classes="MutedNote" />
+                    </StackPanel>
+                </Border>
+                <Border Classes="Card">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Lignes de facture" Classes="SectionTitle" />
+                        <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="140">
+                            <dg:DataGrid.Columns>
+                                <dg:DataGridTextColumn Header="Désignation" Width="2*" />
+                                <dg:DataGridTextColumn Header="Quantité" Width="*" />
+                                <dg:DataGridTextColumn Header="Prix unitaire HT" Width="*" />
+                                <dg:DataGridTextColumn Header="Remise" Width="*" />
+                                <dg:DataGridTextColumn Header="TVA" Width="*" />
+                            </dg:DataGrid.Columns>
+                        </dg:DataGrid>
+                        <TextBlock Text="Aucune ligne à afficher." Classes="MutedNote" />
+                    </StackPanel>
+                </Border>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                    <Border Classes="Card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Historique des paiements imputés" Classes="SectionTitle" />
+                            <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="130">
+                                <dg:DataGrid.Columns>
+                                    <dg:DataGridTextColumn Header="Règlement" Width="*" />
+                                    <dg:DataGridTextColumn Header="Date d’imputation" Width="*" />
+                                    <dg:DataGridTextColumn Header="Montant imputé" Width="*" />
+                                    <dg:DataGridTextColumn Header="Écart de change" Width="*" />
+                                </dg:DataGrid.Columns>
+                            </dg:DataGrid>
+                            <TextBlock Text="Aucun paiement imputé." Classes="MutedNote" />
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Classes="Card">
+                        <StackPanel Spacing="10">
+                            <TextBlock Text="Avoirs liés" Classes="SectionTitle" />
+                            <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="130">
+                                <dg:DataGrid.Columns>
+                                    <dg:DataGridTextColumn Header="N° avoir" Width="*" />
+                                    <dg:DataGridTextColumn Header="Date" Width="*" />
+                                    <dg:DataGridTextColumn Header="Montant compensé" Width="*" />
+                                    <dg:DataGridTextColumn Header="Motif" Width="*" />
+                                </dg:DataGrid.Columns>
+                            </dg:DataGrid>
+                            <TextBlock Text="Aucun avoir lié." Classes="MutedNote" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+                <Border Classes="Card">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Acomptes déduits" Classes="SectionTitle" />
+                        <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="120">
+                            <dg:DataGrid.Columns>
+                                <dg:DataGridTextColumn Header="Facture d’acompte" Width="*" />
+                                <dg:DataGridTextColumn Header="Date de déduction" Width="*" />
+                                <dg:DataGridTextColumn Header="Montant déduit" Width="*" />
+                            </dg:DataGrid.Columns>
+                        </dg:DataGrid>
+                        <TextBlock Text="Aucun acompte déduit." Classes="MutedNote" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding IsCreditNotesPage}" Spacing="14">
+                <Border Classes="Card">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="Liste des avoirs" Classes="SectionTitle" />
+                                <TextBlock Text="Avoirs émis et factures d’origine associées." Classes="MutedNote" />
+                            </StackPanel>
+                            <TextBox Grid.Column="1" Width="240" PlaceholderText="Rechercher un avoir" Classes="SearchBox" />
+                        </Grid>
+                        <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="230">
+                            <dg:DataGrid.Columns>
+                                <dg:DataGridTextColumn Header="N° avoir" Width="*" />
+                                <dg:DataGridTextColumn Header="Facture d’origine" Width="*" />
+                                <dg:DataGridTextColumn Header="Date d’émission" Width="*" />
+                                <dg:DataGridTextColumn Header="Client" Width="2*" />
+                                <dg:DataGridTextColumn Header="Type" Width="*" />
+                                <dg:DataGridTextColumn Header="Motif" Width="*" />
+                                <dg:DataGridTextColumn Header="Statut" Width="*" />
+                            </dg:DataGrid.Columns>
+                        </dg:DataGrid>
+                        <TextBlock Text="Aucun avoir à afficher." Classes="MutedNote" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding IsAdvanceInvoicesPage}" Spacing="14">
+                <Border Classes="Card">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="Factures d’acompte" Classes="SectionTitle" />
+                                <TextBlock Text="Suivi des acomptes facturés et de leur état." Classes="MutedNote" />
+                            </StackPanel>
+                            <TextBox Grid.Column="1" Width="240" PlaceholderText="Rechercher une facture" Classes="SearchBox" />
+                        </Grid>
+                        <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="230">
+                            <dg:DataGrid.Columns>
+                                <dg:DataGridTextColumn Header="N° facture" Width="*" />
+                                <dg:DataGridTextColumn Header="Client" Width="2*" />
+                                <dg:DataGridTextColumn Header="Date d’émission" Width="*" />
+                                <dg:DataGridTextColumn Header="Échéance" Width="*" />
+                                <dg:DataGridTextColumn Header="Taux d’acompte" Width="*" />
+                                <dg:DataGridTextColumn Header="Référence commande" Width="*" />
+                                <dg:DataGridTextColumn Header="Statut" Width="*" />
+                            </dg:DataGrid.Columns>
+                        </dg:DataGrid>
+                        <TextBlock Text="Aucune facture d’acompte à afficher." Classes="MutedNote" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding IsQuotesPage}" Spacing="14">
+                <Border Classes="Card">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="Liste des devis" Classes="SectionTitle" />
+                                <TextBlock Text="Devis, dates de validité et statut." Classes="MutedNote" />
+                            </StackPanel>
+                            <TextBox Grid.Column="1" Width="240" PlaceholderText="Rechercher un devis" Classes="SearchBox" />
+                        </Grid>
+                        <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="230">
+                            <dg:DataGrid.Columns>
+                                <dg:DataGridTextColumn Header="N° devis" Width="*" />
+                                <dg:DataGridTextColumn Header="Client" Width="2*" />
+                                <dg:DataGridTextColumn Header="Date du devis" Width="*" />
+                                <dg:DataGridTextColumn Header="Valide jusqu’au" Width="*" />
+                                <dg:DataGridTextColumn Header="Objet" Width="2*" />
+                                <dg:DataGridTextColumn Header="Statut" Width="*" />
+                            </dg:DataGrid.Columns>
+                        </dg:DataGrid>
+                        <TextBlock Text="Aucun devis à afficher." Classes="MutedNote" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding IsQuoteEditorPage}" Spacing="14">
+                <Border Classes="Card">
+                    <StackPanel Spacing="14">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Informations du devis" Classes="SectionTitle" />
+                            <Button Grid.Column="1" Content="Créer rapidement un tiers"
+                                    Classes="FilterButton"
+                                    Command="{Binding ShowQuickTierDialogCommand}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="14" RowSpacing="12">
+                            <StackPanel Grid.Row="0" Grid.Column="0" Spacing="5">
+                                <TextBlock Text="Client" Classes="FieldLabel" />
+                                <ComboBox PlaceholderText="Sélectionner un client" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="0" Grid.Column="1" Spacing="5">
+                                <TextBlock Text="Date du devis" Classes="FieldLabel" />
+                                <DatePicker />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="0" Spacing="5">
+                                <TextBlock Text="Date de validité" Classes="FieldLabel" />
+                                <DatePicker />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="1" Spacing="5">
+                                <TextBlock Text="Objet" Classes="FieldLabel" />
+                                <TextBox PlaceholderText="Objet du devis" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Spacing="5">
+                                <TextBlock Text="Conditions particulières" Classes="FieldLabel" />
+                                <TextBox PlaceholderText="Conditions applicables au devis" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <Border Classes="Card">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="Lignes du devis" Classes="SectionTitle" />
+                            <Button Grid.Column="1" Content="Ajouter une ligne" Classes="FilterButton" />
+                        </Grid>
+                        <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="180">
+                            <dg:DataGrid.Columns>
+                                <dg:DataGridTextColumn Header="Désignation" Width="2*" />
+                                <dg:DataGridTextColumn Header="Quantité" Width="*" />
+                                <dg:DataGridTextColumn Header="Prix unitaire HT" Width="*" />
+                                <dg:DataGridTextColumn Header="Remise" Width="*" />
+                                <dg:DataGridTextColumn Header="TVA appliquée" Width="*" />
+                            </dg:DataGrid.Columns>
+                        </dg:DataGrid>
+                        <TextBlock Text="Aucune ligne ajoutée." Classes="MutedNote" />
+                        <Button Content="Enregistrer le devis" Classes="PrimaryButton" HorizontalAlignment="Right" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding IsRecurringContractsPage}" Spacing="14">
+                <Border Classes="Card">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="Contrats récurrents / abonnements" Classes="SectionTitle" />
+                                <TextBlock Text="Périodicité, dates et prochaines émissions." Classes="MutedNote" />
+                            </StackPanel>
+                            <TextBox Grid.Column="1" Width="240" PlaceholderText="Rechercher un contrat" Classes="SearchBox" />
+                        </Grid>
+                        <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="230">
+                            <dg:DataGrid.Columns>
+                                <dg:DataGridTextColumn Header="Code contrat" Width="*" />
+                                <dg:DataGridTextColumn Header="Libellé" Width="2*" />
+                                <dg:DataGridTextColumn Header="Client" Width="2*" />
+                                <dg:DataGridTextColumn Header="Périodicité" Width="*" />
+                                <dg:DataGridTextColumn Header="Début" Width="*" />
+                                <dg:DataGridTextColumn Header="Fin" Width="*" />
+                                <dg:DataGridTextColumn Header="Prochaine émission" Width="*" />
+                                <dg:DataGridTextColumn Header="Statut" Width="*" />
+                            </dg:DataGrid.Columns>
+                        </dg:DataGrid>
+                        <TextBlock Text="Aucun contrat récurrent à afficher." Classes="MutedNote" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+
+        <Border IsVisible="{Binding IsDialogOpen}"
+                Background="#800F172A"
+                HorizontalAlignment="Stretch"
+                VerticalAlignment="Stretch"
+                Padding="24">
+            <Border Classes="DialogCard"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    MaxWidth="680"
+                    MaxHeight="620">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Spacing="14">
+                        <TextBlock Text="{Binding DialogTitle}" Classes="SectionTitle" />
+
+                        <StackPanel IsVisible="{Binding IsTierDialog}" Spacing="12">
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="Code tiers" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Code du tiers" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="5">
+                                    <TextBlock Text="Type de tiers" Classes="FieldLabel" />
+                                    <ComboBox PlaceholderText="Client, fournisseur ou les deux" />
+                                </StackPanel>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="Nom / raison sociale" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Nom légal" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="5">
+                                    <TextBlock Text="Nom commercial" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Nom commercial" />
+                                </StackPanel>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="Identifiant fiscal" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Identifiant fiscal" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="5">
+                                    <TextBlock Text="Registre du commerce" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Numéro d’immatriculation" />
+                                </StackPanel>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="E-mail principal" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Adresse e-mail" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="5">
+                                    <TextBlock Text="Téléphone principal" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Téléphone" />
+                                </StackPanel>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="Compte auxiliaire" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Compte comptable associé" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="5">
+                                    <TextBlock Text="Plafond de crédit" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Montant en devise principale" />
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Spacing="5">
+                                <TextBlock Text="Conditions par défaut" Classes="FieldLabel" />
+                                <ComboBox PlaceholderText="Sélectionner des conditions de paiement" />
+                            </StackPanel>
+                            <CheckBox Content="Tiers actif" />
+                        </StackPanel>
+
+                        <StackPanel IsVisible="{Binding IsQuickTierDialog}" Spacing="12">
+                            <TextBlock Text="Cette création rapide ne quitte pas l’éditeur. Les informations complémentaires pourront être précisées dans la fiche tiers."
+                                       Classes="MutedNote" TextWrapping="Wrap" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="Type" Classes="FieldLabel" />
+                                    <ComboBox PlaceholderText="Client ou fournisseur" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="5">
+                                    <TextBlock Text="Code tiers" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Code tiers" />
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Spacing="5">
+                                <TextBlock Text="Nom / raison sociale" Classes="FieldLabel" />
+                                <TextBox PlaceholderText="Nom ou raison sociale" />
+                            </StackPanel>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="E-mail" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Adresse e-mail" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="5">
+                                    <TextBlock Text="Téléphone" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Téléphone" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+
+                        <StackPanel IsVisible="{Binding IsAddressDialog}" Spacing="12">
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="Type d’adresse" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Facturation, livraison…" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="5">
+                                    <TextBlock Text="Pays" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Code pays" />
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Spacing="5">
+                                <TextBlock Text="Adresse — ligne 1" Classes="FieldLabel" />
+                                <TextBox PlaceholderText="Adresse" />
+                            </StackPanel>
+                            <StackPanel Spacing="5">
+                                <TextBlock Text="Adresse — ligne 2" Classes="FieldLabel" />
+                                <TextBox PlaceholderText="Complément d’adresse" />
+                            </StackPanel>
+                            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="Code postal" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Code postal" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="5">
+                                    <TextBlock Text="Ville" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Ville" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Spacing="5">
+                                    <TextBlock Text="Région" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Région" />
+                                </StackPanel>
+                            </Grid>
+                            <CheckBox Content="Adresse principale" />
+                            <CheckBox Content="Adresse active" IsChecked="True" />
+                        </StackPanel>
+
+                        <StackPanel IsVisible="{Binding IsContactDialog}" Spacing="12">
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="Nom" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Nom du contact" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="5">
+                                    <TextBlock Text="Prénom" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Prénom" />
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Spacing="5">
+                                <TextBlock Text="Fonction" Classes="FieldLabel" />
+                                <TextBox PlaceholderText="Fonction" />
+                            </StackPanel>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="E-mail" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Adresse e-mail" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="5">
+                                    <TextBlock Text="Téléphone" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Téléphone" />
+                                </StackPanel>
+                            </Grid>
+                            <CheckBox Content="Contact principal" />
+                        </StackPanel>
+
+                        <StackPanel IsVisible="{Binding IsBankDialog}" Spacing="12">
+                            <StackPanel Spacing="5">
+                                <TextBlock Text="Nom de la banque" Classes="FieldLabel" />
+                                <TextBox PlaceholderText="Banque" />
+                            </StackPanel>
+                            <StackPanel Spacing="5">
+                                <TextBlock Text="Titulaire du compte" Classes="FieldLabel" />
+                                <TextBox PlaceholderText="Titulaire" />
+                            </StackPanel>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="Numéro de compte" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="IBAN / numéro de compte" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="5">
+                                    <TextBlock Text="BIC" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Code BIC" />
+                                </StackPanel>
+                            </Grid>
+                            <CheckBox Content="Coordonnées principales" />
+                        </StackPanel>
+
+                        <StackPanel IsVisible="{Binding IsArticleDialog}" Spacing="12">
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="Référence article" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Référence" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="5">
+                                    <TextBlock Text="Désignation" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Désignation" />
+                                </StackPanel>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="Catégorie" Classes="FieldLabel" />
+                                    <ComboBox PlaceholderText="Sélectionner une catégorie" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="5">
+                                    <TextBlock Text="Unité de mesure" Classes="FieldLabel" />
+                                    <ComboBox PlaceholderText="Sélectionner une unité" />
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Spacing="5">
+                                <TextBlock Text="Type d’article / service" Classes="FieldLabel" />
+                                <TextBox PlaceholderText="Type" />
+                            </StackPanel>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="Prix de vente HT" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Montant en devise principale" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="5">
+                                    <TextBlock Text="Prix d’achat HT" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Montant en devise principale" />
+                                </StackPanel>
+                            </Grid>
+                            <TextBox MinHeight="70" AcceptsReturn="True" TextWrapping="Wrap"
+                                     VerticalContentAlignment="Top" PlaceholderText="Description" />
+                            <StackPanel Orientation="Horizontal" Spacing="14">
+                                <CheckBox Content="Vendable" />
+                                <CheckBox Content="Achetable" />
+                                <CheckBox Content="Actif" IsChecked="True" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel IsVisible="{Binding IsCategoryDialog}" Spacing="12">
+                            <TextBlock Text="Catégories d’articles" Classes="SectionTitle" />
+                            <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="130">
+                                <dg:DataGrid.Columns>
+                                    <dg:DataGridTextColumn Header="Code catégorie" Width="*" />
+                                    <dg:DataGridTextColumn Header="Libellé" Width="2*" />
+                                    <dg:DataGridTextColumn Header="Catégorie parente" Width="*" />
+                                </dg:DataGrid.Columns>
+                            </dg:DataGrid>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <TextBox PlaceholderText="Code catégorie" />
+                                <TextBox Grid.Column="1" PlaceholderText="Libellé de la catégorie" />
+                            </Grid>
+                            <Button Content="Ajouter / modifier une catégorie" Classes="FilterButton" HorizontalAlignment="Right" />
+                        </StackPanel>
+
+                        <StackPanel IsVisible="{Binding IsUnitDialog}" Spacing="12">
+                            <TextBlock Text="Unités de mesure" Classes="SectionTitle" />
+                            <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="130">
+                                <dg:DataGrid.Columns>
+                                    <dg:DataGridTextColumn Header="Code unité" Width="*" />
+                                    <dg:DataGridTextColumn Header="Libellé" Width="2*" />
+                                </dg:DataGrid.Columns>
+                            </dg:DataGrid>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <TextBox PlaceholderText="Code unité" />
+                                <TextBox Grid.Column="1" PlaceholderText="Libellé de l’unité" />
+                            </Grid>
+                            <Button Content="Ajouter / modifier une unité" Classes="FilterButton" HorizontalAlignment="Right" />
+                        </StackPanel>
+
+                        <StackPanel IsVisible="{Binding IsPreviewDialog}" Spacing="10">
+                            <Border Classes="InvoicePreview">
+                                <StackPanel Spacing="10">
+                                    <TextBlock Text="FACTURE" Classes="SectionTitle" HorizontalAlignment="Center" />
+                                    <TextBlock Text="Structure — informations légales configurées dans les paramètres"
+                                               Classes="MutedNote" TextWrapping="Wrap" />
+                                    <TextBlock Text="Client : —          Date : —          Référence : —"
+                                               Classes="MutedNote" TextWrapping="Wrap" />
+                                    <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="110">
+                                        <dg:DataGrid.Columns>
+                                            <dg:DataGridTextColumn Header="Désignation" Width="2*" />
+                                            <dg:DataGridTextColumn Header="Quantité" Width="*" />
+                                            <dg:DataGridTextColumn Header="Prix unitaire" Width="*" />
+                                            <dg:DataGridTextColumn Header="Total" Width="*" />
+                                        </dg:DataGrid.Columns>
+                                    </dg:DataGrid>
+                                    <TextBlock Text="Mentions légales : —" Classes="MutedNote" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="L’export PDF sera disponible lorsque les données et le service d’export seront reliés."
+                                       Classes="MutedNote" TextWrapping="Wrap" />
+                            <Button Content="Exporter en PDF" Classes="PrimaryButton" HorizontalAlignment="Right" />
+                        </StackPanel>
+
+                        <StackPanel IsVisible="{Binding IsCreditDialog}" Spacing="12">
+                            <TextBlock Text="Type d’avoir" Classes="FieldLabel" />
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <RadioButton Content="Avoir total" GroupName="creditType" IsChecked="True" />
+                                <RadioButton Content="Avoir partiel" GroupName="creditType" />
+                            </StackPanel>
+                            <TextBlock Text="Lignes et quantités à créditer" Classes="FieldLabel" />
+                            <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="False" GridLinesVisibility="Horizontal" MinHeight="130">
+                                <dg:DataGrid.Columns>
+                                    <dg:DataGridCheckBoxColumn Header="Sélectionner" />
+                                    <dg:DataGridTextColumn Header="Ligne de facture" Width="2*" />
+                                    <dg:DataGridTextColumn Header="Quantité facturée" Width="*" />
+                                    <dg:DataGridTextColumn Header="Quantité à créditer" Width="*" />
+                                </dg:DataGrid.Columns>
+                            </dg:DataGrid>
+                            <StackPanel Spacing="5">
+                                <TextBlock Text="Motif de l’avoir" Classes="FieldLabel" />
+                                <TextBox MinHeight="70" AcceptsReturn="True" TextWrapping="Wrap"
+                                         VerticalContentAlignment="Top" PlaceholderText="Préciser le motif" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel IsVisible="{Binding IsAdvanceDialog}" Spacing="12">
+                            <TextBlock Text="Sélectionner une facture d’acompte disponible pour ce client."
+                                       Classes="MutedNote" TextWrapping="Wrap" />
+                            <ComboBox PlaceholderText="Aucune facture d’acompte disponible" />
+                            <TextBlock Text="Aucun acompte disponible pour ce client." Classes="MutedNote" />
+                            <TextBox PlaceholderText="Montant à déduire" />
+                        </StackPanel>
+
+                        <StackPanel IsVisible="{Binding IsQuickPaymentDialog}" Spacing="12">
+                            <TextBlock Text="Saisie rapide du règlement associé à cette facture."
+                                       Classes="MutedNote" TextWrapping="Wrap" />
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="Montant" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Montant en devise principale" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="5">
+                                    <TextBlock Text="Date du règlement" Classes="FieldLabel" />
+                                    <DatePicker />
+                                </StackPanel>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <StackPanel Spacing="5">
+                                    <TextBlock Text="Mode de paiement" Classes="FieldLabel" />
+                                    <ComboBox PlaceholderText="Sélectionner un mode" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Spacing="5">
+                                    <TextBlock Text="Référence justificative" Classes="FieldLabel" />
+                                    <TextBox PlaceholderText="Référence facultative" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+                            <Button Content="Fermer" Classes="FilterButton" Command="{Binding CloseDialogCommand}" />
+                            <Button Content="Enregistrer" Classes="PrimaryButton" Command="{Binding CloseDialogCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Border>
+    </Grid>
+</UserControl>
