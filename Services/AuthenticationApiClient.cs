@@ -1,0 +1,289 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Stage.Services;
+
+public sealed class AuthenticationApiClient
+{
+    private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
+    private readonly HttpClient _httpClient;
+
+    public AuthenticationApiClient()
+    {
+        var configuredAddress = Environment.GetEnvironmentVariable("APP_GESTION_FINANCE_API_URL");
+        var address = string.IsNullOrWhiteSpace(configuredAddress)
+            ? "http://localhost:5080/"
+            : configuredAddress;
+
+        if (!Uri.TryCreate(address, UriKind.Absolute, out var baseAddress)
+            || (baseAddress.Scheme != Uri.UriSchemeHttp && baseAddress.Scheme != Uri.UriSchemeHttps))
+        {
+            throw new InvalidOperationException(
+                "APP_GESTION_FINANCE_API_URL doit être une URL HTTP ou HTTPS valide.");
+        }
+
+        if (baseAddress.Scheme == Uri.UriSchemeHttp && !baseAddress.IsLoopback)
+        {
+            throw new InvalidOperationException(
+                "L’API distante doit utiliser HTTPS. HTTP est autorisé uniquement pour une API locale.");
+        }
+
+        _httpClient = new HttpClient { BaseAddress = EnsureTrailingSlash(baseAddress) };
+    }
+
+    public async Task<SessionResponse> LoginAsync(
+        string login,
+        string password,
+        CancellationToken cancellationToken = default)
+    {
+        using var response = await _httpClient.PostAsJsonAsync(
+            "api/auth/login",
+            new LoginRequest(login, password),
+            JsonOptions,
+            cancellationToken);
+        await EnsureSuccessAsync(response, cancellationToken, authenticatedRequest: true);
+
+        var session = await response.Content.ReadFromJsonAsync<SessionResponse>(JsonOptions, cancellationToken)
+            ?? throw new InvalidDataException("L’API n’a pas retourné de session de connexion.");
+        if (string.IsNullOrWhiteSpace(session.AccessToken)
+            || !string.Equals(session.TokenType, "Bearer", StringComparison.OrdinalIgnoreCase)
+            || session.User is null)
+        {
+            throw new InvalidDataException("La session retournée par l’API est invalide.");
+        }
+
+        return session;
+    }
+
+    public async Task<RegistrationResponse> RegisterAsync(
+        CreateUserRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        using var response = await _httpClient.PostAsJsonAsync(
+            "api/auth/register",
+            request,
+            JsonOptions,
+            cancellationToken);
+        await EnsureSuccessAsync(response, cancellationToken);
+
+        return await response.Content.ReadFromJsonAsync<RegistrationResponse>(JsonOptions, cancellationToken)
+            ?? throw new InvalidDataException("L’API n’a pas confirmé la création du compte.");
+    }
+
+    public async Task LogoutAsync(string accessToken, CancellationToken cancellationToken = default)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "api/auth/logout");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        using var response = await _httpClient.SendAsync(request, cancellationToken);
+        await EnsureSuccessAsync(response, cancellationToken, authenticatedRequest: true);
+    }
+
+    public Task<UserAccount> GetCurrentUserAsync(
+        string accessToken,
+        CancellationToken cancellationToken = default) =>
+        SendAuthorizedAsync<UserAccount>(
+            HttpMethod.Get, "api/users/me", accessToken, null, cancellationToken);
+
+    public Task<IReadOnlyList<UserAccount>> GetUsersAsync(
+        string accessToken,
+        CancellationToken cancellationToken = default) =>
+        SendAuthorizedAsync<IReadOnlyList<UserAccount>>(
+            HttpMethod.Get, "api/users/", accessToken, null, cancellationToken);
+
+    public Task<IReadOnlyList<RoleAccount>> GetRolesAsync(
+        string accessToken,
+        CancellationToken cancellationToken = default) =>
+        SendAuthorizedAsync<IReadOnlyList<RoleAccount>>(
+            HttpMethod.Get, "api/roles", accessToken, null, cancellationToken);
+
+    public Task<UserAccount> SetUserStatusAsync(
+        int userId,
+        bool isActive,
+        string accessToken,
+        CancellationToken cancellationToken = default) =>
+        SendAuthorizedAsync<UserAccount>(
+            HttpMethod.Patch,
+            $"api/users/{userId}/status",
+            accessToken,
+            new SetUserStatusRequest(isActive),
+            cancellationToken);
+
+    public Task<UserAccount> UnlockUserAsync(
+        int userId,
+        string accessToken,
+        CancellationToken cancellationToken = default) =>
+        SendAuthorizedAsync<UserAccount>(
+            HttpMethod.Post, $"api/users/{userId}/unlock", accessToken, null, cancellationToken);
+
+    public Task<UserAccount> AssignUserRolesAsync(
+        int userId,
+        IReadOnlyList<int> roleIds,
+        string accessToken,
+        CancellationToken cancellationToken = default) =>
+        SendAuthorizedAsync<UserAccount>(
+            HttpMethod.Put,
+            $"api/users/{userId}/roles",
+            accessToken,
+            new AssignRolesRequest(roleIds),
+            cancellationToken);
+
+    private async Task<TResponse> SendAuthorizedAsync<TResponse>(
+        HttpMethod method,
+        string path,
+        string accessToken,
+        object? body,
+        CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(method, path);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        if (body is not null)
+        {
+            request.Content = JsonContent.Create(body, body.GetType(), options: JsonOptions);
+        }
+
+        using var response = await _httpClient.SendAsync(request, cancellationToken);
+        await EnsureSuccessAsync(response, cancellationToken, authenticatedRequest: true);
+        return await response.Content.ReadFromJsonAsync<TResponse>(JsonOptions, cancellationToken)
+            ?? throw new InvalidDataException("L’API a retourné une réponse vide ou invalide.");
+    }
+
+    private static async Task EnsureSuccessAsync(
+        HttpResponseMessage response,
+        CancellationToken cancellationToken,
+        bool authenticatedRequest = false)
+    {
+        if (response.IsSuccessStatusCode)
+        {
+            return;
+        }
+
+        var message = response.StatusCode switch
+        {
+            HttpStatusCode.Unauthorized => authenticatedRequest
+                ? "Votre session a expiré ou n’est plus valide. Reconnectez-vous."
+                : "Identifiant ou mot de passe incorrect, ou compte inactif ou verrouillé.",
+            HttpStatusCode.Conflict =>
+                "Cet identifiant ou cette adresse e-mail est déjà utilisé.",
+            HttpStatusCode.Forbidden =>
+                "Votre compte ne dispose pas des droits nécessaires pour gérer les utilisateurs.",
+            (HttpStatusCode)429 =>
+                "Trop de tentatives. Veuillez patienter avant de réessayer.",
+            _ => await ReadProblemMessageAsync(response, cancellationToken)
+        };
+
+        throw new AuthenticationApiException(response.StatusCode, message);
+    }
+
+    private static async Task<string> ReadProblemMessageAsync(
+        HttpResponseMessage response,
+        CancellationToken cancellationToken)
+    {
+        var body = await response.Content.ReadAsStringAsync(cancellationToken);
+        if (!string.IsNullOrWhiteSpace(body))
+        {
+            try
+            {
+                using var document = JsonDocument.Parse(body);
+                if (document.RootElement.ValueKind == JsonValueKind.Object
+                    && document.RootElement.TryGetProperty("detail", out var detail)
+                    && detail.ValueKind == JsonValueKind.String
+                    && !string.IsNullOrWhiteSpace(detail.GetString()))
+                {
+                    return detail.GetString()!;
+                }
+
+                if (document.RootElement.ValueKind == JsonValueKind.Object
+                    && document.RootElement.TryGetProperty("title", out var title)
+                    && title.ValueKind == JsonValueKind.String
+                    && !string.IsNullOrWhiteSpace(title.GetString()))
+                {
+                    return title.GetString()!;
+                }
+            }
+            catch (JsonException)
+            {
+                // Use the status-based message below when the server response is not problem JSON.
+            }
+        }
+
+        return response.StatusCode == HttpStatusCode.BadRequest
+            ? "Les informations fournies sont invalides. Vérifiez les champs et réessayez."
+            : $"La requête a échoué (HTTP {(int)response.StatusCode}).";
+    }
+
+    private static Uri EnsureTrailingSlash(Uri address)
+    {
+        if (address.AbsolutePath.EndsWith("/", StringComparison.Ordinal))
+        {
+            return address;
+        }
+
+        var builder = new UriBuilder(address) { Path = address.AbsolutePath + "/" };
+        return builder.Uri;
+    }
+
+    public sealed record LoginRequest(string Login, string Password);
+
+    public sealed record CreateUserRequest(
+        string Login,
+        string Name,
+        string? FirstName,
+        string? Email,
+        string? Phone,
+        string Password);
+
+    public sealed record SessionResponse(
+        string AccessToken,
+        string TokenType,
+        DateTimeOffset ExpiresAt,
+        AuthenticatedUser User);
+
+    public sealed record AuthenticatedUser(int Id, string Login, string Name, string? FirstName);
+
+    public sealed record RegistrationResponse(int Id, string Login, string Status);
+
+    public sealed record UserAccount(
+        int Id,
+        string Login,
+        string Name,
+        string? FirstName,
+        string? Email,
+        string? Phone,
+        bool IsActive,
+        int FailedLoginAttempts,
+        bool IsLocked,
+        DateTimeOffset CreatedAt,
+        DateTimeOffset? LastLoginAt,
+        IReadOnlyList<string> Roles)
+    {
+        public string FullName => string.Join(" ", new[] { FirstName, Name }
+            .Where(value => !string.IsNullOrWhiteSpace(value)));
+
+        public string StatusLabel => IsLocked
+            ? "Verrouillé"
+            : IsActive ? "Actif" : "En attente / inactif";
+
+        public string RoleLabels => Roles.Count == 0 ? "Aucun rôle" : string.Join(", ", Roles);
+    }
+
+    public sealed record RoleAccount(int Id, string Code, string? Label, string? Description);
+
+    private sealed record SetUserStatusRequest(bool IsActive);
+
+    private sealed record AssignRolesRequest(IReadOnlyList<int> RoleIds);
+}
+
+public sealed class AuthenticationApiException(HttpStatusCode statusCode, string message)
+    : Exception(message)
+{
+    public HttpStatusCode StatusCode { get; } = statusCode;
+}

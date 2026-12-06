@@ -1,7 +1,12 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using System;
 using System.Diagnostics;
 using System.Collections.Generic;
+using System.IO;
+using System.Net.Http;
+using System.Net.Mail;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Npgsql;
 using Stage.Services;
@@ -12,6 +17,8 @@ public partial class MainViewModel : ViewModelBase
 {
     private readonly HashSet<string> _manuallyExpandedGroups = [];
     private readonly DevelopmentDatabaseConnection? _databaseConnection;
+    private readonly AuthenticationApiClient _authenticationApiClient;
+    private string? _accessToken;
 
     [ObservableProperty]
     private ViewModelBase _currentPage;
@@ -23,13 +30,19 @@ public partial class MainViewModel : ViewModelBase
     private bool _isCreatingAccount;
 
     [ObservableProperty]
+    private bool _isBusy;
+
+    [ObservableProperty]
     private string _loginIdentifier = string.Empty;
 
     [ObservableProperty]
     private string _loginPassword = string.Empty;
 
     [ObservableProperty]
-    private bool _rememberSession;
+    private string _authenticationMessage = string.Empty;
+
+    [ObservableProperty]
+    private string _accountName = string.Empty;
 
     [ObservableProperty]
     private string _accountFirstName = string.Empty;
@@ -53,9 +66,17 @@ public partial class MainViewModel : ViewModelBase
     private string _databaseConnectionStatus = "Connexion à app_gestion_finance…";
 
     public MainViewModel(DevelopmentDatabaseConnection? databaseConnection = null)
+        : this(databaseConnection, new AuthenticationApiClient())
+    {
+    }
+
+    public MainViewModel(
+        DevelopmentDatabaseConnection? databaseConnection,
+        AuthenticationApiClient authenticationApiClient)
         : base("Gestion Financière", "Modules de gestion")
     {
         _databaseConnection = databaseConnection;
+        _authenticationApiClient = authenticationApiClient;
         _currentPage = CreateDashboard();
 
         if (databaseConnection is not null)
@@ -71,6 +92,10 @@ public partial class MainViewModel : ViewModelBase
     public bool IsLoginVisible => IsAuthenticationVisible && !IsCreatingAccount;
 
     public bool IsAccountCreationVisible => IsAuthenticationVisible && IsCreatingAccount;
+
+    public bool IsNotBusy => !IsBusy;
+
+    public bool HasAuthenticationMessage => !string.IsNullOrWhiteSpace(AuthenticationMessage);
 
     public string BreadcrumbCategory => CurrentPage switch
     {
@@ -214,22 +239,201 @@ public partial class MainViewModel : ViewModelBase
     public bool IsStatementsActive => IsFinancePageActive(FinancePage.Statements);
 
     [RelayCommand]
-    private void Login() => EnterApplication();
+    private async Task LoginAsync()
+    {
+        AuthenticationMessage = string.Empty;
+        if (string.IsNullOrWhiteSpace(LoginIdentifier) || string.IsNullOrWhiteSpace(LoginPassword))
+        {
+            AuthenticationMessage = "Saisissez votre identifiant et votre mot de passe.";
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            var session = await _authenticationApiClient.LoginAsync(
+                LoginIdentifier.Trim(),
+                LoginPassword);
+            _accessToken = session.AccessToken;
+            CurrentPage = CreateDashboard();
+            IsAuthenticated = true;
+            IsCreatingAccount = false;
+            LoginPassword = string.Empty;
+        }
+        catch (AuthenticationApiException exception)
+        {
+            AuthenticationMessage = exception.Message;
+        }
+        catch (HttpRequestException)
+        {
+            AuthenticationMessage =
+                "Impossible de joindre le serveur. Vérifiez que l’API est démarrée et que son adresse est correcte.";
+        }
+        catch (JsonException)
+        {
+            AuthenticationMessage = "La réponse du serveur est invalide. Réessayez plus tard.";
+        }
+        catch (InvalidDataException)
+        {
+            AuthenticationMessage = "La réponse du serveur est incomplète. Réessayez plus tard.";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
 
     [RelayCommand]
-    private void ShowAccountCreation() => IsCreatingAccount = true;
+    private void ShowAccountCreation()
+    {
+        AuthenticationMessage = string.Empty;
+        IsCreatingAccount = true;
+    }
 
     [RelayCommand]
-    private void BackToLogin() => IsCreatingAccount = false;
+    private void BackToLogin()
+    {
+        AuthenticationMessage = string.Empty;
+        IsCreatingAccount = false;
+    }
 
     [RelayCommand]
-    private void CreateAccount() => EnterApplication();
+    private async Task CreateAccountAsync()
+    {
+        AuthenticationMessage = string.Empty;
+        var login = AccountLogin.Trim();
+        var name = AccountName.Trim();
+        var email = AccountEmail.Trim();
+        var phone = AccountPhone.Trim();
+
+        if (login.Length is < 3 or > 50)
+        {
+            AuthenticationMessage = "L’identifiant doit contenir entre 3 et 50 caractères.";
+            return;
+        }
+
+        if (name.Length is < 1 or > 80 || AccountFirstName.Trim().Length > 80)
+        {
+            AuthenticationMessage = "Le nom est obligatoire et chaque nom doit contenir au plus 80 caractères.";
+            return;
+        }
+
+        if (email.Length > 150 || (email.Length > 0 && !MailAddress.TryCreate(email, out _)))
+        {
+            AuthenticationMessage = "Saisissez une adresse e-mail valide de 150 caractères maximum.";
+            return;
+        }
+
+        if (phone.Length > 20)
+        {
+            AuthenticationMessage = "Le numéro de téléphone ne peut pas dépasser 20 caractères.";
+            return;
+        }
+
+        if (AccountPassword.Length is < 12 or > 256)
+        {
+            AuthenticationMessage = "Le mot de passe doit contenir entre 12 et 256 caractères.";
+            return;
+        }
+
+        if (!string.Equals(AccountPassword, AccountPasswordConfirmation, StringComparison.Ordinal))
+        {
+            AuthenticationMessage = "La confirmation du mot de passe ne correspond pas.";
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            await _authenticationApiClient.RegisterAsync(
+                new AuthenticationApiClient.CreateUserRequest(
+                    login,
+                    name,
+                    string.IsNullOrWhiteSpace(AccountFirstName) ? null : AccountFirstName.Trim(),
+                    string.IsNullOrWhiteSpace(email) ? null : email,
+                    string.IsNullOrWhiteSpace(phone) ? null : phone,
+                    AccountPassword));
+
+            LoginIdentifier = login;
+            LoginPassword = string.Empty;
+            AccountPassword = string.Empty;
+            AccountPasswordConfirmation = string.Empty;
+            AccountName = string.Empty;
+            AccountFirstName = string.Empty;
+            AccountEmail = string.Empty;
+            AccountPhone = string.Empty;
+            IsCreatingAccount = false;
+            AuthenticationMessage =
+                "Compte créé. Un administrateur doit l’activer avant votre première connexion.";
+        }
+        catch (AuthenticationApiException exception)
+        {
+            AuthenticationMessage = exception.Message;
+        }
+        catch (HttpRequestException)
+        {
+            AuthenticationMessage =
+                "Impossible de joindre le serveur. Vérifiez que l’API est démarrée et que son adresse est correcte.";
+        }
+        catch (JsonException)
+        {
+            AuthenticationMessage = "La réponse du serveur est invalide. Réessayez plus tard.";
+        }
+        catch (InvalidDataException)
+        {
+            AuthenticationMessage = "La réponse du serveur est incomplète. Réessayez plus tard.";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
 
     [RelayCommand]
-    private void Logout() => IsAuthenticated = false;
+    private async Task LogoutAsync()
+    {
+        var accessToken = _accessToken;
+        _accessToken = null;
+        IsAuthenticated = false;
+        IsCreatingAccount = false;
+        LoginPassword = string.Empty;
+        AuthenticationMessage = string.Empty;
+
+        if (accessToken is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _authenticationApiClient.LogoutAsync(accessToken);
+        }
+        catch (AuthenticationApiException)
+        {
+            AuthenticationMessage =
+                "La session a été fermée sur cet appareil, mais sa révocation par le serveur a échoué.";
+        }
+        catch (HttpRequestException)
+        {
+            AuthenticationMessage =
+                "La session a été fermée sur cet appareil, mais sa révocation par le serveur a échoué.";
+        }
+    }
 
     [RelayCommand]
-    private void ShowProfile() => CurrentPage = new ProfilePageViewModel(Logout);
+    private void ShowProfile()
+    {
+        if (_accessToken is null)
+        {
+            AuthenticationMessage = "Votre session n’est pas valide. Reconnectez-vous.";
+            return;
+        }
+
+        CurrentPage = new ProfilePageViewModel(
+            _authenticationApiClient,
+            _accessToken,
+            LogoutAsync);
+    }
 
     [RelayCommand]
     private void ToggleDashboardGroup() => ToggleGroup("dashboard", IsDashboardCategoryActive);
@@ -267,7 +471,11 @@ public partial class MainViewModel : ViewModelBase
     private void ShowStructure() => CurrentPage = new AdminPageViewModel(AdminPage.Structure);
 
     [RelayCommand]
-    private void ShowUsersRoles() => CurrentPage = new AdminPageViewModel(AdminPage.UsersRoles);
+    private void ShowUsersRoles() =>
+        CurrentPage = new AdminPageViewModel(
+            AdminPage.UsersRoles,
+            _authenticationApiClient,
+            _accessToken);
 
     [RelayCommand]
     private void ShowAudit() => CurrentPage = new AdminPageViewModel(AdminPage.Audit);
@@ -404,14 +612,11 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsAccountCreationVisible));
     }
 
-    private void EnterApplication()
-    {
-        IsAuthenticated = true;
-        IsCreatingAccount = false;
-        LoginPassword = string.Empty;
-        AccountPassword = string.Empty;
-        AccountPasswordConfirmation = string.Empty;
-    }
+    partial void OnIsBusyChanged(bool value) =>
+        OnPropertyChanged(nameof(IsNotBusy));
+
+    partial void OnAuthenticationMessageChanged(string value) =>
+        OnPropertyChanged(nameof(HasAuthenticationMessage));
 
     private bool IsAdminPageActive(AdminPage page) =>
         CurrentPage is AdminPageViewModel adminPage && adminPage.Page == page;

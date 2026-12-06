@@ -1,68 +1,141 @@
+using System;
+using System.Globalization;
+using System.IO;
+using System.Net.Http;
+using System.Text.Json;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using System;
+using Stage.Services;
 
 namespace Stage.ViewModels;
 
 public partial class ProfilePageViewModel : ViewModelBase
 {
-    private readonly Action _logout;
+    private readonly AuthenticationApiClient _authenticationApiClient;
+    private readonly string _accessToken;
+    private readonly Func<Task> _logout;
 
     [ObservableProperty]
-    private string _login = string.Empty;
+    private AuthenticationApiClient.UserAccount? _user;
 
     [ObservableProperty]
-    private string _firstName = string.Empty;
-
-    [ObservableProperty]
-    private string _email = string.Empty;
-
-    [ObservableProperty]
-    private string _phone = string.Empty;
-
-    [ObservableProperty]
-    private string _newPassword = string.Empty;
-
-    [ObservableProperty]
-    private string _confirmNewPassword = string.Empty;
+    private bool _isLoading;
 
     [ObservableProperty]
     private string _feedbackMessage = string.Empty;
 
-    public ProfilePageViewModel(Action logout)
+    public ProfilePageViewModel(
+        AuthenticationApiClient authenticationApiClient,
+        string accessToken,
+        Func<Task> logout)
         : base("Profil utilisateur", "Informations du compte et coordonnées personnelles")
     {
+        _authenticationApiClient = authenticationApiClient;
+        _accessToken = accessToken;
         _logout = logout;
+        _ = LoadProfileAsync();
     }
 
-    public string UserId => "Non attribué";
+    public string Login => User?.Login ?? UnavailableValue;
 
-    public string AccountStatus => "Non renseigné";
+    public string Name => User?.Name ?? UnavailableValue;
 
-    public string FailedLoginCount => "Non renseigné";
+    public string FirstName => User is null ? UnavailableValue : User.FirstName ?? "—";
 
-    public string CreatedAt => "Non renseignée";
+    public string Email => User is null ? UnavailableValue : User.Email ?? "—";
 
-    public string LastLoginAt => "Non renseignée";
+    public string Phone => User is null ? UnavailableValue : User.Phone ?? "—";
+
+    public string UserId => User?.Id.ToString(CultureInfo.CurrentCulture) ?? UnavailableValue;
+
+    public string AccountStatus => User?.StatusLabel ?? UnavailableValue;
+
+    public string FailedLoginCount =>
+        User?.FailedLoginAttempts.ToString(CultureInfo.CurrentCulture) ?? UnavailableValue;
+
+    public string CreatedAt => User is null
+        ? UnavailableValue
+        : User.CreatedAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
+
+    public string LastLoginAt => User is null
+        ? UnavailableValue
+        : User.LastLoginAt?.ToLocalTime().ToString("g", CultureInfo.CurrentCulture) ?? "Jamais";
+
+    public string Roles => User?.RoleLabels ?? UnavailableValue;
 
     public bool HasFeedback => !string.IsNullOrWhiteSpace(FeedbackMessage);
 
-    [RelayCommand]
-    private void SaveProfile()
-    {
-        if (NewPassword != ConfirmNewPassword)
-        {
-            FeedbackMessage = "La confirmation du nouveau mot de passe ne correspond pas.";
-            return;
-        }
+    private string UnavailableValue => IsLoading ? "Chargement…" : "Indisponible";
 
-        FeedbackMessage =
-            "La base de données n’est pas connectée : les modifications ne sont pas enregistrées.";
+    partial void OnUserChanged(AuthenticationApiClient.UserAccount? value)
+    {
+        NotifyUserProperties();
     }
 
-    [RelayCommand]
-    private void Logout() => _logout();
+    partial void OnIsLoadingChanged(bool value)
+    {
+        OnPropertyChanged(nameof(Login));
+        OnPropertyChanged(nameof(Name));
+        OnPropertyChanged(nameof(FirstName));
+        OnPropertyChanged(nameof(Email));
+        OnPropertyChanged(nameof(Phone));
+        OnPropertyChanged(nameof(UserId));
+        OnPropertyChanged(nameof(AccountStatus));
+        OnPropertyChanged(nameof(FailedLoginCount));
+        OnPropertyChanged(nameof(CreatedAt));
+        OnPropertyChanged(nameof(LastLoginAt));
+        OnPropertyChanged(nameof(Roles));
+    }
+
+    private void NotifyUserProperties()
+    {
+        OnPropertyChanged(nameof(Login));
+        OnPropertyChanged(nameof(Name));
+        OnPropertyChanged(nameof(FirstName));
+        OnPropertyChanged(nameof(Email));
+        OnPropertyChanged(nameof(Phone));
+        OnPropertyChanged(nameof(UserId));
+        OnPropertyChanged(nameof(AccountStatus));
+        OnPropertyChanged(nameof(FailedLoginCount));
+        OnPropertyChanged(nameof(CreatedAt));
+        OnPropertyChanged(nameof(LastLoginAt));
+        OnPropertyChanged(nameof(Roles));
+    }
 
     partial void OnFeedbackMessageChanged(string value) =>
         OnPropertyChanged(nameof(HasFeedback));
+
+    [RelayCommand]
+    private Task Logout() => _logout();
+
+    private async Task LoadProfileAsync()
+    {
+        IsLoading = true;
+        FeedbackMessage = string.Empty;
+        try
+        {
+            User = await _authenticationApiClient.GetCurrentUserAsync(_accessToken);
+        }
+        catch (AuthenticationApiException exception)
+        {
+            FeedbackMessage = exception.Message;
+        }
+        catch (HttpRequestException)
+        {
+            FeedbackMessage = "Impossible de charger le profil : vérifiez la connexion à l’API.";
+        }
+        catch (JsonException)
+        {
+            FeedbackMessage = "La réponse de l’API est invalide.";
+        }
+        catch (InvalidDataException)
+        {
+            FeedbackMessage = "La réponse de l’API est incomplète.";
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
 }

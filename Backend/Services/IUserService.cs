@@ -4,6 +4,7 @@ namespace Stage.Backend.Services;
 
 public interface IUserService
 {
+    Task<UserResponse> GetByIdAsync(int id, CancellationToken cancellationToken);
     Task<IReadOnlyList<UserResponse>> GetAllAsync(CancellationToken cancellationToken);
     Task<UserResponse> CreateAsync(
         CreateUserRequest request, bool isActive, CancellationToken cancellationToken);

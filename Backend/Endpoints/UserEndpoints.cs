@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using Stage.Backend.Contracts;
 using Stage.Backend.Services;
 
@@ -7,6 +8,24 @@ public static class UserEndpoints
 {
     public static void MapUserEndpoints(this WebApplication app)
     {
+        app.MapGet("/api/users/me", async (
+            ClaimsPrincipal principal,
+            IUserService users,
+            CancellationToken cancellationToken) =>
+        {
+            if (!int.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            {
+                return Results.Unauthorized();
+            }
+
+            return Results.Ok(await users.GetByIdAsync(userId, cancellationToken));
+        })
+            .WithTags("Users")
+            .WithName("GetCurrentUser")
+            .WithSummary("Get the current user's account details")
+            .Produces<UserResponse>(StatusCodes.Status200OK)
+            .RequireAuthorization();
+
         var group = app.MapGroup("/api/users")
             .WithTags("Users")
             .RequireAuthorization("Administrators");

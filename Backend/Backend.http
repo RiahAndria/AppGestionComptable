@@ -23,7 +23,7 @@ Content-Type: application/json
 
 {
   "login": "admin",
-  "password": "remplacer-par-le-secret-configure"
+  "password": "admin12345678"
 }
 
 ### List users (administrator)

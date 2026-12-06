@@ -8,6 +8,12 @@ public sealed class UserService(NpgsqlDataSource dataSource) : IUserService
 {
     private const int MaximumFailedAttempts = 5;
 
+    public async Task<UserResponse> GetByIdAsync(int id, CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        return await GetByIdAsync(connection, id, cancellationToken);
+    }
+
     public async Task<IReadOnlyList<UserResponse>> GetAllAsync(CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
@@ -220,6 +226,7 @@ public sealed class UserService(NpgsqlDataSource dataSource) : IUserService
             reader.GetInt16(7),
             reader.GetInt16(7) >= MaximumFailedAttempts,
             reader.GetFieldValue<DateTimeOffset>(9),
+            reader.IsDBNull(8) ? null : reader.GetFieldValue<DateTimeOffset>(8),
             reader.GetFieldValue<string[]>(10));
     }
 
@@ -241,7 +248,9 @@ public sealed class UserService(NpgsqlDataSource dataSource) : IUserService
     private const string UserSelect =
         """
         SELECT u.MATRICULE_UTILISATEUR, u.LOGIN, u.NOM, u.PRENOM, u.EMAIL, u.TELEPHONE,
-               u.EST_ACTIF, u.NB_ECHECS_CONNEXION, u.DATE_DERNIERE_CONNEXION,
+               u.EST_ACTIF, u.NB_ECHECS_CONNEXION,
+               u.DATE_DERNIERE_CONNEXION AT TIME ZONE current_setting('TIMEZONE')
+                   AS DATE_DERNIERE_CONNEXION,
                u.DATE_CREATION AT TIME ZONE current_setting('TIMEZONE') AS DATE_CREATION,
                ARRAY(
                    SELECT r.CODE_ROLE

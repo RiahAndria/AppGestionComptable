@@ -5,12 +5,6 @@
              x:Class="Stage.Views.AdminPageView">
     <Grid>
         <StackPanel Spacing="16">
-            <Border Classes="InfoBanner">
-                <TextBlock Text="Interface de présentation uniquement. Aucune donnée n’est chargée ni enregistrée."
-                           Classes="InfoText"
-                           TextWrapping="Wrap" />
-            </Border>
-
             <StackPanel IsVisible="{Binding IsStructurePage}" Spacing="16">
                 <Border Classes="Card">
                     <StackPanel Spacing="16">
@@ -95,66 +89,92 @@
                 </StackPanel>
                 <Border IsVisible="{Binding IsUsersTab}" Classes="Card">
                     <StackPanel Spacing="12">
-                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                             <StackPanel Spacing="3">
                                 <TextBlock Text="Comptes utilisateurs" Classes="SectionTitle" />
-                                <TextBlock Text="Statut du compte : actif ou bloqué" Classes="MutedNote" />
+                                <TextBlock Text="Activez les comptes en attente et gérez leurs rôles."
+                                           Classes="MutedNote" />
                             </StackPanel>
                             <Button Grid.Column="1"
-                                    Content="Attribuer des rôles"
+                                    Content="Actualiser"
                                     Classes="FilterButton"
                                     VerticalAlignment="Center"
-                                    Command="{Binding ShowAssignRolesDialogCommand}" />
-                            <Button Grid.Column="2"
-                                    Content="Créer / modifier un utilisateur"
-                                    Classes="PrimaryButton"
-                                    VerticalAlignment="Center"
-                                    Command="{Binding ShowUserDialogCommand}" />
+                                    IsEnabled="{Binding IsNotLoading}"
+                                    Command="{Binding RefreshUsersCommand}" />
                         </Grid>
-                        <dg:DataGrid AutoGenerateColumns="False"
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="Activer le compte"
+                                    Classes="PrimaryButton"
+                                    IsEnabled="{Binding CanActivateSelectedUser}"
+                                    Command="{Binding ActivateSelectedUserCommand}" />
+                            <Button Content="Désactiver"
+                                    Classes="FilterButton"
+                                    IsEnabled="{Binding CanDeactivateSelectedUser}"
+                                    Command="{Binding DeactivateSelectedUserCommand}" />
+                            <Button Content="Déverrouiller"
+                                    Classes="FilterButton"
+                                    IsEnabled="{Binding CanUnlockSelectedUser}"
+                                    Command="{Binding UnlockSelectedUserCommand}" />
+                            <Button Content="Attribuer des rôles"
+                                    Classes="FilterButton"
+                                    IsEnabled="{Binding CanAssignRoles}"
+                                    Command="{Binding ShowAssignRolesDialogCommand}" />
+                        </StackPanel>
+                        <TextBlock Text="Chargement des utilisateurs…"
+                                   Classes="MutedNote"
+                                   IsVisible="{Binding IsLoading}" />
+                        <dg:DataGrid ItemsSource="{Binding Users}"
+                                     SelectedItem="{Binding SelectedUser, Mode=TwoWay}"
+                                     AutoGenerateColumns="False"
                                      IsReadOnly="True"
                                      GridLinesVisibility="Horizontal"
-                                     MinHeight="220">
+                                     MinHeight="220"
+                                     IsVisible="{Binding HasUsers}">
                             <dg:DataGrid.Columns>
-                                <dg:DataGridTextColumn Header="Matricule" Width="*" />
-                                <dg:DataGridTextColumn Header="Identifiant" Width="*" />
-                                <dg:DataGridTextColumn Header="Prénom" Width="*" />
-                                <dg:DataGridTextColumn Header="E-mail" Width="2*" />
-                                <dg:DataGridTextColumn Header="Téléphone" Width="*" />
-                                <dg:DataGridTextColumn Header="Statut" Width="*" />
+                                <dg:DataGridTextColumn Header="Matricule" Binding="{Binding Id}" Width="*" />
+                                <dg:DataGridTextColumn Header="Identifiant" Binding="{Binding Login}" Width="*" />
+                                <dg:DataGridTextColumn Header="Nom" Binding="{Binding FullName}" Width="*" />
+                                <dg:DataGridTextColumn Header="E-mail" Binding="{Binding Email}" Width="2*" />
+                                <dg:DataGridTextColumn Header="Téléphone" Binding="{Binding Phone}" Width="*" />
+                                <dg:DataGridTextColumn Header="Statut" Binding="{Binding StatusLabel}" Width="*" />
+                                <dg:DataGridTextColumn Header="Rôles" Binding="{Binding RoleLabels}" Width="2*" />
                             </dg:DataGrid.Columns>
                         </dg:DataGrid>
-                        <TextBlock Text="Aucun compte utilisateur à afficher." Classes="MutedNote" />
+                        <TextBlock Text="Aucun compte utilisateur à afficher."
+                                   Classes="MutedNote"
+                                   IsVisible="{Binding IsUsersEmpty}" />
                     </StackPanel>
                 </Border>
                 <Border IsVisible="{Binding IsRolesTab}" Classes="Card">
                     <StackPanel Spacing="12">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <StackPanel Spacing="3">
-                                <TextBlock Text="Matrice rôles / permissions" Classes="SectionTitle" />
-                                <TextBlock Text="Permissions regroupées par module et action" Classes="MutedNote" />
-                            </StackPanel>
-                            <Button Grid.Column="1"
-                                    Content="Créer / éditer un rôle"
-                                    Classes="PrimaryButton"
-                                    VerticalAlignment="Center"
-                                    Command="{Binding ShowRoleDialogCommand}" />
-                        </Grid>
-                        <dg:DataGrid AutoGenerateColumns="False"
+                        <StackPanel Spacing="3">
+                            <TextBlock Text="Rôles disponibles" Classes="SectionTitle" />
+                            <TextBlock Text="Ces rôles peuvent être attribués aux comptes sélectionnés."
+                                       Classes="MutedNote" />
+                        </StackPanel>
+                        <TextBlock Text="Chargement des rôles…"
+                                   Classes="MutedNote"
+                                   IsVisible="{Binding IsLoading}" />
+                        <dg:DataGrid ItemsSource="{Binding Roles}"
+                                     AutoGenerateColumns="False"
                                      IsReadOnly="True"
                                      GridLinesVisibility="Horizontal"
-                                     MinHeight="220">
+                                     MinHeight="220"
+                                     IsVisible="{Binding HasRoles}">
                             <dg:DataGrid.Columns>
-                                <dg:DataGridTextColumn Header="Code rôle" Width="*" />
-                                <dg:DataGridTextColumn Header="Rôle" Width="*" />
-                                <dg:DataGridTextColumn Header="Permission" Width="2*" />
-                                <dg:DataGridTextColumn Header="Module" Width="*" />
-                                <dg:DataGridTextColumn Header="Action" Width="*" />
-                                <dg:DataGridTextColumn Header="Accordée" Width="*" />
+                                <dg:DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="*" />
+                                <dg:DataGridTextColumn Header="Rôle" Binding="{Binding Label}" Width="*" />
+                                <dg:DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="2*" />
                             </dg:DataGrid.Columns>
                         </dg:DataGrid>
-                        <TextBlock Text="Aucun rôle ou permission à afficher." Classes="MutedNote" />
+                        <TextBlock Text="Aucun rôle disponible." Classes="MutedNote"
+                                   IsVisible="{Binding IsRolesEmpty}" />
                     </StackPanel>
+                </Border>
+                <Border Classes="InfoBanner" IsVisible="{Binding HasFeedback}">
+                    <TextBlock Text="{Binding FeedbackMessage}"
+                               Classes="InfoText"
+                               TextWrapping="Wrap" />
                 </Border>
             </StackPanel>
 
@@ -320,66 +340,29 @@
                 <StackPanel Spacing="16">
                     <TextBlock Text="{Binding DialogTitle}" Classes="SectionTitle" />
 
-                    <StackPanel IsVisible="{Binding IsUserDialog}" Spacing="12">
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                            <StackPanel Spacing="5">
-                                <TextBlock Text="Identifiant" Classes="FieldLabel" />
-                                <TextBox PlaceholderText="Identifiant de connexion" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" Spacing="5">
-                                <TextBlock Text="Prénom" Classes="FieldLabel" />
-                                <TextBox PlaceholderText="Prénom" />
-                            </StackPanel>
-                        </Grid>
-                        <StackPanel Spacing="5">
-                            <TextBlock Text="Mot de passe" Classes="FieldLabel" />
-                            <TextBox PasswordChar="*" PlaceholderText="Mot de passe" />
-                        </StackPanel>
-                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
-                            <StackPanel Spacing="5">
-                                <TextBlock Text="E-mail" Classes="FieldLabel" />
-                                <TextBox PlaceholderText="Adresse e-mail" />
-                            </StackPanel>
-                            <StackPanel Grid.Column="1" Spacing="5">
-                                <TextBlock Text="Téléphone" Classes="FieldLabel" />
-                                <TextBox PlaceholderText="Téléphone" />
-                            </StackPanel>
-                        </Grid>
-                        <CheckBox Content="Compte actif" />
-                        <TextBlock Text="Désactivez ce statut pour bloquer le compte."
-                                   Classes="MutedNote"
-                                   TextWrapping="Wrap" />
-                    </StackPanel>
-
                     <StackPanel IsVisible="{Binding IsAssignRolesDialog}" Spacing="10">
-                        <TextBlock Text="Utilisateur" Classes="FieldLabel" />
-                        <ComboBox PlaceholderText="Sélectionner un utilisateur" />
-                        <TextBlock Text="Aucun rôle disponible." Classes="MutedNote" />
-                    </StackPanel>
-
-                    <StackPanel IsVisible="{Binding IsRoleDialog}" Spacing="12">
-                        <StackPanel Spacing="5">
-                            <TextBlock Text="Code du rôle" Classes="FieldLabel" />
-                            <TextBox PlaceholderText="Code du rôle" />
-                        </StackPanel>
-                        <StackPanel Spacing="5">
-                            <TextBlock Text="Libellé" Classes="FieldLabel" />
-                            <TextBox PlaceholderText="Nom du rôle" />
-                        </StackPanel>
-                        <StackPanel Spacing="5">
-                            <TextBlock Text="Description" Classes="FieldLabel" />
-                            <TextBox PlaceholderText="Description du rôle" />
-                        </StackPanel>
-                        <TextBlock Text="Les permissions se configurent dans la matrice Rôles &amp; permissions."
+                        <TextBlock Text="{Binding SelectedRoleUser.Login}"
+                                   Classes="FieldLabel" />
+                        <ItemsControl ItemsSource="{Binding RoleOptions}"
+                                      IsVisible="{Binding HasRoleOptions}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox Content="{Binding Label}"
+                                              IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="Aucun rôle disponible."
                                    Classes="MutedNote"
-                                   TextWrapping="Wrap" />
+                                   IsVisible="{Binding IsRoleOptionsEmpty}" />
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
                         <Button Content="Fermer" Classes="FilterButton" Command="{Binding CloseDialogCommand}" />
                         <Button Content="Enregistrer"
                                 Classes="PrimaryButton"
-                                Command="{Binding CloseDialogCommand}" />
+                                IsEnabled="{Binding IsNotLoading}"
+                                Command="{Binding SaveUserRolesCommand}" />
                     </StackPanel>
                 </StackPanel>
             </Border>

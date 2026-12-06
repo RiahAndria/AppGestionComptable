@@ -86,7 +86,7 @@
                             IsVisible="{Binding IsLoginVisible}">
                     <StackPanel Spacing="6">
                         <TextBlock Text="Connexion" Classes="LoginFormTitle" />
-                        <TextBlock Text="Mode démo : accès immédiat à l’application."
+                        <TextBlock Text="Connectez-vous avec votre compte."
                                    Classes="Subtitle" />
                     </StackPanel>
 
@@ -94,7 +94,7 @@
                         <TextBlock Text="Identifiant" Classes="FieldLabel" />
                         <TextBox Text="{Binding LoginIdentifier, Mode=TwoWay}"
                                  PlaceholderText="Votre identifiant"
-                                 MaxLength="5" />
+                                 MaxLength="50" />
                     </StackPanel>
 
                     <StackPanel Spacing="6">
@@ -104,18 +104,22 @@
                                  PlaceholderText="Votre mot de passe" />
                     </StackPanel>
 
-                    <CheckBox Content="Rester connecté"
-                              IsChecked="{Binding RememberSession, Mode=TwoWay}" />
-
                     <Button Content="Se connecter"
                             Classes="PrimaryButton"
                             HorizontalAlignment="Stretch"
+                            IsEnabled="{Binding IsNotBusy}"
                             Command="{Binding LoginCommand}" />
 
                     <Button Content="Créer un compte"
                             Classes="LoginSecondaryButton"
                             HorizontalAlignment="Center"
                             Command="{Binding ShowAccountCreationCommand}" />
+
+                    <Border Classes="InfoBanner"
+                            IsVisible="{Binding HasAuthenticationMessage}">
+                        <TextBlock Text="{Binding AuthenticationMessage}"
+                                   TextWrapping="Wrap" />
+                    </Border>
                 </StackPanel>
 
                 <StackPanel Width="360" MaxWidth="360"
@@ -123,53 +127,65 @@
                             IsVisible="{Binding IsAccountCreationVisible}">
                     <StackPanel Spacing="5">
                         <TextBlock Text="Créer un compte" Classes="LoginFormTitle" />
-                        <TextBlock Text="Prototype hors ligne : les données ne seront pas enregistrées."
+                        <TextBlock Text="Votre compte devra être activé par un administrateur."
                                    Classes="LoginDemoNote"
                                    TextWrapping="Wrap" />
                     </StackPanel>
 
-                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto"
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto"
                           ColumnSpacing="12" RowSpacing="10">
                         <StackPanel Spacing="5">
-                            <TextBlock Text="Prénom" Classes="FieldLabel" />
-                            <TextBox Text="{Binding AccountFirstName, Mode=TwoWay}"
-                                     PlaceholderText="Prénom" MaxLength="32" />
+                            <TextBlock Text="Nom" Classes="FieldLabel" />
+                            <TextBox Text="{Binding AccountName, Mode=TwoWay}"
+                                     PlaceholderText="Nom" MaxLength="80" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Spacing="5">
-                            <TextBlock Text="Identifiant" Classes="FieldLabel" />
-                            <TextBox Text="{Binding AccountLogin, Mode=TwoWay}"
-                                     PlaceholderText="5 caractères max." MaxLength="5" />
+                            <TextBlock Text="Prénom" Classes="FieldLabel" />
+                            <TextBox Text="{Binding AccountFirstName, Mode=TwoWay}"
+                                     PlaceholderText="Prénom" MaxLength="80" />
                         </StackPanel>
                         <StackPanel Grid.Row="1" Spacing="5">
-                            <TextBlock Text="E-mail" Classes="FieldLabel" />
-                            <TextBox Text="{Binding AccountEmail, Mode=TwoWay}"
-                                     PlaceholderText="Adresse e-mail" MaxLength="80" />
+                            <TextBlock Text="Identifiant" Classes="FieldLabel" />
+                            <TextBox Text="{Binding AccountLogin, Mode=TwoWay}"
+                                     PlaceholderText="3 à 50 caractères" MaxLength="50" />
                         </StackPanel>
                         <StackPanel Grid.Row="1" Grid.Column="1" Spacing="5">
+                            <TextBlock Text="E-mail" Classes="FieldLabel" />
+                            <TextBox Text="{Binding AccountEmail, Mode=TwoWay}"
+                                     PlaceholderText="Adresse e-mail (facultatif)" MaxLength="150" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="2" Grid.ColumnSpan="2" Spacing="5">
                             <TextBlock Text="Téléphone" Classes="FieldLabel" />
                             <TextBox Text="{Binding AccountPhone, Mode=TwoWay}"
-                                     PlaceholderText="Téléphone" MaxLength="50" />
+                                     PlaceholderText="Téléphone (facultatif)" MaxLength="20" />
                         </StackPanel>
-                        <StackPanel Grid.Row="2" Spacing="5">
+                        <StackPanel Grid.Row="3" Spacing="5">
                             <TextBlock Text="Mot de passe" Classes="FieldLabel" />
                             <TextBox Text="{Binding AccountPassword, Mode=TwoWay}"
-                                     PasswordChar="*" PlaceholderText="Mot de passe" />
+                                     PasswordChar="*" PlaceholderText="12 caractères minimum" />
                         </StackPanel>
-                        <StackPanel Grid.Row="2" Grid.Column="1" Spacing="5">
+                        <StackPanel Grid.Row="3" Grid.Column="1" Spacing="5">
                             <TextBlock Text="Confirmation" Classes="FieldLabel" />
                             <TextBox Text="{Binding AccountPasswordConfirmation, Mode=TwoWay}"
                                      PasswordChar="*" PlaceholderText="Confirmer" />
                         </StackPanel>
                     </Grid>
 
-                    <Button Content="Continuer sans enregistrer"
+                    <Button Content="Créer le compte"
                             Classes="PrimaryButton"
                             HorizontalAlignment="Stretch"
+                            IsEnabled="{Binding IsNotBusy}"
                             Command="{Binding CreateAccountCommand}" />
                     <Button Content="Retour à la connexion"
                             Classes="LoginSecondaryButton"
                             HorizontalAlignment="Center"
                             Command="{Binding BackToLoginCommand}" />
+
+                    <Border Classes="InfoBanner"
+                            IsVisible="{Binding HasAuthenticationMessage}">
+                        <TextBlock Text="{Binding AuthenticationMessage}"
+                                   TextWrapping="Wrap" />
+                    </Border>
                     </StackPanel>
                 </Grid>
             </Border>

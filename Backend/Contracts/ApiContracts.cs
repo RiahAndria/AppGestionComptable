@@ -78,6 +78,7 @@ public sealed record UserResponse(
     int FailedLoginAttempts,
     bool IsLocked,
     DateTimeOffset CreatedAt,
+    DateTimeOffset? LastLoginAt,
     IReadOnlyList<string> Roles);
 
 /// <summary>A role available for user assignment.</summary>

@@ -3,11 +3,9 @@
              x:CompileBindings="False"
              x:Class="Stage.Views.ProfilePageView">
     <StackPanel Spacing="16">
-        <Border Classes="InfoBanner">
-            <TextBlock Text="Ces informations correspondent aux champs de la table UTILISATEUR. Les modifications restent locales tant que la base de données n’est pas connectée."
-                       Classes="InfoText"
-                       TextWrapping="Wrap" />
-        </Border>
+        <TextBlock Text="Ces informations sont chargées depuis votre compte utilisateur."
+                   Classes="MutedNote"
+                   IsVisible="{Binding IsLoading}" />
 
         <Border Classes="Card">
             <StackPanel Spacing="16">
@@ -15,47 +13,31 @@
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
                     <StackPanel Spacing="12">
                         <StackPanel Spacing="5">
-                            <TextBlock Text="Identifiant de connexion (LOGIN)" Classes="FieldLabel" />
-                            <TextBox Text="{Binding Login}" MaxLength="5"
-                                     PlaceholderText="5 caractères maximum" />
+                            <TextBlock Text="Nom (NOM)" Classes="FieldLabel" />
+                            <TextBox Text="{Binding Name, Mode=OneWay}" IsReadOnly="True" />
                         </StackPanel>
                         <StackPanel Spacing="5">
                             <TextBlock Text="Prénom (PRENOM)" Classes="FieldLabel" />
-                            <TextBox Text="{Binding FirstName}" MaxLength="32"
-                                     PlaceholderText="Prénom" />
+                            <TextBox Text="{Binding FirstName, Mode=OneWay}" IsReadOnly="True" />
                         </StackPanel>
                         <StackPanel Spacing="5">
-                            <TextBlock Text="E-mail (EMAIL)" Classes="FieldLabel" />
-                            <TextBox Text="{Binding Email}" MaxLength="80"
-                                     PlaceholderText="Adresse e-mail" />
-                        </StackPanel>
-                        <StackPanel Spacing="5">
-                            <TextBlock Text="Téléphone (TELEPHONE)" Classes="FieldLabel" />
-                            <TextBox Text="{Binding Phone}" MaxLength="50"
-                                     PlaceholderText="Numéro de téléphone" />
+                            <TextBlock Text="Identifiant (LOGIN)" Classes="FieldLabel" />
+                            <TextBox Text="{Binding Login, Mode=OneWay}" IsReadOnly="True" />
                         </StackPanel>
                     </StackPanel>
 
                     <StackPanel Grid.Column="1" Spacing="12">
                         <StackPanel Spacing="5">
-                            <TextBlock Text="Matricule utilisateur (MATRICULE_UTILISATEUR)" Classes="FieldLabel" />
-                            <TextBox Text="{Binding UserId, Mode=OneWay}" IsReadOnly="True" />
+                            <TextBlock Text="E-mail (EMAIL)" Classes="FieldLabel" />
+                            <TextBox Text="{Binding Email, Mode=OneWay}" IsReadOnly="True" />
                         </StackPanel>
                         <StackPanel Spacing="5">
-                            <TextBlock Text="Compte actif (EST_ACTIF)" Classes="FieldLabel" />
-                            <TextBox Text="{Binding AccountStatus, Mode=OneWay}" IsReadOnly="True" />
+                            <TextBlock Text="Téléphone (TELEPHONE)" Classes="FieldLabel" />
+                            <TextBox Text="{Binding Phone, Mode=OneWay}" IsReadOnly="True" />
                         </StackPanel>
                         <StackPanel Spacing="5">
-                            <TextBlock Text="Échecs de connexion (ND_ECHEC_CONNEXION)" Classes="FieldLabel" />
-                            <TextBox Text="{Binding FailedLoginCount, Mode=OneWay}" IsReadOnly="True" />
-                        </StackPanel>
-                        <StackPanel Spacing="5">
-                            <TextBlock Text="Date de création (DATE_CREATION)" Classes="FieldLabel" />
-                            <TextBox Text="{Binding CreatedAt, Mode=OneWay}" IsReadOnly="True" />
-                        </StackPanel>
-                        <StackPanel Spacing="5">
-                            <TextBlock Text="Dernière connexion (DATE_DERNIERE_CONNEXION)" Classes="FieldLabel" />
-                            <TextBox Text="{Binding LastLoginAt, Mode=OneWay}" IsReadOnly="True" />
+                            <TextBlock Text="Rôles" Classes="FieldLabel" />
+                            <TextBox Text="{Binding Roles, Mode=OneWay}" IsReadOnly="True" />
                         </StackPanel>
                     </StackPanel>
                 </Grid>
@@ -63,21 +45,33 @@
         </Border>
 
         <Border Classes="Card">
-            <StackPanel Spacing="12">
-                <TextBlock Text="Sécurité" Classes="SectionTitle" />
-                <TextBlock Text="Le mot de passe stocké n’est jamais affiché. Saisissez un nouveau mot de passe pour le remplacer."
-                           Classes="MutedNote"
-                           TextWrapping="Wrap" />
+            <StackPanel Spacing="16">
+                <TextBlock Text="Statut et activité" Classes="SectionTitle" />
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
-                    <StackPanel Spacing="5">
-                        <TextBlock Text="Nouveau mot de passe (MOT_DE_PASSE)" Classes="FieldLabel" />
-                        <TextBox Text="{Binding NewPassword}" PasswordChar="*"
-                                 PlaceholderText="Nouveau mot de passe" />
+                    <StackPanel Spacing="12">
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="Matricule utilisateur" Classes="FieldLabel" />
+                            <TextBox Text="{Binding UserId, Mode=OneWay}" IsReadOnly="True" />
+                        </StackPanel>
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="Statut du compte" Classes="FieldLabel" />
+                            <TextBox Text="{Binding AccountStatus, Mode=OneWay}" IsReadOnly="True" />
+                        </StackPanel>
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="Échecs de connexion" Classes="FieldLabel" />
+                            <TextBox Text="{Binding FailedLoginCount, Mode=OneWay}" IsReadOnly="True" />
+                        </StackPanel>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" Spacing="5">
-                        <TextBlock Text="Confirmer le nouveau mot de passe" Classes="FieldLabel" />
-                        <TextBox Text="{Binding ConfirmNewPassword}" PasswordChar="*"
-                                 PlaceholderText="Confirmation" />
+
+                    <StackPanel Grid.Column="1" Spacing="12">
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="Date de création" Classes="FieldLabel" />
+                            <TextBox Text="{Binding CreatedAt, Mode=OneWay}" IsReadOnly="True" />
+                        </StackPanel>
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="Dernière connexion" Classes="FieldLabel" />
+                            <TextBox Text="{Binding LastLoginAt, Mode=OneWay}" IsReadOnly="True" />
+                        </StackPanel>
                     </StackPanel>
                 </Grid>
             </StackPanel>
@@ -93,9 +87,6 @@
             <Button Content="Déconnexion"
                     Classes="FilterButton"
                     Command="{Binding LogoutCommand}" />
-            <Button Content="Enregistrer les modifications"
-                    Classes="PrimaryButton"
-                    Command="{Binding SaveProfileCommand}" />
         </StackPanel>
     </StackPanel>
 </UserControl>
