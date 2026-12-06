@@ -85,6 +85,12 @@
         <Border Classes="Card">
             <StackPanel Spacing="10">
                 <TextBlock Text="Répartition de la trésorerie par compte" Classes="SectionTitle" />
+                <Border Background="#F8FAFC" MinHeight="90" CornerRadius="6">
+                    <TextBlock Text="Aucune donnée disponible pour le graphique."
+                               Classes="MutedNote"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                </Border>
                 <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True"
                              GridLinesVisibility="Horizontal" MinHeight="120">
                     <dg:DataGrid.Columns>

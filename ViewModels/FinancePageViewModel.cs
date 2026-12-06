@@ -41,10 +41,18 @@ public partial class FinancePageViewModel : ViewModelBase
     [ObservableProperty]
     private string _paymentAmount = string.Empty;
 
-    public FinancePageViewModel(FinancePage page)
+    private readonly Action<FinancePage> _navigateToFinancePage;
+    private readonly Action<BusinessPage> _navigateToBusinessPage;
+
+    public FinancePageViewModel(
+        FinancePage page,
+        Action<FinancePage> navigateToFinancePage,
+        Action<BusinessPage> navigateToBusinessPage)
         : base(GetTitle(page), GetDescription(page))
     {
         Page = page;
+        _navigateToFinancePage = navigateToFinancePage;
+        _navigateToBusinessPage = navigateToBusinessPage;
         PaymentAllocations.CollectionChanged += OnPaymentAllocationsChanged;
         EntryLines.CollectionChanged += OnEntryLinesChanged;
         LettrageLines.CollectionChanged += OnLettrageLinesChanged;
@@ -108,6 +116,8 @@ public partial class FinancePageViewModel : ViewModelBase
 
     public bool IsPaymentIncidentDialog => DialogKind == "payment-incident";
 
+    public bool IsCancelLettrageDialog => DialogKind == "cancel-lettrage";
+
     public bool IsAccountDialog => DialogKind == "account";
 
     public bool IsJournalDialog => DialogKind == "journal";
@@ -116,10 +126,17 @@ public partial class FinancePageViewModel : ViewModelBase
 
     public bool IsOfficialEditionDialog => DialogKind == "official-edition";
 
+    public bool IsPaymentAllocationsEmpty => PaymentAllocations.Count == 0;
+
+    public bool IsEntryLinesEmpty => EntryLines.Count == 0;
+
+    public bool IsLettrageLinesEmpty => LettrageLines.Count == 0;
+
     public string DialogTitle => DialogKind switch
     {
         "treasury-account" => "Créer / modifier un compte de trésorerie",
         "payment-incident" => "Signaler un incident de paiement",
+        "cancel-lettrage" => "Annuler un lettrage",
         "account" => "Créer / modifier un compte comptable",
         "journal" => "Créer / modifier un journal",
         "reverse-entry" => "Contre-passer / extourner l’écriture",
@@ -194,10 +211,13 @@ public partial class FinancePageViewModel : ViewModelBase
 
     public string EntryDifferenceText => FormatAmount(EntryDifference);
 
-    public bool CanValidateEntry => EntryLines.Count > 0 && EntryDifference == 0;
+    public bool CanValidateEntry =>
+        EntryLines.Count > 0 && TotalDebit + TotalCredit > 0 && EntryDifference == 0;
 
     public string EntryValidationMessage => EntryLines.Count == 0
         ? "Ajoutez au moins une ligne avant de valider."
+        : TotalDebit + TotalCredit == 0
+            ? "Saisissez un montant au débit ou au crédit."
         : CanValidateEntry
             ? "L’écriture est équilibrée."
             : "Le total débit et le total crédit doivent être égaux.";
@@ -218,6 +238,22 @@ public partial class FinancePageViewModel : ViewModelBase
     }
 
     public string SelectedLettrageBalanceText => FormatAmount(SelectedLettrageBalance);
+
+    public string LettrageStatus
+    {
+        get
+        {
+            foreach (var line in LettrageLines)
+            {
+                if (line.IsSelected)
+                    return SelectedLettrageBalance == 0
+                        ? "Le solde sélectionné est nul : le lettrage peut être validé."
+                        : "Le solde sélectionné doit être égal à zéro.";
+            }
+
+            return "Sélectionnez des lignes non lettrées.";
+        }
+    }
 
     public bool CanValidateLettrage
     {
@@ -265,6 +301,27 @@ public partial class FinancePageViewModel : ViewModelBase
 
     [RelayCommand]
     private void AddEntryLine() => EntryLines.Add(new ManualEntryLineViewModel());
+
+    [RelayCommand]
+    private void NavigateToPaymentEntry() => _navigateToFinancePage(FinancePage.PaymentEntry);
+
+    [RelayCommand]
+    private void NavigateToPaymentDetails() => _navigateToFinancePage(FinancePage.PaymentDetails);
+
+    [RelayCommand]
+    private void NavigateToEntryEditor() => _navigateToFinancePage(FinancePage.EntryEditor);
+
+    [RelayCommand]
+    private void NavigateToEntryDetails() => _navigateToFinancePage(FinancePage.EntryDetails);
+
+    [RelayCommand]
+    private void NavigateToPaymentIncidents() => _navigateToFinancePage(FinancePage.PaymentIncidents);
+
+    [RelayCommand]
+    private void NavigateToInvoiceDetails() => _navigateToBusinessPage(BusinessPage.InvoiceDetails);
+
+    [RelayCommand]
+    private void ShowCancelLettrageDialog() => DialogKind = "cancel-lettrage";
 
     [RelayCommand]
     private void ShowTreasuryAccountDialog() => DialogKind = "treasury-account";
@@ -316,6 +373,7 @@ public partial class FinancePageViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsDialogOpen));
         OnPropertyChanged(nameof(IsTreasuryAccountDialog));
         OnPropertyChanged(nameof(IsPaymentIncidentDialog));
+        OnPropertyChanged(nameof(IsCancelLettrageDialog));
         OnPropertyChanged(nameof(IsAccountDialog));
         OnPropertyChanged(nameof(IsJournalDialog));
         OnPropertyChanged(nameof(IsReverseEntryDialog));
@@ -327,6 +385,7 @@ public partial class FinancePageViewModel : ViewModelBase
     {
         DetachLines<PaymentAllocationLineViewModel>(e.OldItems, line => line.PropertyChanged -= OnPaymentAllocationChanged);
         AttachLines<PaymentAllocationLineViewModel>(e.NewItems, line => line.PropertyChanged += OnPaymentAllocationChanged);
+        OnPropertyChanged(nameof(IsPaymentAllocationsEmpty));
         NotifyAllocationChanged();
     }
 
@@ -346,6 +405,7 @@ public partial class FinancePageViewModel : ViewModelBase
     {
         DetachLines<ManualEntryLineViewModel>(e.OldItems, line => line.PropertyChanged -= OnEntryLineChanged);
         AttachLines<ManualEntryLineViewModel>(e.NewItems, line => line.PropertyChanged += OnEntryLineChanged);
+        OnPropertyChanged(nameof(IsEntryLinesEmpty));
         NotifyEntryTotalsChanged();
     }
 
@@ -368,6 +428,7 @@ public partial class FinancePageViewModel : ViewModelBase
     {
         DetachLines<LettrageLineViewModel>(e.OldItems, line => line.PropertyChanged -= OnLettrageLineChanged);
         AttachLines<LettrageLineViewModel>(e.NewItems, line => line.PropertyChanged += OnLettrageLineChanged);
+        OnPropertyChanged(nameof(IsLettrageLinesEmpty));
         NotifyLettrageChanged();
     }
 
@@ -378,6 +439,7 @@ public partial class FinancePageViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(SelectedLettrageBalance));
         OnPropertyChanged(nameof(SelectedLettrageBalanceText));
+        OnPropertyChanged(nameof(LettrageStatus));
         OnPropertyChanged(nameof(CanValidateLettrage));
     }
 

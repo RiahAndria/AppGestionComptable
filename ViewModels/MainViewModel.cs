@@ -245,7 +245,7 @@ public partial class MainViewModel : ViewModelBase
         CurrentPage = new BusinessPageViewModel(page);
 
     private void ShowFinancePage(FinancePage page) =>
-        CurrentPage = new FinancePageViewModel(page);
+        CurrentPage = new FinancePageViewModel(page, ShowFinancePage, ShowBusinessPage);
 
     private DashboardViewModel CreateDashboard() =>
         new(

@@ -45,11 +45,16 @@
             <StackPanel IsVisible="{Binding IsPaymentsPage}" Spacing="14">
                 <Border Classes="Card">
                     <StackPanel Spacing="14">
-                        <StackPanel Spacing="3">
-                            <TextBlock Text="Règlements" Classes="SectionTitle" />
-                            <TextBlock Text="Filtrer les encaissements et décaissements par mode, compte et statut."
-                                       Classes="MutedNote" />
-                        </StackPanel>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="Règlements" Classes="SectionTitle" />
+                                <TextBlock Text="Filtrer les encaissements et décaissements par mode, compte et statut."
+                                           Classes="MutedNote" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="Saisir un règlement"
+                                    Classes="PrimaryButton"
+                                    Command="{Binding NavigateToPaymentEntryCommand}" />
+                        </Grid>
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <Button Content="Tous les sens" Classes="FilterButton"
                                     Classes.selected="{Binding IsAllDirections}"
@@ -160,10 +165,11 @@
                                 <dg:DataGridTextColumn Header="Solde restant"
                                                        Binding="{Binding RemainingBalance}" Width="*" IsReadOnly="True" />
                                 <dg:DataGridTextColumn Header="Montant à imputer"
-                                                       Binding="{Binding AmountToAllocate, Mode=TwoWay}" Width="*" />
+                                                       Binding="{Binding AmountToAllocate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="*" />
                             </dg:DataGrid.Columns>
                         </dg:DataGrid>
-                        <TextBlock Text="Aucune facture non soldée disponible pour le tiers sélectionné."
+                        <TextBlock IsVisible="{Binding IsPaymentAllocationsEmpty}"
+                                   Text="Aucune facture non soldée disponible pour le tiers sélectionné."
                                    Classes="MutedNote" />
                         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="18">
                             <TextBlock Text="{Binding AllocationStatus}" Classes="MutedNote"
@@ -185,12 +191,15 @@
             <StackPanel IsVisible="{Binding IsPaymentDetailsPage}" Spacing="14">
                 <Border Classes="Card">
                     <StackPanel Spacing="14">
-                        <Grid ColumnDefinitions="*,Auto">
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                             <StackPanel Spacing="4">
                                 <TextBlock Text="Récapitulatif du règlement" Classes="SectionTitle" />
                                 <TextBlock Text="Aucun règlement sélectionné." Classes="MutedNote" />
                             </StackPanel>
-                            <Button Grid.Column="1" Content="Signaler un incident"
+                            <Button Grid.Column="1" Content="Ouvrir l’écriture comptable"
+                                    Classes="FilterButton"
+                                    Command="{Binding NavigateToEntryDetailsCommand}" />
+                            <Button Grid.Column="2" Content="Signaler un incident"
                                     Classes="PrimaryButton"
                                     Command="{Binding ShowPaymentIncidentDialogCommand}" />
                         </Grid>
@@ -252,13 +261,18 @@
             <StackPanel IsVisible="{Binding IsPaymentIncidentsPage}" Spacing="14">
                 <Border Classes="Card">
                     <StackPanel Spacing="12">
-                        <Grid ColumnDefinitions="*,Auto">
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                             <StackPanel Spacing="3">
                                 <TextBlock Text="Incidents de paiement" Classes="SectionTitle" />
                                 <TextBlock Text="Suivi des chèques rejetés, virements annulés et contre-passations."
                                            Classes="MutedNote" />
                             </StackPanel>
-                            <TextBox Grid.Column="1" Width="240" PlaceholderText="Rechercher un incident" Classes="SearchBox" />
+                            <Button Grid.Column="1" Content="Ouvrir le règlement lié"
+                                    Classes="FilterButton"
+                                    Command="{Binding NavigateToPaymentDetailsCommand}" />
+                            <Button Grid.Column="2" Content="Ouvrir la contre-passation"
+                                    Classes="FilterButton"
+                                    Command="{Binding NavigateToEntryDetailsCommand}" />
                         </Grid>
                         <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="240">
                             <dg:DataGrid.Columns>
@@ -359,10 +373,15 @@
             <StackPanel IsVisible="{Binding IsAccountingEntriesPage}" Spacing="14">
                 <Border Classes="Card">
                     <StackPanel Spacing="12">
-                        <StackPanel Spacing="3">
-                            <TextBlock Text="Filtres des écritures" Classes="SectionTitle" />
-                            <TextBlock Text="Journal, exercice, période, statut et origine." Classes="MutedNote" />
-                        </StackPanel>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="Filtres des écritures" Classes="SectionTitle" />
+                                <TextBlock Text="Journal, exercice, période, statut et origine." Classes="MutedNote" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="Saisir une OD"
+                                    Classes="PrimaryButton"
+                                    Command="{Binding NavigateToEntryEditorCommand}" />
+                        </Grid>
                         <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="10">
                             <ComboBox PlaceholderText="Tous les journaux" />
                             <ComboBox Grid.Column="1" PlaceholderText="Tous les exercices" />
@@ -441,12 +460,13 @@
                                 <dg:DataGridTextColumn Header="Libellé"
                                                        Binding="{Binding Label, Mode=TwoWay}" Width="2*" />
                                 <dg:DataGridTextColumn Header="Débit"
-                                                       Binding="{Binding Debit, Mode=TwoWay}" Width="*" />
+                                                       Binding="{Binding Debit, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="*" />
                                 <dg:DataGridTextColumn Header="Crédit"
-                                                       Binding="{Binding Credit, Mode=TwoWay}" Width="*" />
+                                                       Binding="{Binding Credit, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="*" />
                             </dg:DataGrid.Columns>
                         </dg:DataGrid>
-                        <TextBlock Text="Aucune ligne. Ajoutez une ligne pour saisir les comptes, tiers et montants."
+                        <TextBlock IsVisible="{Binding IsEntryLinesEmpty}"
+                                   Text="Aucune ligne. Ajoutez une ligne pour saisir les comptes, tiers et montants."
                                    Classes="MutedNote" />
                         <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="18">
                             <TextBlock Text="{Binding EntryValidationMessage}" Classes="MutedNote"
@@ -483,10 +503,18 @@
                             <Button Grid.Column="1" Content="Contre-passer / extourner"
                                     Classes="PrimaryButton" Command="{Binding ShowReverseEntryDialogCommand}" />
                         </Grid>
-                        <Grid ColumnDefinitions="*,*,*" ColumnSpacing="12">
-                            <TextBlock Text="Journal : —" Classes="MutedNote" />
-                            <TextBlock Grid.Column="1" Text="Date : —" Classes="MutedNote" />
-                            <TextBlock Grid.Column="2" Text="Pièce source : aucune pièce liée" Classes="MutedNote" />
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Journal : —" Classes="MutedNote" />
+                                <TextBlock Text="Date : —" Classes="MutedNote" />
+                                <TextBlock Text="Pièce source : aucune pièce liée" Classes="MutedNote" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="Ouvrir la facture source"
+                                    Classes="FilterButton"
+                                    Command="{Binding NavigateToInvoiceDetailsCommand}" />
+                            <Button Grid.Column="2" Content="Ouvrir le règlement source"
+                                    Classes="FilterButton"
+                                    Command="{Binding NavigateToPaymentDetailsCommand}" />
                         </Grid>
                         <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="220">
                             <dg:DataGrid.Columns>
@@ -531,11 +559,16 @@
                                 <dg:DataGridTextColumn Header="Crédit" Binding="{Binding Credit}" Width="*" IsReadOnly="True" />
                             </dg:DataGrid.Columns>
                         </dg:DataGrid>
-                        <TextBlock Text="Aucune ligne non lettrée à afficher." Classes="MutedNote" />
+                        <TextBlock IsVisible="{Binding IsLettrageLinesEmpty}"
+                                   Text="Aucune ligne non lettrée à afficher." Classes="MutedNote" />
                         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="16">
-                            <TextBlock Text="{Binding SelectedLettrageBalanceText, StringFormat='Solde sélectionné : {0}'}"
-                                       Classes="SectionTitle" VerticalAlignment="Center" />
-                            <Button Grid.Column="1" Content="Annuler un lettrage existant" Classes="FilterButton" />
+                            <StackPanel Spacing="4" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding SelectedLettrageBalanceText, StringFormat='Solde sélectionné : {0}'}"
+                                           Classes="SectionTitle" />
+                                <TextBlock Text="{Binding LettrageStatus}" Classes="MutedNote" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Content="Annuler un lettrage existant" Classes="FilterButton"
+                                    Command="{Binding ShowCancelLettrageDialogCommand}" />
                             <Button Grid.Column="2" Content="Valider le lettrage" Classes="PrimaryButton"
                                     IsEnabled="{Binding CanValidateLettrage}" />
                         </Grid>
@@ -697,6 +730,10 @@
                                     <DatePicker />
                                 </StackPanel>
                             </Grid>
+                            <StackPanel Spacing="5">
+                                <TextBlock Text="Date de fermeture" Classes="FieldLabel" />
+                                <DatePicker />
+                            </StackPanel>
                             <CheckBox Content="Compte actif" IsChecked="True" />
                         </StackPanel>
 
@@ -802,6 +839,13 @@
                                 <TextBlock Text="Motif" Classes="FieldLabel" />
                                 <TextBox PlaceholderText="Motif de l’extourne" />
                             </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel IsVisible="{Binding IsCancelLettrageDialog}" Spacing="12">
+                            <TextBlock Text="Sélectionnez un lettrage existant à annuler. L’annulation sera tracée dans l’historique."
+                                       Classes="MutedNote" TextWrapping="Wrap" />
+                            <ComboBox PlaceholderText="Aucun lettrage disponible" />
+                            <TextBlock Text="Aucun lettrage existant à afficher." Classes="MutedNote" />
                         </StackPanel>
 
                         <StackPanel IsVisible="{Binding IsOfficialEditionDialog}" Spacing="12">
