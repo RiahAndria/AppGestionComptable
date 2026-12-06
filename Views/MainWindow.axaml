@@ -240,7 +240,9 @@
 
             <ScrollViewer Grid.Column="1" Grid.Row="1" VerticalScrollBarVisibility="Auto">
                 <StackPanel Margin="32" Spacing="20">
-                    <TextBlock Text="{Binding CurrentPage.Description}" Classes="Subtitle" />
+                    <TextBlock Text="{Binding CurrentPage.Description}"
+                               Classes="Subtitle"
+                               IsVisible="{Binding CurrentPage.HasDescription}" />
                     <ContentControl Content="{Binding CurrentPage}" />
                 </StackPanel>
             </ScrollViewer>

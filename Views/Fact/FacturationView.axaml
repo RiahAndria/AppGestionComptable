@@ -11,33 +11,69 @@
                         <TextBlock Text="Factures" Classes="SectionTitle" />
                         <TextBlock Text="Suivi des factures émises" Classes="MutedNote" />
                     </StackPanel>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                        <TextBox Width="220"
-                                 PlaceholderText="Rechercher une facture"
-                                 Classes="SearchBox" />
-                        <Button Content="Nouvelle facture"
-                                Classes="PrimaryButton"
-                                Command="{Binding OpenInvoiceEditorCommand}" />
-                    </StackPanel>
                 </Grid>
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button Content="Toutes" Classes="FilterButtonSelected" />
-                </StackPanel>
+                <Grid ColumnDefinitions="2*,Auto,Auto" ColumnSpacing="10">
+                    <TextBox Text="{Binding SearchText, Mode=TwoWay}"
+                             PlaceholderText="Rechercher une facture"
+                             Classes="SearchBox" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="5"
+                                VerticalAlignment="Center">
+                        <Button Content="Toutes" Classes="FilterButton"
+                                Classes.selected="{Binding IsAllStatusFilter}"
+                                Command="{Binding ShowAllStatusFilterCommand}" />
+                        <Button Content="Brouillons" Classes="FilterButton"
+                                Classes.selected="{Binding IsDraftStatusFilter}"
+                                Command="{Binding ShowDraftStatusFilterCommand}" />
+                        <Button Content="Validées" Classes="FilterButton"
+                                Classes.selected="{Binding IsValidatedStatusFilter}"
+                                Command="{Binding ShowValidatedStatusFilterCommand}" />
+                        <Button Content="Annulées" Classes="FilterButton"
+                                Classes.selected="{Binding IsCancelledStatusFilter}"
+                                Command="{Binding ShowCancelledStatusFilterCommand}" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="+ Nouvelle facture"
+                            Classes="PrimaryButton"
+                            Command="{Binding OpenInvoiceEditorCommand}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,*,*" Classes="MiniStatRow">
+                    <TextBlock Text="{Binding InvoiceCountSummary}" Classes="MiniStat" />
+                    <TextBlock Grid.Column="1" Text="{Binding ClientCountSummary}" Classes="MiniStat" />
+                    <TextBlock Grid.Column="2" Text="{Binding InvoiceAmountSummary}" Classes="MiniStat" />
+                </Grid>
+                <Grid ColumnDefinitions="*,2*,*,*,2*,*,*,*" Classes="DashboardTableHeaderRow">
+                    <TextBlock Text="N° facture" Classes="DashboardTableHeader" />
+                    <TextBlock Grid.Column="1" Text="Client" Classes="DashboardTableHeader" />
+                    <TextBlock Grid.Column="2" Text="Date d’émission" Classes="DashboardTableHeader" />
+                    <TextBlock Grid.Column="3" Text="Échéance" Classes="DashboardTableHeader" />
+                    <TextBlock Grid.Column="4" Text="Objet" Classes="DashboardTableHeader" />
+                    <TextBlock Grid.Column="5" Text="Type" Classes="DashboardTableHeader" />
+                    <TextBlock Grid.Column="6" Text="Montant TTC" Classes="DashboardTableHeader" />
+                    <TextBlock Grid.Column="7" Text="Statut" Classes="DashboardTableHeader" />
+                </Grid>
+                <Border IsVisible="{Binding IsInvoiceListEmpty}" Classes="TableEmptyState">
+                    <TextBlock Text="Aucune facture à afficher."
+                               Classes="MutedNote"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center" />
+                </Border>
                 <dg:DataGrid x:CompileBindings="False"
-                             ItemsSource="{Binding Invoices}"
+                             ItemsSource="{Binding FilteredInvoices}"
+                             IsVisible="{Binding HasFilteredInvoices}"
                              AutoGenerateColumns="False"
                              IsReadOnly="True"
-                             GridLinesVisibility="Horizontal"
-                             MinHeight="190">
+                             HeadersVisibility="None"
+                             GridLinesVisibility="Horizontal">
                     <dg:DataGrid.Columns>
-                        <dg:DataGridTextColumn Header="N° Facture" Binding="{Binding Number}" Width="*" />
-                        <dg:DataGridTextColumn Header="Date" Binding="{Binding Date}" Width="*" />
+                        <dg:DataGridTextColumn Header="N° facture" Binding="{Binding Number}" Width="*" />
                         <dg:DataGridTextColumn Header="Client" Binding="{Binding Client}" Width="2*" />
+                        <dg:DataGridTextColumn Header="Date d’émission" Binding="{Binding Date}" Width="*" />
+                        <dg:DataGridTextColumn Header="Échéance" Binding="{Binding DueDate}" Width="*" />
+                        <dg:DataGridTextColumn Header="Objet" Binding="{Binding Subject}" Width="2*" />
+                        <dg:DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="*" />
                         <dg:DataGridTextColumn Header="Montant TTC" Binding="{Binding Amount}" Width="*" />
                         <dg:DataGridTextColumn Header="Statut" Binding="{Binding Status}" Width="*" />
                     </dg:DataGrid.Columns>
                 </dg:DataGrid>
-                <TextBlock Text="Aucune facture à afficher." Classes="MutedNote" />
             </StackPanel>
         </Border>
     </StackPanel>

@@ -406,7 +406,7 @@ public partial class MainViewModel : ViewModelBase
         CurrentPage is FinancePageViewModel financePage && financePage.Page == page;
 
     private void ShowBusinessPage(BusinessPage page) =>
-        CurrentPage = new BusinessPageViewModel(page);
+        CurrentPage = new BusinessPageViewModel(page, ShowBusinessPage);
 
     private void ShowFinancePage(FinancePage page) =>
         CurrentPage = new FinancePageViewModel(page, ShowFinancePage, ShowBusinessPage);

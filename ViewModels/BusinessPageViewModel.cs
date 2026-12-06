@@ -34,6 +34,8 @@ public sealed record TierListRow(
 
 public partial class BusinessPageViewModel : ViewModelBase
 {
+    private readonly Action<BusinessPage> _navigateToPage;
+
     [ObservableProperty]
     private TierListRow? _selectedTier;
 
@@ -62,12 +64,22 @@ public partial class BusinessPageViewModel : ViewModelBase
     private string _selectedTierSort = "Nom (A–Z)";
 
     [ObservableProperty]
+    private string _selectedBillingStatusFilter = "all";
+
+    [ObservableProperty]
+    private string _billingSearchText = string.Empty;
+
+    [ObservableProperty]
+    private bool _includeLegalMentions = true;
+
+    [ObservableProperty]
     private string _dialogKind = string.Empty;
 
-    public BusinessPageViewModel(BusinessPage page)
+    public BusinessPageViewModel(BusinessPage page, Action<BusinessPage> navigateToPage)
         : base(GetTitle(page), GetDescription(page))
     {
         Page = page;
+        _navigateToPage = navigateToPage;
     }
 
     public BusinessPage Page { get; }
@@ -157,6 +169,32 @@ public partial class BusinessPageViewModel : ViewModelBase
 
     public bool IsRecurringContractsPage => Page == BusinessPage.RecurringContracts;
 
+    public string FirstBillingKpi => Page switch
+    {
+        BusinessPage.CreditNotes => "Avoirs (0)",
+        BusinessPage.AdvanceInvoices => "Acomptes (0)",
+        BusinessPage.Quotes => "Devis (0)",
+        BusinessPage.RecurringContracts => "Contrats (0)",
+        _ => string.Empty
+    };
+
+    public string SecondBillingKpi => Page switch
+    {
+        BusinessPage.CreditNotes => "Factures d’origine (0)",
+        BusinessPage.AdvanceInvoices or BusinessPage.Quotes => "Clients concernés (0)",
+        BusinessPage.RecurringContracts => "Actifs (0)",
+        _ => string.Empty
+    };
+
+    public string ThirdBillingKpi => Page switch
+    {
+        BusinessPage.CreditNotes => "Montant des avoirs (—)",
+        BusinessPage.AdvanceInvoices => "Montant facturé (—)",
+        BusinessPage.Quotes => "Montant des devis (—)",
+        BusinessPage.RecurringContracts => "Prochaine émission (—)",
+        _ => string.Empty
+    };
+
     public bool IsGeneralTab => SelectedTab == "general";
 
     public bool IsAddressesTab => SelectedTab == "addresses";
@@ -181,6 +219,24 @@ public partial class BusinessPageViewModel : ViewModelBase
 
     public bool IsDialogOpen => !string.IsNullOrEmpty(DialogKind);
 
+    public double DialogMaxWidth => IsPreviewDialog ? 480 : 680;
+
+    public double DialogMaxHeight => IsPreviewDialog ? 500 : 620;
+
+    public bool IsAllBillingStatusFilter => SelectedBillingStatusFilter == "all";
+
+    public bool IsDraftBillingFilter => SelectedBillingStatusFilter == "draft";
+
+    public bool IsValidatedBillingFilter => SelectedBillingStatusFilter == "validated";
+
+    public bool IsCancelledBillingFilter => SelectedBillingStatusFilter == "cancelled";
+
+    public bool IsActiveContractFilter => SelectedBillingStatusFilter == "active";
+
+    public bool IsSuspendedContractFilter => SelectedBillingStatusFilter == "suspended";
+
+    public bool IsEndedContractFilter => SelectedBillingStatusFilter == "ended";
+
     public bool IsTierDialog => DialogKind == "tier";
 
     public bool IsQuickTierDialog => DialogKind == "quick-tier";
@@ -199,9 +255,15 @@ public partial class BusinessPageViewModel : ViewModelBase
 
     public bool IsPreviewDialog => DialogKind == "preview";
 
+    public bool IsNotPreviewDialog => !IsPreviewDialog;
+
     public bool IsCreditDialog => DialogKind == "credit";
 
     public bool IsAdvanceDialog => DialogKind == "advance";
+
+    public bool IsAdvanceInvoiceDialog => DialogKind == "advance-invoice";
+
+    public bool IsContractDialog => DialogKind == "contract";
 
     public bool IsQuickPaymentDialog => DialogKind == "quick-payment";
 
@@ -215,9 +277,11 @@ public partial class BusinessPageViewModel : ViewModelBase
         "article" => "Créer / modifier un article ou service",
         "category" => "Gestion des catégories",
         "unit" => "Gestion des unités de mesure",
-        "preview" => "Aperçu et export PDF",
+        "preview" => "Générer la facture en PDF",
         "credit" => "Créer un avoir",
         "advance" => "Déduire un acompte",
+        "advance-invoice" => "Créer une facture d’acompte",
+        "contract" => "Créer un contrat récurrent",
         "quick-payment" => "Enregistrer un paiement rapide",
         _ => string.Empty
     };
@@ -245,6 +309,27 @@ public partial class BusinessPageViewModel : ViewModelBase
 
     [RelayCommand]
     private void ShowBlockedStatusFilter() => SelectedStatusFilter = "blocked";
+
+    [RelayCommand]
+    private void ShowAllBillingStatusFilter() => SelectedBillingStatusFilter = "all";
+
+    [RelayCommand]
+    private void ShowDraftBillingFilter() => SelectedBillingStatusFilter = "draft";
+
+    [RelayCommand]
+    private void ShowValidatedBillingFilter() => SelectedBillingStatusFilter = "validated";
+
+    [RelayCommand]
+    private void ShowCancelledBillingFilter() => SelectedBillingStatusFilter = "cancelled";
+
+    [RelayCommand]
+    private void ShowActiveContractFilter() => SelectedBillingStatusFilter = "active";
+
+    [RelayCommand]
+    private void ShowSuspendedContractFilter() => SelectedBillingStatusFilter = "suspended";
+
+    [RelayCommand]
+    private void ShowEndedContractFilter() => SelectedBillingStatusFilter = "ended";
 
     [RelayCommand]
     private void ShowAllArticleType() => SelectedArticleType = "all";
@@ -298,6 +383,15 @@ public partial class BusinessPageViewModel : ViewModelBase
     private void ShowAdvanceDialog() => DialogKind = "advance";
 
     [RelayCommand]
+    private void ShowAdvanceInvoiceDialog() => DialogKind = "advance-invoice";
+
+    [RelayCommand]
+    private void ShowContractDialog() => DialogKind = "contract";
+
+    [RelayCommand]
+    private void ShowQuoteEditor() => _navigateToPage(BusinessPage.QuoteEditor);
+
+    [RelayCommand]
     private void ShowQuickPaymentDialog() => DialogKind = "quick-payment";
 
     [RelayCommand]
@@ -317,6 +411,17 @@ public partial class BusinessPageViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsAllStatusFilter));
         OnPropertyChanged(nameof(IsActiveStatusFilter));
         OnPropertyChanged(nameof(IsBlockedStatusFilter));
+    }
+
+    partial void OnSelectedBillingStatusFilterChanged(string value)
+    {
+        OnPropertyChanged(nameof(IsAllBillingStatusFilter));
+        OnPropertyChanged(nameof(IsDraftBillingFilter));
+        OnPropertyChanged(nameof(IsValidatedBillingFilter));
+        OnPropertyChanged(nameof(IsCancelledBillingFilter));
+        OnPropertyChanged(nameof(IsActiveContractFilter));
+        OnPropertyChanged(nameof(IsSuspendedContractFilter));
+        OnPropertyChanged(nameof(IsEndedContractFilter));
     }
 
     partial void OnSelectedArticleTypeChanged(string value)
@@ -348,10 +453,15 @@ public partial class BusinessPageViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsCategoryDialog));
         OnPropertyChanged(nameof(IsUnitDialog));
         OnPropertyChanged(nameof(IsPreviewDialog));
+        OnPropertyChanged(nameof(IsNotPreviewDialog));
         OnPropertyChanged(nameof(IsCreditDialog));
         OnPropertyChanged(nameof(IsAdvanceDialog));
+        OnPropertyChanged(nameof(IsAdvanceInvoiceDialog));
+        OnPropertyChanged(nameof(IsContractDialog));
         OnPropertyChanged(nameof(IsQuickPaymentDialog));
         OnPropertyChanged(nameof(DialogTitle));
+        OnPropertyChanged(nameof(DialogMaxWidth));
+        OnPropertyChanged(nameof(DialogMaxHeight));
     }
 
     private static string GetTitle(BusinessPage page) => page switch
@@ -377,11 +487,8 @@ public partial class BusinessPageViewModel : ViewModelBase
         BusinessPage.Articles => "Catalogue des articles et services de la structure",
         BusinessPage.InvoiceEditor => "Saisie des informations et des lignes d’une facture",
         BusinessPage.InvoiceDetails => "Synthèse, règlements, avoirs, acomptes et écriture comptable",
-        BusinessPage.CreditNotes => "Liste des avoirs émis",
-        BusinessPage.AdvanceInvoices => "Liste des factures d’acompte",
-        BusinessPage.Quotes => "Liste des devis et de leur statut",
+        BusinessPage.CreditNotes or BusinessPage.AdvanceInvoices or BusinessPage.Quotes or BusinessPage.RecurringContracts => string.Empty,
         BusinessPage.QuoteEditor => "Saisie des informations et des lignes d’un devis",
-        BusinessPage.RecurringContracts => "Gestion des abonnements et de leurs échéances",
         _ => throw new ArgumentOutOfRangeException(nameof(page))
     };
 }
