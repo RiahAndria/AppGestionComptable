@@ -386,6 +386,10 @@
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="#0F172A" />
     </Style>
+    <Style Selector="TextBlock.DevelopmentDatabaseStatus">
+        <Setter Property="FontSize" Value="10" />
+        <Setter Property="Foreground" Value="#64748B" />
+    </Style>
     <Style Selector="TextBlock.ShortcutText">
         <Setter Property="FontSize" Value="10" />
         <Setter Property="Foreground" Value="#64748B" />

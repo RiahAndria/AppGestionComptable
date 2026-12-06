@@ -1,0 +1,97 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace Stage.Backend.Contracts;
+
+/// <summary>Credentials used to open a session.</summary>
+public sealed record LoginRequest
+{
+    [Required, StringLength(50, MinimumLength = 1)]
+    public required string Login { get; init; }
+
+    [Required, StringLength(256, MinimumLength = 1)]
+    public required string Password { get; init; }
+}
+
+/// <summary>Information required to create a user account.</summary>
+public sealed record CreateUserRequest
+{
+    [Required, StringLength(50, MinimumLength = 3)]
+    public required string Login { get; init; }
+
+    [Required, StringLength(80, MinimumLength = 1)]
+    public required string Name { get; init; }
+
+    [StringLength(80)]
+    public string? FirstName { get; init; }
+
+    [EmailAddress, StringLength(150)]
+    public string? Email { get; init; }
+
+    [StringLength(20)]
+    public string? Phone { get; init; }
+
+    [Required, StringLength(256, MinimumLength = 12)]
+    public required string Password { get; init; }
+}
+
+/// <summary>Fields that an administrator can edit on a user account.</summary>
+public sealed record UpdateUserRequest
+{
+    [Required, StringLength(50, MinimumLength = 3)]
+    public required string Login { get; init; }
+
+    [Required, StringLength(80, MinimumLength = 1)]
+    public required string Name { get; init; }
+
+    [StringLength(80)]
+    public string? FirstName { get; init; }
+
+    [EmailAddress, StringLength(150)]
+    public string? Email { get; init; }
+
+    [StringLength(20)]
+    public string? Phone { get; init; }
+
+    [StringLength(256, MinimumLength = 12)]
+    public string? NewPassword { get; init; }
+}
+
+/// <summary>Whether an account may sign in.</summary>
+public sealed record SetUserStatusRequest(bool IsActive);
+
+/// <summary>The role identifiers to assign to a user, replacing current assignments.</summary>
+public sealed record AssignRolesRequest
+{
+    [Required]
+    public required int[] RoleIds { get; init; }
+}
+
+/// <summary>A user account visible to administrators.</summary>
+public sealed record UserResponse(
+    int Id,
+    string Login,
+    string Name,
+    string? FirstName,
+    string? Email,
+    string? Phone,
+    bool IsActive,
+    int FailedLoginAttempts,
+    bool IsLocked,
+    DateTimeOffset CreatedAt,
+    IReadOnlyList<string> Roles);
+
+/// <summary>A role available for user assignment.</summary>
+public sealed record RoleResponse(int Id, string Code, string? Label, string? Description);
+
+/// <summary>The authenticated identity returned after a successful sign-in.</summary>
+public sealed record AuthenticatedUserResponse(int Id, string Login, string Name, string? FirstName);
+
+/// <summary>A bearer session token and its expiration time.</summary>
+public sealed record SessionResponse(
+    string AccessToken,
+    string TokenType,
+    DateTimeOffset ExpiresAt,
+    AuthenticatedUserResponse User);
+
+/// <summary>Confirmation that a new account is waiting for administrator activation.</summary>
+public sealed record RegistrationResponse(int Id, string Login, string Status);

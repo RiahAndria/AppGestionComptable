@@ -192,6 +192,10 @@
                         <TextBlock Text="{Binding CurrentPage.Title}"
                                    Classes="TopBarPageTitle"
                                    TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding DatabaseConnectionStatus}"
+                                   Classes="DevelopmentDatabaseStatus"
+                                   IsVisible="{Binding IsDevelopmentDatabaseStatusVisible}"
+                                   TextTrimming="CharacterEllipsis" />
                     </StackPanel>
 
                     <Border Grid.Column="1" Classes="GlobalSearchContainer"

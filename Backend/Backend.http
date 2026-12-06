@@ -1,0 +1,98 @@
+@baseUrl = http://localhost:5080
+@token = {{login.response.body.accessToken}}
+@userId = 1
+@roleId = 1
+
+### Register a user; status remains pending until an administrator activates it
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "login": "comptable",
+  "name": "Martin",
+  "firstName": "Alice",
+  "email": "alice@example.test",
+  "phone": "+33123456789",
+  "password": "mot-de-passe-de-test-2026"
+}
+
+### Sign in
+# @name login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "login": "admin",
+  "password": "remplacer-par-le-secret-configure"
+}
+
+### List users (administrator)
+GET {{baseUrl}}/api/users
+Authorization: Bearer {{token}}
+
+### Create an inactive user (administrator)
+POST {{baseUrl}}/api/users
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "login": "comptable2",
+  "name": "Martin",
+  "firstName": "Alice",
+  "email": "alice2@example.test",
+  "phone": null,
+  "password": "mot-de-passe-de-test-2026"
+}
+
+### Update user details / reset password
+PUT {{baseUrl}}/api/users/{{userId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "login": "comptable",
+  "name": "Martin",
+  "firstName": "Alice",
+  "email": "alice@example.test",
+  "phone": "+33123456789",
+  "newPassword": null
+}
+
+### Activate a user
+PATCH {{baseUrl}}/api/users/{{userId}}/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "isActive": true
+}
+
+### Unlock a user after five failed sign-ins
+POST {{baseUrl}}/api/users/{{userId}}/unlock
+Authorization: Bearer {{token}}
+
+### List assignable roles
+GET {{baseUrl}}/api/roles
+Authorization: Bearer {{token}}
+
+### Replace a user's assigned roles
+PUT {{baseUrl}}/api/users/{{userId}}/roles
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "roleIds": [{{roleId}}]
+}
+
+### Deactivate a user
+PATCH {{baseUrl}}/api/users/{{userId}}/status
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "isActive": false
+}
+
+### Sign out and revoke the bearer token
+POST {{baseUrl}}/api/auth/logout
+Authorization: Bearer {{token}}

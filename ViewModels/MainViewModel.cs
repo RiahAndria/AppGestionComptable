@@ -1,12 +1,17 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using System.Diagnostics;
 using System.Collections.Generic;
+using System.Threading.Tasks;
+using Npgsql;
+using Stage.Services;
 
 namespace Stage.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {
     private readonly HashSet<string> _manuallyExpandedGroups = [];
+    private readonly DevelopmentDatabaseConnection? _databaseConnection;
 
     [ObservableProperty]
     private ViewModelBase _currentPage;
@@ -44,10 +49,22 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private string _accountPasswordConfirmation = string.Empty;
 
-    public MainViewModel() : base("Gestion Financière", "Modules de gestion")
+    [ObservableProperty]
+    private string _databaseConnectionStatus = "Connexion à app_gestion_finance…";
+
+    public MainViewModel(DevelopmentDatabaseConnection? databaseConnection = null)
+        : base("Gestion Financière", "Modules de gestion")
     {
+        _databaseConnection = databaseConnection;
         _currentPage = CreateDashboard();
+
+        if (databaseConnection is not null)
+        {
+            _ = VerifyDatabaseConnectionAsync(databaseConnection);
+        }
     }
+
+    public bool IsDevelopmentDatabaseStatusVisible => _databaseConnection is not null;
 
     public bool IsAuthenticationVisible => !IsAuthenticated;
 
@@ -407,6 +424,20 @@ public partial class MainViewModel : ViewModelBase
 
     private void ShowBusinessPage(BusinessPage page) =>
         CurrentPage = new BusinessPageViewModel(page, ShowBusinessPage);
+
+    private async Task VerifyDatabaseConnectionAsync(DevelopmentDatabaseConnection databaseConnection)
+    {
+        try
+        {
+            await databaseConnection.VerifyConnectionAsync();
+            DatabaseConnectionStatus = "Base locale connectée (développement)";
+        }
+        catch (NpgsqlException exception)
+        {
+            DatabaseConnectionStatus = "Connexion DB échouée — vérifier APP_GESTION_FINANCE_*";
+            Debug.WriteLine($"Connexion PostgreSQL app_gestion_finance impossible: {exception}");
+        }
+    }
 
     private void ShowFinancePage(FinancePage page) =>
         CurrentPage = new FinancePageViewModel(page, ShowFinancePage, ShowBusinessPage);

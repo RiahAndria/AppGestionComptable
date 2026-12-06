@@ -1,0 +1,17 @@
+using Stage.Backend.Contracts;
+
+namespace Stage.Backend.Services;
+
+public interface IUserService
+{
+    Task<IReadOnlyList<UserResponse>> GetAllAsync(CancellationToken cancellationToken);
+    Task<UserResponse> CreateAsync(
+        CreateUserRequest request, bool isActive, CancellationToken cancellationToken);
+    Task<UserResponse> UpdateAsync(
+        int id, UpdateUserRequest request, CancellationToken cancellationToken);
+    Task<UserResponse> SetStatusAsync(
+        int id, bool isActive, CancellationToken cancellationToken);
+    Task<UserResponse> UnlockAsync(int id, CancellationToken cancellationToken);
+    Task<UserResponse> AssignRolesAsync(
+        int id, IReadOnlyList<int> roleIds, CancellationToken cancellationToken);
+}

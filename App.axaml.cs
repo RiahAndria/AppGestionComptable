@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Stage.Services;
 using Stage.ViewModels;
 using Stage.Views;
 
@@ -17,9 +18,17 @@ public partial class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            #if DEBUG
+            var databaseConnection = new DevelopmentDatabaseConnection();
+            desktop.Exit += (_, _) => databaseConnection.Dispose();
+            var mainViewModel = new MainViewModel(databaseConnection);
+            #else
+            var mainViewModel = new MainViewModel();
+            #endif
+
             desktop.MainWindow = new MainWindow
             {
-                DataContext = new MainViewModel(),
+                DataContext = mainViewModel,
             };
         }
 
