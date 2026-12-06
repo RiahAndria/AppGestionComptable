@@ -9,10 +9,22 @@
         <Setter Property="BorderBrush" Value="#E2E8F0" />
         <Setter Property="BorderThickness" Value="0,0,1,0" />
     </Style>
-    <Style Selector="Border.Profile">
+    <Style Selector="Button.ProfileButton">
+        <Setter Property="Background" Value="#FFFFFF" />
+        <Setter Property="Foreground" Value="#0F172A" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="Padding" Value="16" />
         <Setter Property="BorderBrush" Value="#E2E8F0" />
         <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.ProfileButton:pointerover">
+        <Setter Property="Background" Value="#F8FAFC" />
+    </Style>
+    <Style Selector="Button.ProfileButton.active">
+        <Setter Property="Background" Value="#EFF6FF" />
+        <Setter Property="Foreground" Value="#1D4ED8" />
     </Style>
     <Style Selector="Border.TopBar">
         <Setter Property="Background" Value="#FFFFFF" />
@@ -42,24 +54,107 @@
         <Setter Property="Padding" Value="16,12" />
         <Setter Property="MaxWidth" Value="280" />
     </Style>
-    <Style Selector="Border.LoginCard">
+    <Style Selector="Border.LoginVisualPane">
+        <Setter Property="Background">
+            <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Color="#F8FBFF" Offset="0" />
+                <GradientStop Color="#EBF2FF" Offset="0.55" />
+                <GradientStop Color="#E0EBFF" Offset="1" />
+            </LinearGradientBrush>
+        </Setter>
+        <Setter Property="BorderBrush" Value="#DBEAFE" />
+        <Setter Property="BorderThickness" Value="0,0,1,0" />
+    </Style>
+    <Style Selector="Border.LoginFormPane">
         <Setter Property="Background" Value="#FFFFFF" />
-        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="40,32" />
+    </Style>
+    <Style Selector="Border.LoginBrandMark">
+        <Setter Property="Width" Value="34" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Background" Value="#FFFFFF" />
+        <Setter Property="BorderBrush" Value="#DBEAFE" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Image.LoginBrandIcon">
+        <Setter Property="Width" Value="18" />
+        <Setter Property="Height" Value="18" />
+        <Setter Property="Stretch" Value="Uniform" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.LoginPreviewCard">
+        <Setter Property="Background" Value="#F2FFFFFF" />
+        <Setter Property="BorderBrush" Value="#E6BFDBFE" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="22" />
+        <Setter Property="MaxWidth" Value="400" />
+        <Setter Property="BoxShadow" Value="0 20 40 -15 #140F294A, 0 4 12 -2 #0D2563EB" />
+    </Style>
+    <Style Selector="Border.LoginPreviewPill">
+        <Setter Property="Width" Value="68" />
+        <Setter Property="Height" Value="8" />
+        <Setter Property="CornerRadius" Value="999" />
+        <Setter Property="Background" Value="#DBEAFE" />
+    </Style>
+    <Style Selector="Border.LoginPreviewMetric">
+        <Setter Property="Background" Value="#F8FBFF" />
         <Setter Property="BorderBrush" Value="#E2E8F0" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="BoxShadow" Value="0 12 36 0 #120F172A" />
+        <Setter Property="CornerRadius" Value="9" />
+        <Setter Property="Padding" Value="12" />
     </Style>
-    <Style Selector="Border.LoginBrandPanel">
+    <Style Selector="Border.LoginPreviewLine">
+        <Setter Property="Height" Value="7" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Background" Value="#CBD5E1" />
+    </Style>
+    <Style Selector="Border.LoginPreviewValue">
+        <Setter Property="Height" Value="14" />
+        <Setter Property="CornerRadius" Value="5" />
+        <Setter Property="Background" Value="#1D4ED8" />
+        <Setter Property="Opacity" Value="0.85" />
+    </Style>
+    <Style Selector="Border.LoginPreviewBar">
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Setter Property="Background" Value="#DBEAFE" />
+        <Setter Property="CornerRadius" Value="4,4,2,2" />
+    </Style>
+    <Style Selector="Border.LoginPreviewBarAccent">
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Setter Property="Background" Value="#2563EB" />
+        <Setter Property="CornerRadius" Value="4,4,2,2" />
+    </Style>
+    <Style Selector="Border.LoginPreviewRule">
+        <Setter Property="Height" Value="1" />
+        <Setter Property="BorderBrush" Value="#F1F5F9" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+    <Style Selector="TextBlock.LoginFooterText">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="#64748B" />
+    </Style>
+    <Style Selector="TextBlock.LoginFormTitle">
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="#0F172A" />
+    </Style>
+    <Style Selector="Button.LoginSecondaryButton">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="#2563EB" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="8,5" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.LoginSecondaryButton:pointerover">
         <Setter Property="Background" Value="#EFF6FF" />
-        <Setter Property="Padding" Value="40" />
-        <Setter Property="CornerRadius" Value="12,0,0,12" />
+        <Setter Property="Foreground" Value="#1D4ED8" />
     </Style>
-    <Style Selector="Border.CurrencyBadge">
-        <Setter Property="Background" Value="#F8FAFC" />
-        <Setter Property="BorderBrush" Value="#E2E8F0" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="6" />
-        <Setter Property="Padding" Value="10,8" />
+    <Style Selector="TextBlock.LoginDemoNote">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="#64748B" />
     </Style>
     <Style Selector="Border.InfoBanner">
         <Setter Property="Background" Value="#EFF6FF" />
@@ -85,7 +180,9 @@
         <Setter Property="Width" Value="36" />
         <Setter Property="Height" Value="36" />
         <Setter Property="CornerRadius" Value="18" />
-        <Setter Property="Background" Value="#2563EB" />
+        <Setter Property="Background" Value="#EFF6FF" />
+        <Setter Property="BorderBrush" Value="#DBEAFE" />
+        <Setter Property="BorderThickness" Value="1" />
     </Style>
     <Style Selector="Button.MenuButton">
         <Setter Property="Background" Value="Transparent" />
@@ -170,15 +267,17 @@
         <Setter Property="Foreground" Value="#1D4ED8" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
-    <Style Selector="TextBlock.NavCategoryIcon">
-        <Setter Property="FontSize" Value="15" />
+    <Style Selector="Image.NavModuleIcon">
+        <Setter Property="Width" Value="18" />
+        <Setter Property="Height" Value="18" />
+        <Setter Property="Stretch" Value="Uniform" />
         <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="Foreground" Value="#64748B" />
     </Style>
-    <Style Selector="TextBlock.NavChevron">
-        <Setter Property="FontSize" Value="15" />
+    <Style Selector="Image.NavChevron">
+        <Setter Property="Width" Value="14" />
+        <Setter Property="Height" Value="14" />
+        <Setter Property="Stretch" Value="Uniform" />
         <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="Foreground" Value="#64748B" />
         <Setter Property="Margin" Value="8,0,2,0" />
     </Style>
     <Style Selector="Button.PrimaryButton">
@@ -201,7 +300,6 @@
     </Style>
     <Style Selector="Button.TopBarIconButton">
         <Setter Property="Background" Value="#FFFFFF" />
-        <Setter Property="Foreground" Value="#475569" />
         <Setter Property="BorderBrush" Value="#E2E8F0" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Width" Value="36" />
@@ -246,19 +344,9 @@
         <Setter Property="Foreground" Value="#0F172A" />
     </Style>
     <Style Selector="TextBlock.LoginBrandTitle">
-        <Setter Property="FontSize" Value="30" />
+        <Setter Property="FontSize" Value="18" />
         <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="Foreground" Value="#1D4ED8" />
-    </Style>
-    <Style Selector="TextBlock.LoginBrandSubtitle">
-        <Setter Property="FontSize" Value="20" />
-        <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="#0F172A" />
-    </Style>
-    <Style Selector="TextBlock.LoginBrandDescription">
-        <Setter Property="FontSize" Value="14" />
-        <Setter Property="Foreground" Value="#475569" />
-        <Setter Property="MaxWidth" Value="260" />
     </Style>
     <Style Selector="TextBlock.TopBarBrand">
         <Setter Property="FontSize" Value="14" />
@@ -278,10 +366,6 @@
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="#0F172A" />
     </Style>
-    <Style Selector="TextBlock.SearchGlyph">
-        <Setter Property="FontSize" Value="18" />
-        <Setter Property="Foreground" Value="#64748B" />
-    </Style>
     <Style Selector="TextBlock.ShortcutText">
         <Setter Property="FontSize" Value="10" />
         <Setter Property="Foreground" Value="#64748B" />
@@ -291,10 +375,6 @@
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="MinHeight" Value="30" />
-    </Style>
-    <Style Selector="TextBlock.CurrencyText">
-        <Setter Property="FontSize" Value="12" />
-        <Setter Property="Foreground" Value="#475569" />
     </Style>
     <Style Selector="TextBlock.InfoText">
         <Setter Property="FontSize" Value="12" />
@@ -372,11 +452,23 @@
     <Style Selector="ProgressBar.BarCancelled">
         <Setter Property="Foreground" Value="#CBD5E1" />
     </Style>
-    <Style Selector="TextBlock.AvatarText">
-        <Setter Property="Foreground" Value="#FFFFFF" />
-        <Setter Property="FontWeight" Value="Bold" />
+    <Style Selector="Image.ProfileIcon">
+        <Setter Property="Width" Value="20" />
+        <Setter Property="Height" Value="20" />
+        <Setter Property="Stretch" Value="Uniform" />
         <Setter Property="HorizontalAlignment" Value="Center" />
         <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Image.SearchIcon">
+        <Setter Property="Width" Value="17" />
+        <Setter Property="Height" Value="17" />
+        <Setter Property="Stretch" Value="Uniform" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Image.NotificationIcon">
+        <Setter Property="Width" Value="18" />
+        <Setter Property="Height" Value="18" />
+        <Setter Property="Stretch" Value="Uniform" />
     </Style>
     <Style Selector="TextBlock.ProfileName">
         <Setter Property="FontSize" Value="13" />

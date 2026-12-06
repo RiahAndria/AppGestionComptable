@@ -16,14 +16,22 @@
                                 Classes.active="{Binding IsDashboardCategoryActive}"
                                 Command="{Binding ToggleDashboardGroupCommand}">
                             <Grid ColumnDefinitions="22,*,Auto">
-                                <TextBlock Text="⌂" Classes="NavCategoryIcon" />
+                                <Image Source="avares://Stage/Assets/Icons/dashboard.png"
+                                       Classes="NavModuleIcon" />
                                 <TextBlock Grid.Column="1" Text="Tableau de bord" />
-                                <TextBlock Grid.Column="2" Text="⌄"
-                                           IsVisible="{Binding IsDashboardGroupExpanded}"
-                                           Classes="NavChevron" />
-                                <TextBlock Grid.Column="2" Text="›"
-                                           IsVisible="{Binding IsDashboardGroupCollapsed}"
-                                           Classes="NavChevron" />
+                                <Image Grid.Column="2"
+                                       Source="avares://Stage/Assets/Icons/chevron-vers-le-bas.png"
+                                       IsVisible="{Binding IsDashboardGroupExpanded}"
+                                       Classes="NavChevron" />
+                                <Image Grid.Column="2"
+                                       Source="avares://Stage/Assets/Icons/chevron-vers-le-bas.png"
+                                       IsVisible="{Binding IsDashboardGroupCollapsed}"
+                                       Classes="NavChevron"
+                                       RenderTransformOrigin="50%,50%">
+                                    <Image.RenderTransform>
+                                        <RotateTransform Angle="270" />
+                                    </Image.RenderTransform>
+                                </Image>
                             </Grid>
                         </Button>
                         <StackPanel IsVisible="{Binding IsDashboardGroupExpanded}"
@@ -40,14 +48,22 @@
                                 Classes.active="{Binding IsReferencesCategoryActive}"
                                 Command="{Binding ToggleReferencesGroupCommand}">
                             <Grid ColumnDefinitions="22,*,Auto">
-                                <TextBlock Text="◇" Classes="NavCategoryIcon" />
+                                <Image Source="avares://Stage/Assets/Icons/catalogue.png"
+                                       Classes="NavModuleIcon" />
                                 <TextBlock Grid.Column="1" Text="Tiers &amp; Catalogue" />
-                                <TextBlock Grid.Column="2" Text="⌄"
-                                           IsVisible="{Binding IsReferencesGroupExpanded}"
-                                           Classes="NavChevron" />
-                                <TextBlock Grid.Column="2" Text="›"
-                                           IsVisible="{Binding IsReferencesGroupCollapsed}"
-                                           Classes="NavChevron" />
+                                <Image Grid.Column="2"
+                                       Source="avares://Stage/Assets/Icons/chevron-vers-le-bas.png"
+                                       IsVisible="{Binding IsReferencesGroupExpanded}"
+                                       Classes="NavChevron" />
+                                <Image Grid.Column="2"
+                                       Source="avares://Stage/Assets/Icons/chevron-vers-le-bas.png"
+                                       IsVisible="{Binding IsReferencesGroupCollapsed}"
+                                       Classes="NavChevron"
+                                       RenderTransformOrigin="50%,50%">
+                                    <Image.RenderTransform>
+                                        <RotateTransform Angle="270" />
+                                    </Image.RenderTransform>
+                                </Image>
                             </Grid>
                         </Button>
                         <StackPanel IsVisible="{Binding IsReferencesGroupExpanded}"
@@ -69,14 +85,22 @@
                                 Classes.active="{Binding IsBillingCategoryActive}"
                                 Command="{Binding ToggleBillingGroupCommand}">
                             <Grid ColumnDefinitions="22,*,Auto">
-                                <TextBlock Text="▤" Classes="NavCategoryIcon" />
+                                <Image Source="avares://Stage/Assets/Icons/facture.png"
+                                       Classes="NavModuleIcon" />
                                 <TextBlock Grid.Column="1" Text="Facturation" />
-                                <TextBlock Grid.Column="2" Text="⌄"
-                                           IsVisible="{Binding IsBillingGroupExpanded}"
-                                           Classes="NavChevron" />
-                                <TextBlock Grid.Column="2" Text="›"
-                                           IsVisible="{Binding IsBillingGroupCollapsed}"
-                                           Classes="NavChevron" />
+                                <Image Grid.Column="2"
+                                       Source="avares://Stage/Assets/Icons/chevron-vers-le-bas.png"
+                                       IsVisible="{Binding IsBillingGroupExpanded}"
+                                       Classes="NavChevron" />
+                                <Image Grid.Column="2"
+                                       Source="avares://Stage/Assets/Icons/chevron-vers-le-bas.png"
+                                       IsVisible="{Binding IsBillingGroupCollapsed}"
+                                       Classes="NavChevron"
+                                       RenderTransformOrigin="50%,50%">
+                                    <Image.RenderTransform>
+                                        <RotateTransform Angle="270" />
+                                    </Image.RenderTransform>
+                                </Image>
                             </Grid>
                         </Button>
                         <StackPanel IsVisible="{Binding IsBillingGroupExpanded}"
@@ -104,15 +128,23 @@
                                 Classes.active="{Binding IsTreasuryCategoryActive}"
                                 Command="{Binding ToggleTreasuryGroupCommand}">
                             <Grid ColumnDefinitions="22,*,Auto">
-                                <TextBlock Text="↔" Classes="NavCategoryIcon" />
+                                <Image Source="avares://Stage/Assets/Icons/tresorerie.png"
+                                       Classes="NavModuleIcon" />
                                 <TextBlock Grid.Column="1" Text="Paiements &amp; Trésorerie"
                                            TextWrapping="Wrap" />
-                                <TextBlock Grid.Column="2" Text="⌄"
-                                           IsVisible="{Binding IsTreasuryGroupExpanded}"
-                                           Classes="NavChevron" />
-                                <TextBlock Grid.Column="2" Text="›"
-                                           IsVisible="{Binding IsTreasuryGroupCollapsed}"
-                                           Classes="NavChevron" />
+                                <Image Grid.Column="2"
+                                       Source="avares://Stage/Assets/Icons/chevron-vers-le-bas.png"
+                                       IsVisible="{Binding IsTreasuryGroupExpanded}"
+                                       Classes="NavChevron" />
+                                <Image Grid.Column="2"
+                                       Source="avares://Stage/Assets/Icons/chevron-vers-le-bas.png"
+                                       IsVisible="{Binding IsTreasuryGroupCollapsed}"
+                                       Classes="NavChevron"
+                                       RenderTransformOrigin="50%,50%">
+                                    <Image.RenderTransform>
+                                        <RotateTransform Angle="270" />
+                                    </Image.RenderTransform>
+                                </Image>
                             </Grid>
                         </Button>
                         <StackPanel IsVisible="{Binding IsTreasuryGroupExpanded}"
@@ -134,14 +166,22 @@
                                 Classes.active="{Binding IsAccountingCategoryActive}"
                                 Command="{Binding ToggleAccountingGroupCommand}">
                             <Grid ColumnDefinitions="22,*,Auto">
-                                <TextBlock Text="≡" Classes="NavCategoryIcon" />
+                                <Image Source="avares://Stage/Assets/Icons/comptabilite.png"
+                                       Classes="NavModuleIcon" />
                                 <TextBlock Grid.Column="1" Text="Comptabilité" />
-                                <TextBlock Grid.Column="2" Text="⌄"
-                                           IsVisible="{Binding IsAccountingGroupExpanded}"
-                                           Classes="NavChevron" />
-                                <TextBlock Grid.Column="2" Text="›"
-                                           IsVisible="{Binding IsAccountingGroupCollapsed}"
-                                           Classes="NavChevron" />
+                                <Image Grid.Column="2"
+                                       Source="avares://Stage/Assets/Icons/chevron-vers-le-bas.png"
+                                       IsVisible="{Binding IsAccountingGroupExpanded}"
+                                       Classes="NavChevron" />
+                                <Image Grid.Column="2"
+                                       Source="avares://Stage/Assets/Icons/chevron-vers-le-bas.png"
+                                       IsVisible="{Binding IsAccountingGroupCollapsed}"
+                                       Classes="NavChevron"
+                                       RenderTransformOrigin="50%,50%">
+                                    <Image.RenderTransform>
+                                        <RotateTransform Angle="270" />
+                                    </Image.RenderTransform>
+                                </Image>
                             </Grid>
                         </Button>
                         <StackPanel IsVisible="{Binding IsAccountingGroupExpanded}"
@@ -169,15 +209,23 @@
                                 Classes.active="{Binding IsAdministrationCategoryActive}"
                                 Command="{Binding ToggleAdministrationGroupCommand}">
                             <Grid ColumnDefinitions="22,*,Auto">
-                                <TextBlock Text="⚙" Classes="NavCategoryIcon" />
+                                <Image Source="avares://Stage/Assets/Icons/parametres.png"
+                                       Classes="NavModuleIcon" />
                                 <TextBlock Grid.Column="1" Text="Paramètres &amp; Administration"
                                            TextWrapping="Wrap" />
-                                <TextBlock Grid.Column="2" Text="⌄"
-                                           IsVisible="{Binding IsAdministrationGroupExpanded}"
-                                           Classes="NavChevron" />
-                                <TextBlock Grid.Column="2" Text="›"
-                                           IsVisible="{Binding IsAdministrationGroupCollapsed}"
-                                           Classes="NavChevron" />
+                                <Image Grid.Column="2"
+                                       Source="avares://Stage/Assets/Icons/chevron-vers-le-bas.png"
+                                       IsVisible="{Binding IsAdministrationGroupExpanded}"
+                                       Classes="NavChevron" />
+                                <Image Grid.Column="2"
+                                       Source="avares://Stage/Assets/Icons/chevron-vers-le-bas.png"
+                                       IsVisible="{Binding IsAdministrationGroupCollapsed}"
+                                       Classes="NavChevron"
+                                       RenderTransformOrigin="50%,50%">
+                                    <Image.RenderTransform>
+                                        <RotateTransform Angle="270" />
+                                    </Image.RenderTransform>
+                                </Image>
                             </Grid>
                         </Button>
                         <StackPanel IsVisible="{Binding IsAdministrationGroupExpanded}"
@@ -205,17 +253,21 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <Border Grid.Row="2" Classes="Profile">
+            <Button Grid.Row="2"
+                    Classes="ProfileButton"
+                    Classes.active="{Binding IsProfileActive}"
+                    Command="{Binding ShowProfileCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="12">
                     <Border Classes="Avatar">
-                        <TextBlock Text="F" Classes="AvatarText" />
+                        <Image Source="avares://Stage/Assets/Icons/utilisateur.png"
+                               Classes="ProfileIcon" />
                     </Border>
                     <StackPanel VerticalAlignment="Center" Spacing="2">
                         <TextBlock Text="Espace utilisateur" Classes="ProfileName" />
                         <TextBlock Text="Profil non configuré" Classes="ProfileRole" />
                     </StackPanel>
                 </StackPanel>
-            </Border>
+            </Button>
         </Grid>
     </Border>
 </UserControl>

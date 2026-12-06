@@ -8,38 +8,168 @@
         MinWidth="980"
         MinHeight="640">
     <Grid>
-        <Grid IsVisible="{Binding IsLoginVisible}" Background="#F4F6F9">
-            <Border Classes="LoginCard" HorizontalAlignment="Center" VerticalAlignment="Center">
-                <Grid ColumnDefinitions="*,*" MinWidth="760">
-                    <Border Grid.Column="0" Classes="LoginBrandPanel">
-                        <StackPanel VerticalAlignment="Center" Spacing="16">
-                            <TextBlock Text="Finances" Classes="LoginBrandTitle" />
-                            <TextBlock Text="Gestion comptable" Classes="LoginBrandSubtitle" />
-                            <TextBlock Text="Un espace simple pour suivre votre activité et configurer votre structure."
-                                       Classes="LoginBrandDescription"
-                                       TextWrapping="Wrap" />
+        <Grid IsVisible="{Binding IsLoginVisible}" ColumnDefinitions="1.05*,*" Background="#FFFFFF">
+            <Border Grid.Column="0" Classes="LoginVisualPane">
+                <Grid RowDefinitions="Auto,*,Auto" Margin="40,32">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Border Classes="LoginBrandMark">
+                            <Image Source="avares://Stage/Assets/Icons/dashboard.png"
+                                   Classes="LoginBrandIcon" />
+                        </Border>
+                        <TextBlock Text="Finances"
+                                   Classes="LoginBrandTitle"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <Border Grid.Row="1" Classes="LoginPreviewCard"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center">
+                        <StackPanel Spacing="16">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Ellipse Width="8" Height="8" Fill="#93C5FD" />
+                                    <Ellipse Width="8" Height="8" Fill="#CBD5E1" />
+                                    <Ellipse Width="8" Height="8" Fill="#CBD5E1" />
+                                </StackPanel>
+                                <Border Grid.Column="1" Classes="LoginPreviewPill" />
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                                <Border Classes="LoginPreviewMetric">
+                                    <StackPanel Spacing="10">
+                                        <Border Classes="LoginPreviewLine" Width="64" />
+                                        <Border Classes="LoginPreviewValue" Width="88" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Grid.Column="1" Classes="LoginPreviewMetric">
+                                    <StackPanel Spacing="10">
+                                        <Border Classes="LoginPreviewLine" Width="54" />
+                                        <Border Classes="LoginPreviewValue" Width="72"
+                                                Background="#60A5FA" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <Grid Height="92" ColumnDefinitions="*,*,*,*,*,*"
+                                  ColumnSpacing="10" VerticalAlignment="Bottom">
+                                <Border Classes="LoginPreviewBar" Height="42" />
+                                <Border Grid.Column="1" Classes="LoginPreviewBar" Height="60" />
+                                <Border Grid.Column="2" Classes="LoginPreviewBar" Height="48" />
+                                <Border Grid.Column="3" Classes="LoginPreviewBarAccent" Height="76" />
+                                <Border Grid.Column="4" Classes="LoginPreviewBar" Height="56" />
+                                <Border Grid.Column="5" Classes="LoginPreviewBarAccent" Height="84" />
+                            </Grid>
+
+                            <StackPanel Spacing="9">
+                                <Border Classes="LoginPreviewRule" />
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="18">
+                                    <Border Classes="LoginPreviewLine" Width="150" />
+                                    <Border Grid.Column="1" Classes="LoginPreviewLine" Width="46" />
+                                </Grid>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="18">
+                                    <Border Classes="LoginPreviewLine" Width="116" />
+                                    <Border Grid.Column="1" Classes="LoginPreviewLine" Width="46" />
+                                </Grid>
+                            </StackPanel>
                         </StackPanel>
                     </Border>
-                    <StackPanel Grid.Column="1" Margin="40" VerticalAlignment="Center" Spacing="16">
-                        <StackPanel Spacing="6">
-                            <TextBlock Text="Connexion" Classes="PageTitle" />
-                            <TextBlock Text="Saisissez vos identifiants pour continuer." Classes="Subtitle" />
-                        </StackPanel>
-                        <StackPanel Spacing="6">
-                            <TextBlock Text="Identifiant" Classes="FieldLabel" />
-                            <TextBox PlaceholderText="Votre identifiant" />
-                        </StackPanel>
-                        <StackPanel Spacing="6">
-                            <TextBlock Text="Mot de passe" Classes="FieldLabel" />
-                            <TextBox PasswordChar="*" PlaceholderText="Votre mot de passe" />
-                        </StackPanel>
-                        <Button Content="Continuer"
-                                Classes="PrimaryButton"
-                                HorizontalAlignment="Stretch"
-                                Command="{Binding LoginCommand}" />
-                        <TextBlock Text="Écran de présentation — aucune authentification n’est encore reliée."
-                                   Classes="MutedNote"
+
+                    <TextBlock Grid.Row="2" Text="Gestion comptable"
+                               Classes="LoginFooterText" />
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Classes="LoginFormPane">
+                <Grid>
+                    <StackPanel Width="360" MaxWidth="360"
+                            VerticalAlignment="Center" Spacing="14"
+                            IsVisible="{Binding IsLoginVisible}">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Connexion" Classes="LoginFormTitle" />
+                        <TextBlock Text="Mode démo : accès immédiat à l’application."
+                                   Classes="Subtitle" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Identifiant" Classes="FieldLabel" />
+                        <TextBox Text="{Binding LoginIdentifier, Mode=TwoWay}"
+                                 PlaceholderText="Votre identifiant"
+                                 MaxLength="5" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="Mot de passe" Classes="FieldLabel" />
+                        <TextBox Text="{Binding LoginPassword, Mode=TwoWay}"
+                                 PasswordChar="*"
+                                 PlaceholderText="Votre mot de passe" />
+                    </StackPanel>
+
+                    <CheckBox Content="Rester connecté"
+                              IsChecked="{Binding RememberSession, Mode=TwoWay}" />
+
+                    <Button Content="Se connecter"
+                            Classes="PrimaryButton"
+                            HorizontalAlignment="Stretch"
+                            Command="{Binding LoginCommand}" />
+
+                    <Button Content="Créer un compte"
+                            Classes="LoginSecondaryButton"
+                            HorizontalAlignment="Center"
+                            Command="{Binding ShowAccountCreationCommand}" />
+                </StackPanel>
+
+                <StackPanel Width="360" MaxWidth="360"
+                            VerticalAlignment="Center" Spacing="12"
+                            IsVisible="{Binding IsAccountCreationVisible}">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Créer un compte" Classes="LoginFormTitle" />
+                        <TextBlock Text="Prototype hors ligne : les données ne seront pas enregistrées."
+                                   Classes="LoginDemoNote"
                                    TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto"
+                          ColumnSpacing="12" RowSpacing="10">
+                        <StackPanel Spacing="5">
+                            <TextBlock Text="Prénom" Classes="FieldLabel" />
+                            <TextBox Text="{Binding AccountFirstName, Mode=TwoWay}"
+                                     PlaceholderText="Prénom" MaxLength="32" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="5">
+                            <TextBlock Text="Identifiant" Classes="FieldLabel" />
+                            <TextBox Text="{Binding AccountLogin, Mode=TwoWay}"
+                                     PlaceholderText="5 caractères max." MaxLength="5" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Spacing="5">
+                            <TextBlock Text="E-mail" Classes="FieldLabel" />
+                            <TextBox Text="{Binding AccountEmail, Mode=TwoWay}"
+                                     PlaceholderText="Adresse e-mail" MaxLength="80" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="1" Grid.Column="1" Spacing="5">
+                            <TextBlock Text="Téléphone" Classes="FieldLabel" />
+                            <TextBox Text="{Binding AccountPhone, Mode=TwoWay}"
+                                     PlaceholderText="Téléphone" MaxLength="50" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="2" Spacing="5">
+                            <TextBlock Text="Mot de passe" Classes="FieldLabel" />
+                            <TextBox Text="{Binding AccountPassword, Mode=TwoWay}"
+                                     PasswordChar="*" PlaceholderText="Mot de passe" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="2" Grid.Column="1" Spacing="5">
+                            <TextBlock Text="Confirmation" Classes="FieldLabel" />
+                            <TextBox Text="{Binding AccountPasswordConfirmation, Mode=TwoWay}"
+                                     PasswordChar="*" PlaceholderText="Confirmer" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Button Content="Continuer sans enregistrer"
+                            Classes="PrimaryButton"
+                            HorizontalAlignment="Stretch"
+                            Command="{Binding CreateAccountCommand}" />
+                    <Button Content="Retour à la connexion"
+                            Classes="LoginSecondaryButton"
+                            HorizontalAlignment="Center"
+                            Command="{Binding BackToLoginCommand}" />
                     </StackPanel>
                 </Grid>
             </Border>
@@ -67,8 +197,9 @@
                     <Border Grid.Column="1" Classes="GlobalSearchContainer"
                             VerticalAlignment="Center">
                         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                            <TextBlock Text="⌕" Classes="SearchGlyph"
-                                       VerticalAlignment="Center" />
+                            <Image Source="avares://Stage/Assets/Icons/rechercher.png"
+                                   Classes="SearchIcon"
+                                   VerticalAlignment="Center" />
                             <TextBox x:Name="GlobalSearchBox"
                                      Grid.Column="1"
                                      PlaceholderText="Rechercher dans l’application"
@@ -89,13 +220,11 @@
                                       PlaceholderText="Aucun exercice"
                                       IsEnabled="False" />
                         </StackPanel>
-                        <Border Classes="CurrencyBadge" VerticalAlignment="Center">
-                            <TextBlock Text="Devise de base : —" Classes="CurrencyText" />
-                        </Border>
                         <Button Classes="TopBarIconButton"
                                 VerticalAlignment="Center"
                                 ToolTip.Tip="Notifications">
-                            <TextBlock Text="🔔" />
+                            <Image Source="avares://Stage/Assets/Icons/cloche.png"
+                                   Classes="NotificationIcon" />
                             <Button.Flyout>
                                 <Flyout>
                                     <Border Classes="NotificationFlyout">
@@ -103,15 +232,6 @@
                                                    TextWrapping="Wrap" />
                                     </Border>
                                 </Flyout>
-                            </Button.Flyout>
-                        </Button>
-                        <Button Content="Profil ▾"
-                                Classes="FilterButton"
-                                VerticalAlignment="Center">
-                            <Button.Flyout>
-                                <MenuFlyout>
-                                    <MenuItem Header="Déconnexion" Command="{Binding LogoutCommand}" />
-                                </MenuFlyout>
                             </Button.Flyout>
                         </Button>
                     </StackPanel>

@@ -14,15 +14,48 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private bool _isAuthenticated;
 
+    [ObservableProperty]
+    private bool _isCreatingAccount;
+
+    [ObservableProperty]
+    private string _loginIdentifier = string.Empty;
+
+    [ObservableProperty]
+    private string _loginPassword = string.Empty;
+
+    [ObservableProperty]
+    private bool _rememberSession;
+
+    [ObservableProperty]
+    private string _accountFirstName = string.Empty;
+
+    [ObservableProperty]
+    private string _accountLogin = string.Empty;
+
+    [ObservableProperty]
+    private string _accountEmail = string.Empty;
+
+    [ObservableProperty]
+    private string _accountPhone = string.Empty;
+
+    [ObservableProperty]
+    private string _accountPassword = string.Empty;
+
+    [ObservableProperty]
+    private string _accountPasswordConfirmation = string.Empty;
+
     public MainViewModel() : base("Gestion Financière", "Modules de gestion")
     {
         _currentPage = CreateDashboard();
     }
 
-    public bool IsLoginVisible => !IsAuthenticated;
+    public bool IsLoginVisible => !IsAuthenticated && !IsCreatingAccount;
+
+    public bool IsAccountCreationVisible => !IsAuthenticated && IsCreatingAccount;
 
     public string BreadcrumbCategory => CurrentPage switch
     {
+        ProfilePageViewModel => "Compte utilisateur",
         DashboardViewModel => "Accueil",
         BusinessPageViewModel businessPage
             when businessPage.Page is BusinessPage.Clients or BusinessPage.Suppliers
@@ -41,6 +74,8 @@ public partial class MainViewModel : ViewModelBase
     };
 
     public bool IsDashboardActive => CurrentPage is DashboardViewModel;
+
+    public bool IsProfileActive => CurrentPage is ProfilePageViewModel;
 
     public bool IsDashboardCategoryActive => IsDashboardActive;
 
@@ -160,10 +195,22 @@ public partial class MainViewModel : ViewModelBase
     public bool IsStatementsActive => IsFinancePageActive(FinancePage.Statements);
 
     [RelayCommand]
-    private void Login() => IsAuthenticated = true;
+    private void Login() => EnterApplication();
+
+    [RelayCommand]
+    private void ShowAccountCreation() => IsCreatingAccount = true;
+
+    [RelayCommand]
+    private void BackToLogin() => IsCreatingAccount = false;
+
+    [RelayCommand]
+    private void CreateAccount() => EnterApplication();
 
     [RelayCommand]
     private void Logout() => IsAuthenticated = false;
+
+    [RelayCommand]
+    private void ShowProfile() => CurrentPage = new ProfilePageViewModel(Logout);
 
     [RelayCommand]
     private void ToggleDashboardGroup() => ToggleGroup("dashboard", IsDashboardCategoryActive);
@@ -289,6 +336,7 @@ public partial class MainViewModel : ViewModelBase
         _manuallyExpandedGroups.Clear();
         OnPropertyChanged(nameof(BreadcrumbCategory));
         OnPropertyChanged(nameof(IsDashboardActive));
+        OnPropertyChanged(nameof(IsProfileActive));
         OnPropertyChanged(nameof(IsFacturationActive));
         OnPropertyChanged(nameof(IsReglementsActive));
         OnPropertyChanged(nameof(IsComptabiliteActive));
@@ -327,6 +375,22 @@ public partial class MainViewModel : ViewModelBase
     partial void OnIsAuthenticatedChanged(bool value)
     {
         OnPropertyChanged(nameof(IsLoginVisible));
+        OnPropertyChanged(nameof(IsAccountCreationVisible));
+    }
+
+    partial void OnIsCreatingAccountChanged(bool value)
+    {
+        OnPropertyChanged(nameof(IsLoginVisible));
+        OnPropertyChanged(nameof(IsAccountCreationVisible));
+    }
+
+    private void EnterApplication()
+    {
+        IsAuthenticated = true;
+        IsCreatingAccount = false;
+        LoginPassword = string.Empty;
+        AccountPassword = string.Empty;
+        AccountPasswordConfirmation = string.Empty;
     }
 
     private bool IsAdminPageActive(AdminPage page) =>
