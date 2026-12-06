@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -24,8 +26,11 @@ public sealed record TierListRow(
     string Name,
     string Email,
     string Phone,
+    string CreditLimit,
+    string DeliveryLeadTime,
     string Balance,
-    string Status);
+    string Status,
+    string BlockStatus);
 
 public partial class BusinessPageViewModel : ViewModelBase
 {
@@ -42,6 +47,21 @@ public partial class BusinessPageViewModel : ViewModelBase
     private string _selectedArticleType = "all";
 
     [ObservableProperty]
+    private string _selectedArticleTab = "articles";
+
+    [ObservableProperty]
+    private string _clientSearchText = string.Empty;
+
+    [ObservableProperty]
+    private string _supplierSearchText = string.Empty;
+
+    [ObservableProperty]
+    private string _articleSearchText = string.Empty;
+
+    [ObservableProperty]
+    private string _selectedTierSort = "Nom (A–Z)";
+
+    [ObservableProperty]
     private string _dialogKind = string.Empty;
 
     public BusinessPageViewModel(BusinessPage page)
@@ -52,15 +72,60 @@ public partial class BusinessPageViewModel : ViewModelBase
 
     public BusinessPage Page { get; }
 
-    public TierListRow[] ClientRows { get; } =
+    public TierListRow[] ClientRows { get; } = Array.Empty<TierListRow>();
+
+    public TierListRow[] SupplierRows { get; } = Array.Empty<TierListRow>();
+
+    public IReadOnlyList<string> TierSortOptions { get; } =
     [
-        new("exemple", "exemple", "exemple", "exemple", "exemple", "exemple")
+        "Nom (A–Z)",
+        "Solde décroissant",
+        "Solde croissant"
     ];
 
-    public TierListRow[] SupplierRows { get; } =
-    [
-        new("exemple", "exemple", "exemple", "exemple", "exemple", "exemple")
-    ];
+    public int ClientCount => ClientRows.Length;
+
+    public string ClientCountSummary => $"Clients ({ClientCount})";
+
+    public int ActiveClientCount => ClientRows.Count(row => row.Status == "Actif");
+
+    public string ActiveClientCountSummary => $"Actifs ({ActiveClientCount})";
+
+    public string ClientBalanceTotal => "—";
+
+    public string ClientBalanceSummary => $"Total restant dû ({ClientBalanceTotal})";
+
+    public bool HasClientRows => ClientRows.Length > 0;
+
+    public bool IsClientEmpty => !HasClientRows;
+
+    public int SupplierCount => SupplierRows.Length;
+
+    public string SupplierCountSummary => $"Fournisseurs ({SupplierCount})";
+
+    public int ActiveSupplierCount => SupplierRows.Count(row => row.Status == "Actif");
+
+    public string ActiveSupplierCountSummary => $"Actifs ({ActiveSupplierCount})";
+
+    public string SupplierBalanceTotal => "—";
+
+    public string SupplierBalanceSummary => $"Total à payer ({SupplierBalanceTotal})";
+
+    public bool HasSupplierRows => SupplierRows.Length > 0;
+
+    public bool IsSupplierEmpty => !HasSupplierRows;
+
+    public int ArticleCount => 0;
+
+    public string ArticleCountSummary => $"Références ({ArticleCount})";
+
+    public int SellableArticleCount => 0;
+
+    public string SellableArticleCountSummary => $"Vendables ({SellableArticleCount})";
+
+    public int PurchasableArticleCount => 0;
+
+    public string PurchasableArticleCountSummary => $"Achetables ({PurchasableArticleCount})";
 
     public bool IsTierSelected => SelectedTier is not null;
 
@@ -71,6 +136,12 @@ public partial class BusinessPageViewModel : ViewModelBase
     public bool IsTierDetailsPage => Page == BusinessPage.TierDetails;
 
     public bool IsArticlesPage => Page == BusinessPage.Articles;
+
+    public bool IsArticleListTab => SelectedArticleTab == "articles";
+
+    public bool IsCategoriesTab => SelectedArticleTab == "categories";
+
+    public bool IsUnitsTab => SelectedArticleTab == "units";
 
     public bool IsInvoiceEditorPage => Page == BusinessPage.InvoiceEditor;
 
@@ -185,6 +256,15 @@ public partial class BusinessPageViewModel : ViewModelBase
     private void ShowPurchasableArticleType() => SelectedArticleType = "purchasable";
 
     [RelayCommand]
+    private void ShowArticleListTab() => SelectedArticleTab = "articles";
+
+    [RelayCommand]
+    private void ShowCategoriesTab() => SelectedArticleTab = "categories";
+
+    [RelayCommand]
+    private void ShowUnitsTab() => SelectedArticleTab = "units";
+
+    [RelayCommand]
     private void ShowTierDialog() => DialogKind = "tier";
 
     [RelayCommand]
@@ -246,6 +326,13 @@ public partial class BusinessPageViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsPurchasableArticleType));
     }
 
+    partial void OnSelectedArticleTabChanged(string value)
+    {
+        OnPropertyChanged(nameof(IsArticleListTab));
+        OnPropertyChanged(nameof(IsCategoriesTab));
+        OnPropertyChanged(nameof(IsUnitsTab));
+    }
+
     partial void OnSelectedTierChanged(TierListRow? value) =>
         OnPropertyChanged(nameof(IsTierSelected));
 
@@ -285,8 +372,7 @@ public partial class BusinessPageViewModel : ViewModelBase
 
     private static string GetDescription(BusinessPage page) => page switch
     {
-        BusinessPage.Clients => "Répertoire des clients, statut et solde restant dû",
-        BusinessPage.Suppliers => "Répertoire des fournisseurs, statut et solde restant dû",
+        BusinessPage.Clients or BusinessPage.Suppliers => "Suivi des comptes et des soldes.",
         BusinessPage.TierDetails => "Informations, coordonnées et historique d’un client ou fournisseur",
         BusinessPage.Articles => "Catalogue des articles et services de la structure",
         BusinessPage.InvoiceEditor => "Saisie des informations et des lignes d’une facture",

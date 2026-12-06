@@ -5,23 +5,17 @@
              x:Class="Stage.Views.BusinessPageView">
     <Grid>
         <StackPanel Spacing="16">
-            <Border Classes="InfoBanner">
-                <TextBlock Text="Interface de présentation uniquement. Aucune donnée n’est chargée ni enregistrée."
-                           Classes="InfoText"
-                           TextWrapping="Wrap" />
-            </Border>
-
             <StackPanel IsVisible="{Binding IsClientsPage}" Spacing="14">
                 <Border Classes="Card">
                     <StackPanel Spacing="14">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                             <StackPanel Spacing="3">
-                                <TextBlock Text="Répertoire clients" Classes="SectionTitle" />
-                                <TextBlock Text="Recherche, statut du compte et solde restant dû."
+                                <TextBlock Text="Clients" Classes="SectionTitle" />
+                                <TextBlock Text="Répertoire tiers et suivi des soldes."
                                            Classes="MutedNote" />
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                                <Button Content="+ Créer" Classes="PrimaryButton"
+                                <Button Content="+ Nouveau client" Classes="PrimaryButton"
                                         VerticalAlignment="Center"
                                         Command="{Binding ShowTierDialogCommand}" />
                                 <Button Content="Modifier" Classes="FilterButton"
@@ -30,9 +24,13 @@
                                         Command="{Binding ShowTierDialogCommand}" />
                             </StackPanel>
                         </Grid>
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                            <TextBox PlaceholderText="Rechercher un client" Classes="SearchBox" />
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                        <Grid ColumnDefinitions="2*,Auto,Auto" ColumnSpacing="10">
+                            <TextBox Text="{Binding ClientSearchText}"
+                                     PlaceholderText="Rechercher un client" Classes="SearchBox" />
+                            <ComboBox Grid.Column="1" Width="170"
+                                      ItemsSource="{Binding TierSortOptions}"
+                                      SelectedItem="{Binding SelectedTierSort}" />
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
                                 <Button Content="Tous"
                                         Classes="FilterButton"
                                         Classes.selected="{Binding IsAllStatusFilter}"
@@ -47,19 +45,43 @@
                                         Command="{Binding ShowBlockedStatusFilterCommand}" />
                             </StackPanel>
                         </Grid>
+                        <Grid ColumnDefinitions="*,*,*" Classes="MiniStatRow">
+                            <TextBlock Text="{Binding ClientCountSummary}" Classes="MiniStat" />
+                            <TextBlock Grid.Column="1" Text="{Binding ActiveClientCountSummary}" Classes="MiniStat" />
+                            <TextBlock Grid.Column="2" Text="{Binding ClientBalanceSummary}" Classes="MiniStat" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,2*,2*,*,*,*,*,*" Classes="DashboardTableHeaderRow">
+                            <TextBlock Text="Code tiers" Classes="DashboardTableHeader" />
+                            <TextBlock Grid.Column="1" Text="Nom / raison sociale" Classes="DashboardTableHeader" />
+                            <TextBlock Grid.Column="2" Text="E-mail" Classes="DashboardTableHeader" />
+                            <TextBlock Grid.Column="3" Text="Téléphone" Classes="DashboardTableHeader" />
+                            <TextBlock Grid.Column="4" Text="Plafond crédit" Classes="DashboardTableHeader" />
+                            <TextBlock Grid.Column="5" Text="Solde restant dû" Classes="DashboardTableHeader" />
+                            <TextBlock Grid.Column="6" Text="Actif" Classes="DashboardTableHeader" />
+                            <TextBlock Grid.Column="7" Text="Bloqué" Classes="DashboardTableHeader" />
+                        </Grid>
+                        <Border IsVisible="{Binding IsClientEmpty}" Classes="TableEmptyState">
+                            <TextBlock Text="Aucun client à afficher."
+                                       Classes="MutedNote"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Border>
                         <dg:DataGrid ItemsSource="{Binding ClientRows}"
                                      SelectedItem="{Binding SelectedTier, Mode=TwoWay}"
+                                     IsVisible="{Binding HasClientRows}"
                                      AutoGenerateColumns="False"
                                      IsReadOnly="True"
-                                     GridLinesVisibility="Horizontal"
-                                     MinHeight="250">
+                                     HeadersVisibility="None"
+                                     GridLinesVisibility="Horizontal">
                             <dg:DataGrid.Columns>
                                 <dg:DataGridTextColumn Header="Code tiers" Binding="{Binding Code}" Width="*" />
                                 <dg:DataGridTextColumn Header="Nom / raison sociale" Binding="{Binding Name}" Width="2*" />
                                 <dg:DataGridTextColumn Header="E-mail" Binding="{Binding Email}" Width="2*" />
                                 <dg:DataGridTextColumn Header="Téléphone" Binding="{Binding Phone}" Width="*" />
+                                <dg:DataGridTextColumn Header="Plafond crédit" Binding="{Binding CreditLimit}" Width="*" />
                                 <dg:DataGridTextColumn Header="Solde restant dû" Binding="{Binding Balance}" Width="*" />
-                                <dg:DataGridTextColumn Header="Statut" Binding="{Binding Status}" Width="*" />
+                                <dg:DataGridTextColumn Header="Actif" Binding="{Binding Status}" Width="*" />
+                                <dg:DataGridTextColumn Header="Bloqué" Binding="{Binding BlockStatus}" Width="*" />
                             </dg:DataGrid.Columns>
                         </dg:DataGrid>
                     </StackPanel>
@@ -71,12 +93,12 @@
                     <StackPanel Spacing="14">
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                             <StackPanel Spacing="3">
-                                <TextBlock Text="Répertoire fournisseurs" Classes="SectionTitle" />
-                                <TextBlock Text="Recherche, statut du compte et solde restant dû."
+                                <TextBlock Text="Fournisseurs" Classes="SectionTitle" />
+                                <TextBlock Text="Répertoire tiers et suivi des soldes."
                                            Classes="MutedNote" />
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                                <Button Content="+ Créer" Classes="PrimaryButton"
+                                <Button Content="+ Nouveau fournisseur" Classes="PrimaryButton"
                                         VerticalAlignment="Center"
                                         Command="{Binding ShowTierDialogCommand}" />
                                 <Button Content="Modifier" Classes="FilterButton"
@@ -85,9 +107,13 @@
                                         Command="{Binding ShowTierDialogCommand}" />
                             </StackPanel>
                         </Grid>
-                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
-                            <TextBox PlaceholderText="Rechercher un fournisseur" Classes="SearchBox" />
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                        <Grid ColumnDefinitions="2*,Auto,Auto" ColumnSpacing="10">
+                            <TextBox Text="{Binding SupplierSearchText}"
+                                     PlaceholderText="Rechercher un fournisseur" Classes="SearchBox" />
+                            <ComboBox Grid.Column="1" Width="170"
+                                      ItemsSource="{Binding TierSortOptions}"
+                                      SelectedItem="{Binding SelectedTierSort}" />
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
                                 <Button Content="Tous"
                                         Classes="FilterButton"
                                         Classes.selected="{Binding IsAllStatusFilter}"
@@ -102,19 +128,43 @@
                                         Command="{Binding ShowBlockedStatusFilterCommand}" />
                             </StackPanel>
                         </Grid>
+                        <Grid ColumnDefinitions="*,*,*" Classes="MiniStatRow">
+                            <TextBlock Text="{Binding SupplierCountSummary}" Classes="MiniStat" />
+                            <TextBlock Grid.Column="1" Text="{Binding ActiveSupplierCountSummary}" Classes="MiniStat" />
+                            <TextBlock Grid.Column="2" Text="{Binding SupplierBalanceSummary}" Classes="MiniStat" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,2*,2*,*,*,*,*,*" Classes="DashboardTableHeaderRow">
+                            <TextBlock Text="Code tiers" Classes="DashboardTableHeader" />
+                            <TextBlock Grid.Column="1" Text="Nom / raison sociale" Classes="DashboardTableHeader" />
+                            <TextBlock Grid.Column="2" Text="E-mail" Classes="DashboardTableHeader" />
+                            <TextBlock Grid.Column="3" Text="Téléphone" Classes="DashboardTableHeader" />
+                            <TextBlock Grid.Column="4" Text="Délai livraison" Classes="DashboardTableHeader" />
+                            <TextBlock Grid.Column="5" Text="Solde à payer" Classes="DashboardTableHeader" />
+                            <TextBlock Grid.Column="6" Text="Actif" Classes="DashboardTableHeader" />
+                            <TextBlock Grid.Column="7" Text="Bloqué" Classes="DashboardTableHeader" />
+                        </Grid>
+                        <Border IsVisible="{Binding IsSupplierEmpty}" Classes="TableEmptyState">
+                            <TextBlock Text="Aucun fournisseur à afficher."
+                                       Classes="MutedNote"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center" />
+                        </Border>
                         <dg:DataGrid ItemsSource="{Binding SupplierRows}"
                                      SelectedItem="{Binding SelectedTier, Mode=TwoWay}"
+                                     IsVisible="{Binding HasSupplierRows}"
                                      AutoGenerateColumns="False"
                                      IsReadOnly="True"
-                                     GridLinesVisibility="Horizontal"
-                                     MinHeight="250">
+                                     HeadersVisibility="None"
+                                     GridLinesVisibility="Horizontal">
                             <dg:DataGrid.Columns>
                                 <dg:DataGridTextColumn Header="Code tiers" Binding="{Binding Code}" Width="*" />
                                 <dg:DataGridTextColumn Header="Nom / raison sociale" Binding="{Binding Name}" Width="2*" />
                                 <dg:DataGridTextColumn Header="E-mail" Binding="{Binding Email}" Width="2*" />
                                 <dg:DataGridTextColumn Header="Téléphone" Binding="{Binding Phone}" Width="*" />
+                                <dg:DataGridTextColumn Header="Délai livraison" Binding="{Binding DeliveryLeadTime}" Width="*" />
                                 <dg:DataGridTextColumn Header="Solde restant dû" Binding="{Binding Balance}" Width="*" />
-                                <dg:DataGridTextColumn Header="Statut" Binding="{Binding Status}" Width="*" />
+                                <dg:DataGridTextColumn Header="Actif" Binding="{Binding Status}" Width="*" />
+                                <dg:DataGridTextColumn Header="Bloqué" Binding="{Binding BlockStatus}" Width="*" />
                             </dg:DataGrid.Columns>
                         </dg:DataGrid>
                     </StackPanel>
@@ -330,46 +380,103 @@
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
                             <StackPanel Spacing="3">
                                 <TextBlock Text="Articles &amp; services" Classes="SectionTitle" />
-                                <TextBlock Text="Filtrer par catégorie et par type de vente ou d’achat."
+                                <TextBlock Text="Catalogue des articles, services et référentiels associés."
                                            Classes="MutedNote" />
                             </StackPanel>
-                            <Button Grid.Column="1" Content="Créer / modifier un article"
+                            <Button Grid.Column="1" Content="+ Nouvel article"
                                     Classes="PrimaryButton" VerticalAlignment="Center"
                                     Command="{Binding ShowArticleDialogCommand}" />
                         </Grid>
-                        <ComboBox PlaceholderText="Toutes les catégories" />
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Button Content="Tous les types" Classes="FilterButton"
-                                    Classes.selected="{Binding IsAllArticleType}"
-                                    Command="{Binding ShowAllArticleTypeCommand}" />
-                            <Button Content="Vendables" Classes="FilterButton"
-                                    Classes.selected="{Binding IsSellableArticleType}"
-                                    Command="{Binding ShowSellableArticleTypeCommand}" />
-                            <Button Content="Achetable" Classes="FilterButton"
-                                    Classes.selected="{Binding IsPurchasableArticleType}"
-                                    Command="{Binding ShowPurchasableArticleTypeCommand}" />
+                        <StackPanel Orientation="Horizontal" Spacing="18">
+                            <Button Content="Articles &amp; services" Classes="SimpleTab"
+                                    Classes.selected="{Binding IsArticleListTab}"
+                                    Command="{Binding ShowArticleListTabCommand}" />
+                            <Button Content="Catégories" Classes="SimpleTab"
+                                    Classes.selected="{Binding IsCategoriesTab}"
+                                    Command="{Binding ShowCategoriesTabCommand}" />
+                            <Button Content="Unités de mesure" Classes="SimpleTab"
+                                    Classes.selected="{Binding IsUnitsTab}"
+                                    Command="{Binding ShowUnitsTabCommand}" />
                         </StackPanel>
-                        <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8">
-                            <Button Content="Gérer les catégories" Classes="FilterButton"
-                                    Command="{Binding ShowCategoryDialogCommand}" />
-                            <Button Grid.Column="1" Content="Gérer les unités de mesure" Classes="FilterButton"
-                                    Command="{Binding ShowUnitDialogCommand}" />
-                            <TextBox Grid.Column="2" PlaceholderText="Rechercher un article ou service"
-                                     Classes="SearchBox" HorizontalAlignment="Right" Width="260" />
-                        </Grid>
-                        <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="240">
-                            <dg:DataGrid.Columns>
-                                <dg:DataGridTextColumn Header="Référence" Width="*" />
-                                <dg:DataGridTextColumn Header="Désignation" Width="2*" />
-                                <dg:DataGridTextColumn Header="Catégorie" Width="*" />
-                                <dg:DataGridTextColumn Header="Type" Width="*" />
-                                <dg:DataGridTextColumn Header="Unité" Width="*" />
-                                <dg:DataGridTextColumn Header="Prix vente HT" Width="*" />
-                                <dg:DataGridTextColumn Header="Prix achat HT" Width="*" />
-                                <dg:DataGridTextColumn Header="Actif" Width="*" />
-                            </dg:DataGrid.Columns>
-                        </dg:DataGrid>
-                        <TextBlock Text="Aucun article ou service à afficher." Classes="MutedNote" />
+
+                        <StackPanel IsVisible="{Binding IsArticleListTab}" Spacing="12">
+                            <Grid ColumnDefinitions="2*,*,Auto" ColumnSpacing="10">
+                                <TextBox Text="{Binding ArticleSearchText}"
+                                         PlaceholderText="Rechercher un article ou service"
+                                         Classes="SearchBox" />
+                                <ComboBox Grid.Column="1" PlaceholderText="Toutes les catégories" />
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6">
+                                    <Button Content="Tous" Classes="FilterButton"
+                                            Classes.selected="{Binding IsAllArticleType}"
+                                            Command="{Binding ShowAllArticleTypeCommand}" />
+                                    <Button Content="Vendables" Classes="FilterButton"
+                                            Classes.selected="{Binding IsSellableArticleType}"
+                                            Command="{Binding ShowSellableArticleTypeCommand}" />
+                                    <Button Content="Achetables" Classes="FilterButton"
+                                            Classes.selected="{Binding IsPurchasableArticleType}"
+                                            Command="{Binding ShowPurchasableArticleTypeCommand}" />
+                                </StackPanel>
+                            </Grid>
+                            <Grid ColumnDefinitions="*,*,*" Classes="MiniStatRow">
+                                <TextBlock Text="{Binding ArticleCountSummary}" Classes="MiniStat" />
+                                <TextBlock Grid.Column="1" Text="{Binding SellableArticleCountSummary}" Classes="MiniStat" />
+                                <TextBlock Grid.Column="2" Text="{Binding PurchasableArticleCountSummary}" Classes="MiniStat" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,2*,*,*,*,*,*,*" Classes="DashboardTableHeaderRow">
+                                <TextBlock Text="Référence" Classes="DashboardTableHeader" />
+                                <TextBlock Grid.Column="1" Text="Désignation" Classes="DashboardTableHeader" />
+                                <TextBlock Grid.Column="2" Text="Catégorie" Classes="DashboardTableHeader" />
+                                <TextBlock Grid.Column="3" Text="Type" Classes="DashboardTableHeader" />
+                                <TextBlock Grid.Column="4" Text="Unité" Classes="DashboardTableHeader" />
+                                <TextBlock Grid.Column="5" Text="Prix vente HT" Classes="DashboardTableHeader" />
+                                <TextBlock Grid.Column="6" Text="Prix achat HT" Classes="DashboardTableHeader" />
+                                <TextBlock Grid.Column="7" Text="Actif" Classes="DashboardTableHeader" />
+                            </Grid>
+                            <Border Classes="TableEmptyState">
+                                <TextBlock Text="Aucun article ou service à afficher."
+                                           Classes="MutedNote"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel IsVisible="{Binding IsCategoriesTab}" Spacing="12">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Catégories d’articles" Classes="SectionTitle" />
+                                <Button Grid.Column="1" Content="+ Nouvelle catégorie" Classes="FilterButton"
+                                        Command="{Binding ShowCategoryDialogCommand}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,2*,2*" Classes="DashboardTableHeaderRow">
+                                <TextBlock Text="Code catégorie" Classes="DashboardTableHeader" />
+                                <TextBlock Grid.Column="1" Text="Libellé" Classes="DashboardTableHeader" />
+                                <TextBlock Grid.Column="2" Text="Catégorie parente" Classes="DashboardTableHeader" />
+                            </Grid>
+                            <Border Classes="TableEmptyState">
+                                <TextBlock Text="Aucune catégorie à afficher."
+                                           Classes="MutedNote"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel IsVisible="{Binding IsUnitsTab}" Spacing="12">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="Unités de mesure" Classes="SectionTitle" />
+                                <Button Grid.Column="1" Content="+ Nouvelle unité" Classes="FilterButton"
+                                        Command="{Binding ShowUnitDialogCommand}" />
+                            </Grid>
+                            <Grid ColumnDefinitions="*,2*" Classes="DashboardTableHeaderRow">
+                                <TextBlock Text="Code unité" Classes="DashboardTableHeader" />
+                                <TextBlock Grid.Column="1" Text="Libellé" Classes="DashboardTableHeader" />
+                            </Grid>
+                            <Border Classes="TableEmptyState">
+                                <TextBlock Text="Aucune unité de mesure à afficher."
+                                           Classes="MutedNote"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                            </Border>
+                        </StackPanel>
+
                     </StackPanel>
                 </Border>
             </StackPanel>

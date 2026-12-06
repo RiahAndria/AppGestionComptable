@@ -8,7 +8,7 @@
         MinWidth="980"
         MinHeight="640">
     <Grid>
-        <Grid IsVisible="{Binding IsLoginVisible}" ColumnDefinitions="1.05*,*" Background="#FFFFFF">
+        <Grid IsVisible="{Binding IsAuthenticationVisible}" ColumnDefinitions="1.05*,*" Background="#FFFFFF">
             <Border Grid.Column="0" Classes="LoginVisualPane">
                 <Grid RowDefinitions="Auto,*,Auto" Margin="40,32">
                     <StackPanel Orientation="Horizontal" Spacing="12">

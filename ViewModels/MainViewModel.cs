@@ -49,9 +49,11 @@ public partial class MainViewModel : ViewModelBase
         _currentPage = CreateDashboard();
     }
 
-    public bool IsLoginVisible => !IsAuthenticated && !IsCreatingAccount;
+    public bool IsAuthenticationVisible => !IsAuthenticated;
 
-    public bool IsAccountCreationVisible => !IsAuthenticated && IsCreatingAccount;
+    public bool IsLoginVisible => IsAuthenticationVisible && !IsCreatingAccount;
+
+    public bool IsAccountCreationVisible => IsAuthenticationVisible && IsCreatingAccount;
 
     public string BreadcrumbCategory => CurrentPage switch
     {
@@ -374,6 +376,7 @@ public partial class MainViewModel : ViewModelBase
 
     partial void OnIsAuthenticatedChanged(bool value)
     {
+        OnPropertyChanged(nameof(IsAuthenticationVisible));
         OnPropertyChanged(nameof(IsLoginVisible));
         OnPropertyChanged(nameof(IsAccountCreationVisible));
     }

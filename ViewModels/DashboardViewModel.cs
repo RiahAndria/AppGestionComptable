@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -8,10 +10,12 @@ namespace Stage.ViewModels;
 public sealed partial class DashboardViewModel : ViewModelBase
 {
     public DashboardViewModel(Action openInvoiceDetails, Action openTierDetails)
-        : base("Tableau de bord", "Indicateurs de gestion et états synthétiques")
+        : base("Tableau de bord", string.Empty)
     {
         AgedReceivables = [];
         OverdueInvoices = [];
+        AgedReceivables.CollectionChanged += OnAgedReceivablesChanged;
+        OverdueInvoices.CollectionChanged += OnOverdueInvoicesChanged;
         OpenInvoiceDetails = openInvoiceDetails;
         OpenTierDetails = openTierDetails;
     }
@@ -28,9 +32,23 @@ public sealed partial class DashboardViewModel : ViewModelBase
 
     public string UpcomingPayablesTotal => "—";
 
+    public IReadOnlyList<string> QuickPeriods { get; } =
+    [
+        "Mois en cours",
+        "Trimestre en cours",
+        "Exercice sélectionné"
+    ];
+
+    [ObservableProperty]
+    private string _selectedQuickPeriod = "Mois en cours";
+
     public ObservableCollection<AgedReceivableRowViewModel> AgedReceivables { get; }
 
     public ObservableCollection<OverdueInvoiceRowViewModel> OverdueInvoices { get; }
+
+    public bool HasAgedReceivables => AgedReceivables.Count > 0;
+
+    public bool HasOverdueInvoices => OverdueInvoices.Count > 0;
 
     public Action OpenInvoiceDetails { get; }
 
@@ -41,6 +59,12 @@ public sealed partial class DashboardViewModel : ViewModelBase
 
     [RelayCommand]
     private void NavigateToTierDetails() => OpenTierDetails();
+
+    private void OnAgedReceivablesChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
+        OnPropertyChanged(nameof(HasAgedReceivables));
+
+    private void OnOverdueInvoicesChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
+        OnPropertyChanged(nameof(HasOverdueInvoices));
 }
 
 public partial class AgedReceivableRowViewModel : ObservableObject
