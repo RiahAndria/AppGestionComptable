@@ -21,10 +21,11 @@
                                            Classes="MutedNote" />
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                                <Button Content="Créer un client" Classes="FilterButton"
+                                <Button Content="+ Créer" Classes="PrimaryButton"
                                         VerticalAlignment="Center"
                                         Command="{Binding ShowTierDialogCommand}" />
-                                <Button Content="Modifier un client" Classes="PrimaryButton"
+                                <Button Content="Modifier" Classes="FilterButton"
+                                        IsVisible="{Binding IsTierSelected}"
                                         VerticalAlignment="Center"
                                         Command="{Binding ShowTierDialogCommand}" />
                             </StackPanel>
@@ -46,20 +47,21 @@
                                         Command="{Binding ShowBlockedStatusFilterCommand}" />
                             </StackPanel>
                         </Grid>
-                        <dg:DataGrid AutoGenerateColumns="False"
+                        <dg:DataGrid ItemsSource="{Binding ClientRows}"
+                                     SelectedItem="{Binding SelectedTier, Mode=TwoWay}"
+                                     AutoGenerateColumns="False"
                                      IsReadOnly="True"
                                      GridLinesVisibility="Horizontal"
                                      MinHeight="250">
                             <dg:DataGrid.Columns>
-                                <dg:DataGridTextColumn Header="Code tiers" Width="*" />
-                                <dg:DataGridTextColumn Header="Nom / raison sociale" Width="2*" />
-                                <dg:DataGridTextColumn Header="E-mail" Width="2*" />
-                                <dg:DataGridTextColumn Header="Téléphone" Width="*" />
-                                <dg:DataGridTextColumn Header="Solde restant dû" Width="*" />
-                                <dg:DataGridTextColumn Header="Statut" Width="*" />
+                                <dg:DataGridTextColumn Header="Code tiers" Binding="{Binding Code}" Width="*" />
+                                <dg:DataGridTextColumn Header="Nom / raison sociale" Binding="{Binding Name}" Width="2*" />
+                                <dg:DataGridTextColumn Header="E-mail" Binding="{Binding Email}" Width="2*" />
+                                <dg:DataGridTextColumn Header="Téléphone" Binding="{Binding Phone}" Width="*" />
+                                <dg:DataGridTextColumn Header="Solde restant dû" Binding="{Binding Balance}" Width="*" />
+                                <dg:DataGridTextColumn Header="Statut" Binding="{Binding Status}" Width="*" />
                             </dg:DataGrid.Columns>
                         </dg:DataGrid>
-                        <TextBlock Text="Aucun client à afficher." Classes="MutedNote" />
                     </StackPanel>
                 </Border>
             </StackPanel>
@@ -74,10 +76,11 @@
                                            Classes="MutedNote" />
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
-                                <Button Content="Créer un fournisseur" Classes="FilterButton"
+                                <Button Content="+ Créer" Classes="PrimaryButton"
                                         VerticalAlignment="Center"
                                         Command="{Binding ShowTierDialogCommand}" />
-                                <Button Content="Modifier un fournisseur" Classes="PrimaryButton"
+                                <Button Content="Modifier" Classes="FilterButton"
+                                        IsVisible="{Binding IsTierSelected}"
                                         VerticalAlignment="Center"
                                         Command="{Binding ShowTierDialogCommand}" />
                             </StackPanel>
@@ -99,20 +102,21 @@
                                         Command="{Binding ShowBlockedStatusFilterCommand}" />
                             </StackPanel>
                         </Grid>
-                        <dg:DataGrid AutoGenerateColumns="False"
+                        <dg:DataGrid ItemsSource="{Binding SupplierRows}"
+                                     SelectedItem="{Binding SelectedTier, Mode=TwoWay}"
+                                     AutoGenerateColumns="False"
                                      IsReadOnly="True"
                                      GridLinesVisibility="Horizontal"
                                      MinHeight="250">
                             <dg:DataGrid.Columns>
-                                <dg:DataGridTextColumn Header="Code tiers" Width="*" />
-                                <dg:DataGridTextColumn Header="Nom / raison sociale" Width="2*" />
-                                <dg:DataGridTextColumn Header="E-mail" Width="2*" />
-                                <dg:DataGridTextColumn Header="Téléphone" Width="*" />
-                                <dg:DataGridTextColumn Header="Solde restant dû" Width="*" />
-                                <dg:DataGridTextColumn Header="Statut" Width="*" />
+                                <dg:DataGridTextColumn Header="Code tiers" Binding="{Binding Code}" Width="*" />
+                                <dg:DataGridTextColumn Header="Nom / raison sociale" Binding="{Binding Name}" Width="2*" />
+                                <dg:DataGridTextColumn Header="E-mail" Binding="{Binding Email}" Width="2*" />
+                                <dg:DataGridTextColumn Header="Téléphone" Binding="{Binding Phone}" Width="*" />
+                                <dg:DataGridTextColumn Header="Solde restant dû" Binding="{Binding Balance}" Width="*" />
+                                <dg:DataGridTextColumn Header="Statut" Binding="{Binding Status}" Width="*" />
                             </dg:DataGrid.Columns>
                         </dg:DataGrid>
-                        <TextBlock Text="Aucun fournisseur à afficher." Classes="MutedNote" />
                     </StackPanel>
                 </Border>
             </StackPanel>

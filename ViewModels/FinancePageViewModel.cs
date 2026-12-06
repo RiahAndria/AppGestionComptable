@@ -24,8 +24,21 @@ public enum FinancePage
     Statements
 }
 
+public sealed record TreasuryAccountRow(
+    string Code,
+    string Label,
+    string Type,
+    string Organization,
+    string Balance,
+    string Journal,
+    string AccountingAccount,
+    string Status);
+
 public partial class FinancePageViewModel : ViewModelBase
 {
+    [ObservableProperty]
+    private TreasuryAccountRow? _selectedTreasuryAccount;
+
     [ObservableProperty]
     private string _selectedDirection = "all";
 
@@ -59,6 +72,13 @@ public partial class FinancePageViewModel : ViewModelBase
     }
 
     public FinancePage Page { get; }
+
+    public TreasuryAccountRow[] TreasuryAccounts { get; } =
+    [
+        new("exemple", "exemple", "exemple", "exemple", "exemple", "exemple", "exemple", "exemple")
+    ];
+
+    public bool IsTreasuryAccountSelected => SelectedTreasuryAccount is not null;
 
     public ObservableCollection<PaymentAllocationLineViewModel> PaymentAllocations { get; } = [];
 
@@ -365,6 +385,9 @@ public partial class FinancePageViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsLedgerTab));
         OnPropertyChanged(nameof(IsTrialBalanceTab));
     }
+
+    partial void OnSelectedTreasuryAccountChanged(TreasuryAccountRow? value) =>
+        OnPropertyChanged(nameof(IsTreasuryAccountSelected));
 
     partial void OnPaymentAmountChanged(string value) => NotifyAllocationChanged();
 

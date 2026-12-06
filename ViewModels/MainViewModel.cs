@@ -21,6 +21,25 @@ public partial class MainViewModel : ViewModelBase
 
     public bool IsLoginVisible => !IsAuthenticated;
 
+    public string BreadcrumbCategory => CurrentPage switch
+    {
+        DashboardViewModel => "Accueil",
+        BusinessPageViewModel businessPage
+            when businessPage.Page is BusinessPage.Clients or BusinessPage.Suppliers
+                or BusinessPage.TierDetails or BusinessPage.Articles => "Tiers & Catalogue",
+        BusinessPageViewModel => "Facturation",
+        FacturationViewModel => "Facturation",
+        ReglementsViewModel => "Paiements & Trésorerie",
+        FinancePageViewModel financePage
+            when financePage.Page is FinancePage.TreasuryAccounts or FinancePage.Payments
+                or FinancePage.PaymentEntry or FinancePage.PaymentDetails
+                or FinancePage.PaymentIncidents => "Paiements & Trésorerie",
+        FinancePageViewModel => "Comptabilité",
+        ComptabiliteViewModel => "Comptabilité",
+        AdminPageViewModel => "Paramètres & Administration",
+        _ => "Accueil"
+    };
+
     public bool IsDashboardActive => CurrentPage is DashboardViewModel;
 
     public bool IsDashboardCategoryActive => IsDashboardActive;
@@ -268,6 +287,7 @@ public partial class MainViewModel : ViewModelBase
     partial void OnCurrentPageChanged(ViewModelBase value)
     {
         _manuallyExpandedGroups.Clear();
+        OnPropertyChanged(nameof(BreadcrumbCategory));
         OnPropertyChanged(nameof(IsDashboardActive));
         OnPropertyChanged(nameof(IsFacturationActive));
         OnPropertyChanged(nameof(IsReglementsActive));

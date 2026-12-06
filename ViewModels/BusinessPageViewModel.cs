@@ -19,8 +19,19 @@ public enum BusinessPage
     RecurringContracts
 }
 
+public sealed record TierListRow(
+    string Code,
+    string Name,
+    string Email,
+    string Phone,
+    string Balance,
+    string Status);
+
 public partial class BusinessPageViewModel : ViewModelBase
 {
+    [ObservableProperty]
+    private TierListRow? _selectedTier;
+
     [ObservableProperty]
     private string _selectedTab = "general";
 
@@ -40,6 +51,18 @@ public partial class BusinessPageViewModel : ViewModelBase
     }
 
     public BusinessPage Page { get; }
+
+    public TierListRow[] ClientRows { get; } =
+    [
+        new("exemple", "exemple", "exemple", "exemple", "exemple", "exemple")
+    ];
+
+    public TierListRow[] SupplierRows { get; } =
+    [
+        new("exemple", "exemple", "exemple", "exemple", "exemple", "exemple")
+    ];
+
+    public bool IsTierSelected => SelectedTier is not null;
 
     public bool IsClientsPage => Page == BusinessPage.Clients;
 
@@ -222,6 +245,9 @@ public partial class BusinessPageViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsSellableArticleType));
         OnPropertyChanged(nameof(IsPurchasableArticleType));
     }
+
+    partial void OnSelectedTierChanged(TierListRow? value) =>
+        OnPropertyChanged(nameof(IsTierSelected));
 
     partial void OnDialogKindChanged(string value)
     {

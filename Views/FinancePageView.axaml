@@ -20,24 +20,29 @@
                                 <TextBlock Text="Solde courant et rattachements comptables associés."
                                            Classes="MutedNote" />
                             </StackPanel>
-                            <Button Grid.Column="1" Content="Créer / modifier un compte"
-                                    Classes="PrimaryButton"
-                                    Command="{Binding ShowTreasuryAccountDialogCommand}" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                <Button Content="+ Créer" Classes="PrimaryButton"
+                                        Command="{Binding ShowTreasuryAccountDialogCommand}" />
+                                <Button Content="Modifier" Classes="FilterButton"
+                                        IsVisible="{Binding IsTreasuryAccountSelected}"
+                                        Command="{Binding ShowTreasuryAccountDialogCommand}" />
+                            </StackPanel>
                         </Grid>
-                        <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True"
+                        <dg:DataGrid ItemsSource="{Binding TreasuryAccounts}"
+                                     SelectedItem="{Binding SelectedTreasuryAccount, Mode=TwoWay}"
+                                     AutoGenerateColumns="False" IsReadOnly="True"
                                      GridLinesVisibility="Horizontal" MinHeight="230">
                             <dg:DataGrid.Columns>
-                                <dg:DataGridTextColumn Header="Code" Width="*" />
-                                <dg:DataGridTextColumn Header="Libellé" Width="2*" />
-                                <dg:DataGridTextColumn Header="Type" Width="*" />
-                                <dg:DataGridTextColumn Header="Organisme" Width="*" />
-                                <dg:DataGridTextColumn Header="Solde courant" Width="*" />
-                                <dg:DataGridTextColumn Header="Journal lié" Width="*" />
-                                <dg:DataGridTextColumn Header="Compte comptable lié" Width="*" />
-                                <dg:DataGridTextColumn Header="Statut" Width="*" />
+                                <dg:DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="*" />
+                                <dg:DataGridTextColumn Header="Libellé" Binding="{Binding Label}" Width="2*" />
+                                <dg:DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="*" />
+                                <dg:DataGridTextColumn Header="Organisme" Binding="{Binding Organization}" Width="*" />
+                                <dg:DataGridTextColumn Header="Solde courant" Binding="{Binding Balance}" Width="*" />
+                                <dg:DataGridTextColumn Header="Journal lié" Binding="{Binding Journal}" Width="*" />
+                                <dg:DataGridTextColumn Header="Compte comptable lié" Binding="{Binding AccountingAccount}" Width="*" />
+                                <dg:DataGridTextColumn Header="Statut" Binding="{Binding Status}" Width="*" />
                             </dg:DataGrid.Columns>
                         </dg:DataGrid>
-                        <TextBlock Text="Aucun compte de trésorerie à afficher." Classes="MutedNote" />
                     </StackPanel>
                 </Border>
             </StackPanel>

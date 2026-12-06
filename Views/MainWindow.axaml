@@ -49,38 +49,78 @@
             <shared:NavigationView Grid.Column="0" Grid.RowSpan="2" />
 
             <Border Grid.Column="1" Grid.Row="0" Classes="TopBar">
-                <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="20">
-                    <TextBlock Text="Espace de gestion"
-                               Classes="TopBarBrand"
-                               VerticalAlignment="Center" />
-                    <StackPanel Grid.Column="1" Spacing="4">
-                        <TextBlock Text="Exercice comptable" Classes="FieldLabel" />
-                        <ComboBox Width="210"
-                                  PlaceholderText="Aucun exercice disponible"
-                                  IsEnabled="False" />
+                <Grid ColumnDefinitions="1.2*,2*,Auto" ColumnSpacing="12">
+                    <StackPanel VerticalAlignment="Center" Spacing="2">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="{Binding BreadcrumbCategory}"
+                                       Classes="BreadcrumbParent"
+                                       TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="›" Classes="BreadcrumbSeparator"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding CurrentPage.Title}"
+                                   Classes="TopBarPageTitle"
+                                   TextTrimming="CharacterEllipsis" />
                     </StackPanel>
-                    <Border Grid.Column="2" Classes="CurrencyBadge" VerticalAlignment="Center">
-                        <TextBlock Text="Devise de base : non définie" Classes="CurrencyText" />
-                    </Border>
-                    <Button Grid.Column="3"
-                            Content="Profil ▾"
-                            Classes="FilterButton"
+
+                    <Border Grid.Column="1" Classes="GlobalSearchContainer"
                             VerticalAlignment="Center">
-                        <Button.Flyout>
-                            <MenuFlyout>
-                                <MenuItem Header="Déconnexion" Command="{Binding LogoutCommand}" />
-                            </MenuFlyout>
-                        </Button.Flyout>
-                    </Button>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                            <TextBlock Text="⌕" Classes="SearchGlyph"
+                                       VerticalAlignment="Center" />
+                            <TextBox x:Name="GlobalSearchBox"
+                                     Grid.Column="1"
+                                     PlaceholderText="Rechercher dans l’application"
+                                     Classes="GlobalSearchBox"
+                                     VerticalAlignment="Center" />
+                            <Border Grid.Column="2" Classes="ShortcutBadge"
+                                    VerticalAlignment="Center">
+                                <TextBlock Text="Ctrl+K" Classes="ShortcutText" />
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal"
+                                Spacing="8" VerticalAlignment="Center">
+                        <StackPanel Width="126" Spacing="3">
+                            <TextBlock Text="Exercice comptable" Classes="FieldLabel" />
+                            <ComboBox Width="126"
+                                      PlaceholderText="Aucun exercice"
+                                      IsEnabled="False" />
+                        </StackPanel>
+                        <Border Classes="CurrencyBadge" VerticalAlignment="Center">
+                            <TextBlock Text="Devise de base : —" Classes="CurrencyText" />
+                        </Border>
+                        <Button Classes="TopBarIconButton"
+                                VerticalAlignment="Center"
+                                ToolTip.Tip="Notifications">
+                            <TextBlock Text="🔔" />
+                            <Button.Flyout>
+                                <Flyout>
+                                    <Border Classes="NotificationFlyout">
+                                        <TextBlock Text="Système de notification en cours de développement."
+                                                   TextWrapping="Wrap" />
+                                    </Border>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                        <Button Content="Profil ▾"
+                                Classes="FilterButton"
+                                VerticalAlignment="Center">
+                            <Button.Flyout>
+                                <MenuFlyout>
+                                    <MenuItem Header="Déconnexion" Command="{Binding LogoutCommand}" />
+                                </MenuFlyout>
+                            </Button.Flyout>
+                        </Button>
+                    </StackPanel>
                 </Grid>
             </Border>
 
             <ScrollViewer Grid.Column="1" Grid.Row="1" VerticalScrollBarVisibility="Auto">
                 <StackPanel Margin="32" Spacing="20">
-                    <StackPanel Spacing="4">
-                        <TextBlock Text="{Binding CurrentPage.Title}" Classes="PageTitle" />
-                        <TextBlock Text="{Binding CurrentPage.Description}" Classes="Subtitle" />
-                    </StackPanel>
+                    <TextBlock Text="{Binding CurrentPage.Description}" Classes="Subtitle" />
                     <ContentControl Content="{Binding CurrentPage}" />
                 </StackPanel>
             </ScrollViewer>
