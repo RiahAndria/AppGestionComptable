@@ -91,6 +91,33 @@ public sealed record AssignRolesRequest
     public required int[] RoleIds { get; init; }
 }
 
+public sealed record ChangePasswordRequest
+{
+    [Required, StringLength(256, MinimumLength = 12)]
+    public required string CurrentPassword { get; init; }
+
+    [Required, StringLength(256, MinimumLength = 12)]
+    public required string NewPassword { get; init; }
+
+    [Required, Compare(nameof(NewPassword))]
+    public required string NewPasswordConfirmation { get; init; }
+}
+
+public sealed record ResetPasswordRequest
+{
+    [Required, StringLength(256, MinimumLength = 12)]
+    public required string NewPassword { get; init; }
+
+    [Required, Compare(nameof(NewPassword))]
+    public required string NewPasswordConfirmation { get; init; }
+}
+
+public sealed record RequestAccountDeletionRequest
+{
+    [Required, StringLength(256, MinimumLength = 1)]
+    public required string Password { get; init; }
+}
+
 /// <summary>A user account visible to administrators.</summary>
 public sealed record UserResponse(
     int Id,
@@ -105,7 +132,10 @@ public sealed record UserResponse(
     DateTimeOffset CreatedAt,
     DateTimeOffset? LastLoginAt,
     IReadOnlyList<string> Roles,
-    IReadOnlyList<string>? Permissions = null);
+    IReadOnlyList<string>? Permissions = null,
+    DateTimeOffset? DeletionRequestedAt = null,
+    DateTimeOffset? DeletionScheduledFor = null,
+    DateTimeOffset? AnonymizedAt = null);
 
 /// <summary>A role available for user assignment.</summary>
 public sealed record RoleResponse(

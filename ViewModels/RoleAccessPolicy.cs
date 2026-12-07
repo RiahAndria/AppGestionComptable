@@ -56,6 +56,11 @@ internal static class RoleAccessPolicy
         AppFeature feature,
         IReadOnlyCollection<string>? permissionCodes = null)
     {
+        if (feature == AppFeature.Profile)
+        {
+            return PageAccess.Full;
+        }
+
         if (permissionCodes is { Count: > 0 })
         {
             var featureCode = GetPermissionFeatureCode(feature);

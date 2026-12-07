@@ -136,6 +136,7 @@ public sealed class UserService(NpgsqlDataSource dataSource) : IUserService
               WHERE MATRICULE_UTILISATEUR = @id
               """;
         await using var command = new NpgsqlCommand(sql, connection);
+        await EnsureUserIsNotPendingDeletionAsync(connection, id, cancellationToken);
         AddUserParameters(command, login, name, request.FirstName, request.Email, request.Phone);
         command.Parameters.AddWithValue("id", id);
         if (request.NewPassword is not null)
@@ -163,14 +164,159 @@ public sealed class UserService(NpgsqlDataSource dataSource) : IUserService
             SET EST_ACTIF = @isActive,
                 NB_ECHECS_CONNEXION = CASE WHEN @isActive THEN 0 ELSE NB_ECHECS_CONNEXION END
             WHERE MATRICULE_UTILISATEUR = @id
+              AND (@isActive = FALSE OR
+                   (DATE_SUPPRESSION_DEMANDEE IS NULL AND DATE_SUPPRESSION_EFFECTIVE IS NULL))
             """, connection);
         command.Parameters.AddWithValue("id", id);
         command.Parameters.AddWithValue("isActive", isActive);
         if (await command.ExecuteNonQueryAsync(cancellationToken) == 0)
         {
+            await EnsureUserIsNotPendingDeletionAsync(connection, id, cancellationToken);
             throw new KeyNotFoundException();
         }
 
+        return await GetByIdAsync(connection, id, cancellationToken);
+    }
+
+    public async Task ChangePasswordAsync(
+        int id,
+        ChangePasswordRequest request,
+        CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        string passwordHash;
+        await using (var read = new NpgsqlCommand(
+            """
+            SELECT MOT_DE_PASSE_HASH
+            FROM UTILISATEUR
+            WHERE MATRICULE_UTILISATEUR = @id
+              AND DATE_SUPPRESSION_DEMANDEE IS NULL
+              AND DATE_SUPPRESSION_EFFECTIVE IS NULL
+            FOR UPDATE
+            """, connection, transaction))
+        {
+            read.Parameters.AddWithValue("id", id);
+            passwordHash = await read.ExecuteScalarAsync(cancellationToken) as string
+                ?? throw new KeyNotFoundException();
+        }
+
+        if (!PasswordHasher.Verify(request.CurrentPassword, passwordHash))
+        {
+            throw new ArgumentException("L’ancien mot de passe est incorrect.");
+        }
+
+        await UpdatePasswordAsync(
+            connection, transaction, id, request.NewPassword, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+    }
+
+    public async Task ResetPasswordAsync(
+        int id,
+        ResetPasswordRequest request,
+        CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await EnsureUserIsNotPendingDeletionAsync(connection, id, cancellationToken, transaction);
+        await UpdatePasswordAsync(
+            connection, transaction, id, request.NewPassword, cancellationToken);
+        await using var revoke = new NpgsqlCommand(
+            "UPDATE SESSION_API SET EST_REVOQUEE = TRUE WHERE MATRICULE_UTILISATEUR = @id",
+            connection,
+            transaction);
+        revoke.Parameters.AddWithValue("id", id);
+        await revoke.ExecuteNonQueryAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+    }
+
+    public async Task<UserResponse> RequestDeletionAsync(
+        int id,
+        string? currentPassword,
+        CancellationToken cancellationToken)
+    {
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        string passwordHash;
+        await using (var read = new NpgsqlCommand(
+            """
+            SELECT MOT_DE_PASSE_HASH
+            FROM UTILISATEUR
+            WHERE MATRICULE_UTILISATEUR = @id
+              AND DATE_SUPPRESSION_DEMANDEE IS NULL
+              AND DATE_SUPPRESSION_EFFECTIVE IS NULL
+            FOR UPDATE
+            """, connection, transaction))
+        {
+            read.Parameters.AddWithValue("id", id);
+            passwordHash = await read.ExecuteScalarAsync(cancellationToken) as string
+                ?? throw new KeyNotFoundException();
+        }
+
+        if (currentPassword is not null && !PasswordHasher.Verify(currentPassword, passwordHash))
+        {
+            throw new ArgumentException("Le mot de passe est incorrect.");
+        }
+
+        await using (var serialization = new NpgsqlCommand(
+            "SELECT pg_advisory_xact_lock(458721039)",
+            connection,
+            transaction))
+        {
+            await serialization.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await using (var protectLastAdmin = new NpgsqlCommand(
+            """
+            SELECT EXISTS (
+                SELECT 1
+                FROM POSSEDER_ROLE ur
+                JOIN ROLE r ON r.NUMERO_ROLE = ur.NUMERO_ROLE
+                WHERE ur.MATRICULE_UTILISATEUR = @id AND r.CODE_ROLE = 'ADMIN'
+            ) AND NOT EXISTS (
+                SELECT 1
+                FROM UTILISATEUR other
+                JOIN POSSEDER_ROLE ur ON ur.MATRICULE_UTILISATEUR = other.MATRICULE_UTILISATEUR
+                JOIN ROLE r ON r.NUMERO_ROLE = ur.NUMERO_ROLE
+                WHERE other.MATRICULE_UTILISATEUR <> @id
+                  AND other.EST_ACTIF = TRUE
+                  AND other.DATE_SUPPRESSION_DEMANDEE IS NULL
+                  AND other.DATE_SUPPRESSION_EFFECTIVE IS NULL
+                  AND r.CODE_ROLE = 'ADMIN'
+            )
+            """, connection, transaction))
+        {
+            protectLastAdmin.Parameters.AddWithValue("id", id);
+            if ((bool)(await protectLastAdmin.ExecuteScalarAsync(cancellationToken)
+                ?? throw new InvalidOperationException()))
+            {
+                throw new InvalidOperationException(
+                    "La suppression est bloquée : cet utilisateur est le dernier administrateur actif.");
+            }
+        }
+
+        await using (var schedule = new NpgsqlCommand(
+            """
+            UPDATE UTILISATEUR
+            SET EST_ACTIF = FALSE,
+                DATE_SUPPRESSION_DEMANDEE = CURRENT_TIMESTAMP
+            WHERE MATRICULE_UTILISATEUR = @id
+            """, connection, transaction))
+        {
+            schedule.Parameters.AddWithValue("id", id);
+            await schedule.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await using (var revoke = new NpgsqlCommand(
+            "UPDATE SESSION_API SET EST_REVOQUEE = TRUE WHERE MATRICULE_UTILISATEUR = @id",
+            connection,
+            transaction))
+        {
+            revoke.Parameters.AddWithValue("id", id);
+            await revoke.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
         return await GetByIdAsync(connection, id, cancellationToken);
     }
 
@@ -206,6 +352,7 @@ public sealed class UserService(NpgsqlDataSource dataSource) : IUserService
             {
                 throw new KeyNotFoundException();
             }
+            await EnsureUserIsNotPendingDeletionAsync(connection, id, cancellationToken, transaction);
         }
 
         await using (var validate = new NpgsqlCommand(
@@ -262,6 +409,7 @@ public sealed class UserService(NpgsqlDataSource dataSource) : IUserService
     public async Task<UserResponse> UnlockAsync(int id, CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await EnsureUserIsNotPendingDeletionAsync(connection, id, cancellationToken);
         await using var command = new NpgsqlCommand(
             "UPDATE UTILISATEUR SET NB_ECHECS_CONNEXION = 0 WHERE MATRICULE_UTILISATEUR = @id",
             connection);
@@ -296,6 +444,7 @@ public sealed class UserService(NpgsqlDataSource dataSource) : IUserService
             {
                 throw new KeyNotFoundException();
             }
+            await EnsureUserIsNotPendingDeletionAsync(connection, id, cancellationToken, transaction);
         }
 
         if (roleIds.Count > 0)
@@ -351,6 +500,53 @@ public sealed class UserService(NpgsqlDataSource dataSource) : IUserService
         return ReadUser(reader);
     }
 
+    private static async Task EnsureUserIsNotPendingDeletionAsync(
+        NpgsqlConnection connection,
+        int id,
+        CancellationToken cancellationToken,
+        NpgsqlTransaction? transaction = null)
+    {
+        await using var command = new NpgsqlCommand(
+            """
+            SELECT DATE_SUPPRESSION_DEMANDEE IS NOT NULL
+                   OR DATE_SUPPRESSION_EFFECTIVE IS NOT NULL
+            FROM UTILISATEUR
+            WHERE MATRICULE_UTILISATEUR = @id
+            FOR UPDATE
+            """, connection, transaction);
+        command.Parameters.AddWithValue("id", id);
+        var result = await command.ExecuteScalarAsync(cancellationToken);
+        if (result is null)
+        {
+            throw new KeyNotFoundException();
+        }
+
+        if ((bool)result)
+        {
+            throw new InvalidOperationException(
+                "Ce compte est en cours de suppression et ne peut plus être modifié.");
+        }
+    }
+
+    private static async Task UpdatePasswordAsync(
+        NpgsqlConnection connection,
+        NpgsqlTransaction transaction,
+        int id,
+        string password,
+        CancellationToken cancellationToken)
+    {
+        await using var update = new NpgsqlCommand(
+            "UPDATE UTILISATEUR SET MOT_DE_PASSE_HASH = @hash WHERE MATRICULE_UTILISATEUR = @id",
+            connection,
+            transaction);
+        update.Parameters.AddWithValue("id", id);
+        update.Parameters.AddWithValue("hash", PasswordHasher.Hash(password));
+        if (await update.ExecuteNonQueryAsync(cancellationToken) == 0)
+        {
+            throw new KeyNotFoundException();
+        }
+    }
+
     private static UserResponse ReadUser(NpgsqlDataReader reader)
     {
         return new UserResponse(
@@ -366,7 +562,10 @@ public sealed class UserService(NpgsqlDataSource dataSource) : IUserService
             reader.GetFieldValue<DateTimeOffset>(9),
             reader.IsDBNull(8) ? null : reader.GetFieldValue<DateTimeOffset>(8),
             reader.GetFieldValue<string[]>(10),
-            reader.GetFieldValue<string[]>(11));
+            reader.GetFieldValue<string[]>(11),
+            reader.IsDBNull(12) ? null : reader.GetFieldValue<DateTimeOffset>(12),
+            reader.IsDBNull(12) ? null : reader.GetFieldValue<DateTimeOffset>(12).AddDays(30),
+            reader.IsDBNull(13) ? null : reader.GetFieldValue<DateTimeOffset>(13));
     }
 
     private static void AddUserParameters(
@@ -405,7 +604,9 @@ public sealed class UserService(NpgsqlDataSource dataSource) : IUserService
                    JOIN PERMISSION p ON p.NUMERO_PERMISSION = a.NUMERO_PERMISSION
                    WHERE ur.MATRICULE_UTILISATEUR = u.MATRICULE_UTILISATEUR
                    ORDER BY p.CODE_PERMISSION
-               ) AS PERMISSIONS
+               ) AS PERMISSIONS,
+               u.DATE_SUPPRESSION_DEMANDEE,
+               u.DATE_SUPPRESSION_EFFECTIVE
         FROM UTILISATEUR u
         """;
 }

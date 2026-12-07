@@ -106,6 +106,24 @@ public sealed class AuthenticationApiClient
         SendAuthorizedAsync<UserAccount>(
             HttpMethod.Get, "api/users/me", accessToken, null, cancellationToken);
 
+    public Task ChangeOwnPasswordAsync(
+        ChangePasswordRequest request,
+        string accessToken,
+        CancellationToken cancellationToken = default) =>
+        SendAuthorizedNoContentAsync(
+            HttpMethod.Put, "api/users/me/password", accessToken, request, cancellationToken);
+
+    public Task<UserAccount> RequestOwnAccountDeletionAsync(
+        string password,
+        string accessToken,
+        CancellationToken cancellationToken = default) =>
+        SendAuthorizedAsync<UserAccount>(
+            HttpMethod.Post,
+            "api/users/me/deletion-request",
+            accessToken,
+            new RequestAccountDeletionRequest(password),
+            cancellationToken);
+
     public Task<IReadOnlyList<UserAccount>> GetUsersAsync(
         string accessToken,
         string? search = null,
@@ -166,6 +184,25 @@ public sealed class AuthenticationApiClient
             new SetUserStatusRequest(isActive),
             cancellationToken);
 
+    public Task ResetUserPasswordAsync(
+        int userId,
+        ResetPasswordRequest request,
+        string accessToken,
+        CancellationToken cancellationToken = default) =>
+        SendAuthorizedNoContentAsync(
+            HttpMethod.Put, $"api/users/{userId}/password", accessToken, request, cancellationToken);
+
+    public Task<UserAccount> RequestUserDeletionAsync(
+        int userId,
+        string accessToken,
+        CancellationToken cancellationToken = default) =>
+        SendAuthorizedAsync<UserAccount>(
+            HttpMethod.Post,
+            $"api/users/{userId}/deletion-request",
+            accessToken,
+            null,
+            cancellationToken);
+
     public Task<UserAccount> ActivateUserAsync(
         int userId,
         ActivateUserRequest request,
@@ -215,6 +252,22 @@ public sealed class AuthenticationApiClient
         await EnsureSuccessAsync(response, cancellationToken, authenticatedRequest: true);
         return await response.Content.ReadFromJsonAsync<TResponse>(JsonOptions, cancellationToken)
             ?? throw new InvalidDataException("L’API a retourné une réponse vide ou invalide.");
+    }
+
+    private async Task SendAuthorizedNoContentAsync(
+        HttpMethod method,
+        string path,
+        string accessToken,
+        object body,
+        CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(method, path)
+        {
+            Content = JsonContent.Create(body, body.GetType(), options: JsonOptions)
+        };
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        using var response = await _httpClient.SendAsync(request, cancellationToken);
+        await EnsureSuccessAsync(response, cancellationToken, authenticatedRequest: true);
     }
 
     private static async Task EnsureSuccessAsync(
@@ -331,20 +384,33 @@ public sealed class AuthenticationApiClient
         DateTimeOffset CreatedAt,
         DateTimeOffset? LastLoginAt,
         IReadOnlyList<string> Roles,
-        IReadOnlyList<string>? Permissions = null)
+        IReadOnlyList<string>? Permissions = null,
+        DateTimeOffset? DeletionRequestedAt = null,
+        DateTimeOffset? DeletionScheduledFor = null,
+        DateTimeOffset? AnonymizedAt = null)
     {
         public string FullName => string.Join(" ", new[] { FirstName, Name }
             .Where(value => !string.IsNullOrWhiteSpace(value)));
 
-        public string StatusLabel => IsLocked
-            ? "Verrouillé"
-            : IsActive ? "Actif" : "En attente / inactif";
+        public string StatusLabel => AnonymizedAt is not null
+            ? "Compte anonymisé"
+            : DeletionRequestedAt is not null
+                ? "Suppression programmée"
+                : IsLocked ? "Verrouillé" : IsActive ? "Actif" : "En attente / inactif";
 
-        public bool CanActivate => !IsActive;
+        public bool CanActivate => !IsActive && DeletionRequestedAt is null && AnonymizedAt is null;
 
         public bool CanDeactivate => IsActive;
 
         public bool CanUnlock => IsLocked;
+
+        public bool CanRequestDeletion => DeletionRequestedAt is null && AnonymizedAt is null;
+
+        public bool CanResetPassword =>
+            DeletionRequestedAt is null && AnonymizedAt is null;
+
+        public string DeletionDueLabel => DeletionScheduledFor?.ToLocalTime().ToString("g")
+            ?? string.Empty;
 
         public string RoleLabels => Roles.Count == 0 ? "Aucun rôle" : string.Join(", ", Roles);
     }
@@ -368,6 +434,17 @@ public sealed class AuthenticationApiClient
         string Label,
         string? Description,
         IReadOnlyList<string> PermissionCodes);
+
+    public sealed record ChangePasswordRequest(
+        string CurrentPassword,
+        string NewPassword,
+        string NewPasswordConfirmation);
+
+    public sealed record ResetPasswordRequest(
+        string NewPassword,
+        string NewPasswordConfirmation);
+
+    public sealed record RequestAccountDeletionRequest(string Password);
 
     public sealed record ActivateUserRequest(
         string Login,

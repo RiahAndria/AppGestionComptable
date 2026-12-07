@@ -29,6 +29,9 @@ public partial class AdminPageViewModel : ViewModelBase
     private readonly string? _accessToken;
     private readonly HashSet<string> _roleCodes;
     private readonly IReadOnlyCollection<string>? _permissionCodes;
+    private readonly int? _currentUserId;
+    private readonly Func<Task>? _logoutAfterPasswordReset;
+    private readonly Func<Task>? _logoutAfterAccountDeletion;
 
     [ObservableProperty]
     private string _selectedTab = "users";
@@ -62,6 +65,12 @@ public partial class AdminPageViewModel : ViewModelBase
 
     [ObservableProperty]
     private string _roleDescription = string.Empty;
+
+    [ObservableProperty]
+    private string _adminNewPassword = string.Empty;
+
+    [ObservableProperty]
+    private string _adminNewPasswordConfirmation = string.Empty;
 
     [ObservableProperty]
     private AuthenticationApiClient.RoleAccount? _rolePendingDelete;
@@ -116,7 +125,10 @@ public partial class AdminPageViewModel : ViewModelBase
         AuthenticationApiClient? authenticationApiClient = null,
         string? accessToken = null,
         IEnumerable<string>? roleCodes = null,
-        IReadOnlyCollection<string>? permissionCodes = null)
+        IReadOnlyCollection<string>? permissionCodes = null,
+        int? currentUserId = null,
+        Func<Task>? logoutAfterPasswordReset = null,
+        Func<Task>? logoutAfterAccountDeletion = null)
         : base(GetTitle(page), GetDescription(page))
     {
         Page = page;
@@ -126,6 +138,9 @@ public partial class AdminPageViewModel : ViewModelBase
             roleCodes ?? Array.Empty<string>(),
             StringComparer.OrdinalIgnoreCase);
         _permissionCodes = permissionCodes;
+        _currentUserId = currentUserId;
+        _logoutAfterPasswordReset = logoutAfterPasswordReset;
+        _logoutAfterAccountDeletion = logoutAfterAccountDeletion;
         if (_roleCodes.Contains("DIRECTION"))
         {
             _selectedTab = "roles";
@@ -169,6 +184,10 @@ public partial class AdminPageViewModel : ViewModelBase
     public bool IsRoleEditorDialog => DialogKind == "role-editor";
 
     public bool IsRoleDeleteDialog => DialogKind == "delete-role";
+
+    public bool IsResetPasswordDialog => DialogKind == "reset-password";
+
+    public bool IsUserDeletionDialog => DialogKind == "delete-user";
 
     public bool HasFeedback => !string.IsNullOrWhiteSpace(FeedbackMessage);
 
@@ -229,6 +248,8 @@ public partial class AdminPageViewModel : ViewModelBase
         "activate-user" => "Vérifier le compte avant activation",
         "role-editor" => EditingRole is null ? "Créer un rôle" : "Modifier un rôle",
         "delete-role" => "Supprimer le rôle",
+        "reset-password" => "Réinitialiser le mot de passe",
+        "delete-user" => "Programmer la suppression du compte",
         _ => string.Empty
     };
 
@@ -317,6 +338,120 @@ public partial class AdminPageViewModel : ViewModelBase
 
         RolePendingDelete = role;
         DialogKind = "delete-role";
+    }
+
+    [RelayCommand]
+    private void ShowResetUserPasswordDialog(AuthenticationApiClient.UserAccount user)
+    {
+        if (!CanManageUsers || !user.CanResetPassword)
+        {
+            FeedbackMessage = "Ce compte ne peut pas recevoir de nouveau mot de passe.";
+            return;
+        }
+
+        SelectedUser = user;
+        AdminNewPassword = string.Empty;
+        AdminNewPasswordConfirmation = string.Empty;
+        DialogKind = "reset-password";
+    }
+
+    [RelayCommand]
+    private void ShowDeleteUserDialog(AuthenticationApiClient.UserAccount user)
+    {
+        if (!CanManageUsers || !user.CanRequestDeletion)
+        {
+            FeedbackMessage = "La suppression est déjà programmée ou le compte est anonymisé.";
+            return;
+        }
+
+        SelectedUser = user;
+        DialogKind = "delete-user";
+    }
+
+    [RelayCommand]
+    private async Task ResetUserPasswordAsync()
+    {
+        if (!CanManageUsers || SelectedUser is null || _authenticationApiClient is null
+            || _accessToken is null || !SelectedUser.CanResetPassword)
+        {
+            FeedbackMessage = "Le compte ou la session administrateur est indisponible.";
+            return;
+        }
+
+        if (AdminNewPassword.Length is < 12 or > 256
+            || !string.Equals(
+                AdminNewPassword, AdminNewPasswordConfirmation, StringComparison.Ordinal))
+        {
+            FeedbackMessage = "Le mot de passe doit contenir 12 caractères minimum et les deux saisies doivent correspondre.";
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            var userId = SelectedUser.Id;
+            var login = SelectedUser.Login;
+            await _authenticationApiClient.ResetUserPasswordAsync(
+                userId,
+                new AuthenticationApiClient.ResetPasswordRequest(
+                    AdminNewPassword, AdminNewPasswordConfirmation),
+                _accessToken);
+            DialogKind = string.Empty;
+            AdminNewPassword = string.Empty;
+            AdminNewPasswordConfirmation = string.Empty;
+            FeedbackMessage = $"Le mot de passe de « {login} » a été réinitialisé; ses sessions ont été révoquées.";
+            if (userId == _currentUserId && _logoutAfterPasswordReset is not null)
+            {
+                await _logoutAfterPasswordReset();
+            }
+        }
+        catch (Exception exception) when (exception is AuthenticationApiException
+                                            or HttpRequestException
+                                            or JsonException
+                                            or InvalidDataException)
+        {
+            FeedbackMessage = $"Réinitialisation du mot de passe impossible : {exception.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ConfirmUserDeletionAsync()
+    {
+        if (!CanManageUsers || SelectedUser is null || !SelectedUser.CanRequestDeletion
+            || _authenticationApiClient is null || _accessToken is null)
+        {
+            FeedbackMessage = "Le compte ne peut pas être supprimé ou la session administrateur est absente.";
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            var deleted = await _authenticationApiClient.RequestUserDeletionAsync(
+                SelectedUser.Id, _accessToken);
+            ReplaceUser(deleted);
+            DialogKind = string.Empty;
+            FeedbackMessage = $"Le compte « {deleted.Login} » est désactivé. Son anonymisation est prévue dans 30 jours.";
+            if (deleted.Id == _currentUserId && _logoutAfterAccountDeletion is not null)
+            {
+                await _logoutAfterAccountDeletion();
+            }
+        }
+        catch (Exception exception) when (exception is AuthenticationApiException
+                                            or HttpRequestException
+                                            or JsonException
+                                            or InvalidDataException)
+        {
+            FeedbackMessage = $"Programmation de la suppression impossible : {exception.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 
     [RelayCommand]
@@ -635,6 +770,8 @@ public partial class AdminPageViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsActivationDialog));
         OnPropertyChanged(nameof(IsRoleEditorDialog));
         OnPropertyChanged(nameof(IsRoleDeleteDialog));
+        OnPropertyChanged(nameof(IsResetPasswordDialog));
+        OnPropertyChanged(nameof(IsUserDeletionDialog));
         OnPropertyChanged(nameof(DialogTitle));
     }
 

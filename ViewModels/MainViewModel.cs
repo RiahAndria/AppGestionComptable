@@ -22,6 +22,7 @@ public partial class MainViewModel : ViewModelBase
     private readonly AuthenticationApiClient _authenticationApiClient;
     private HashSet<string> _roleCodes = new(StringComparer.OrdinalIgnoreCase);
     private IReadOnlyCollection<string>? _permissionCodes;
+    private int? _currentUserId;
     private string? _accessToken;
 
     [ObservableProperty]
@@ -387,6 +388,7 @@ public partial class MainViewModel : ViewModelBase
             }
 
             _accessToken = session.AccessToken;
+            _currentUserId = session.User.Id;
             _roleCodes = new HashSet<string>(roleCodes, StringComparer.OrdinalIgnoreCase);
             CurrentUserName = string.Join(" ", new[] { session.User.FirstName, session.User.Name }
                     .Where(value => !string.IsNullOrWhiteSpace(value)));
@@ -577,6 +579,7 @@ public partial class MainViewModel : ViewModelBase
     {
         var accessToken = _accessToken;
         _accessToken = null;
+        _currentUserId = null;
         _roleCodes.Clear();
         _permissionCodes = null;
         CurrentUserName = "Espace utilisateur";
@@ -609,6 +612,31 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
+    private Task LogoutAfterAccountDeletionAsync()
+        => FinishLocalLogoutAsync(
+            "Le compte est désactivé; son anonymisation interviendra dans 30 jours.");
+
+    private Task LogoutAfterPasswordResetAsync()
+        => FinishLocalLogoutAsync("Votre mot de passe a été modifié. Reconnectez-vous.");
+
+    private Task FinishLocalLogoutAsync(string message)
+    {
+        _accessToken = null;
+        _currentUserId = null;
+        _roleCodes.Clear();
+        _permissionCodes = null;
+        NotifyNavigationAccessProperties();
+        IsAccessDenied = false;
+        IsAuthenticated = false;
+        IsCreatingAccount = false;
+        LoginPassword = string.Empty;
+        LoginIdentifier = string.Empty;
+        AuthenticationMessage = message;
+        CurrentUserName = "Espace utilisateur";
+        CurrentUserRole = "Compte déconnecté";
+        return Task.CompletedTask;
+    }
+
     [RelayCommand]
     private void ShowProfile()
     {
@@ -620,7 +648,11 @@ public partial class MainViewModel : ViewModelBase
 
         NavigateToPage(
             AppFeature.Profile,
-            () => new ProfilePageViewModel(_authenticationApiClient, _accessToken, LogoutAsync));
+            () => new ProfilePageViewModel(
+                _authenticationApiClient,
+                _accessToken,
+                LogoutAsync,
+                LogoutAfterAccountDeletionAsync));
     }
 
     [RelayCommand]
@@ -868,7 +900,10 @@ public partial class MainViewModel : ViewModelBase
             page == AdminPage.UsersRoles ? _authenticationApiClient : null,
             page == AdminPage.UsersRoles ? _accessToken : null,
             _roleCodes,
-            _permissionCodes);
+            _permissionCodes,
+            _currentUserId,
+            LogoutAfterPasswordResetAsync,
+            LogoutAfterAccountDeletionAsync);
     }
 
     private void NavigateToPage(AppFeature feature, Func<ViewModelBase> createPage)

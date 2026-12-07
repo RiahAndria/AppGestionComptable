@@ -17,6 +17,18 @@ public interface IUserService
     Task<UserResponse> ActivateAsync(
         int id, ActivateUserRequest request, CancellationToken cancellationToken);
     Task<UserResponse> UnlockAsync(int id, CancellationToken cancellationToken);
+    Task ChangePasswordAsync(
+        int id,
+        ChangePasswordRequest request,
+        CancellationToken cancellationToken);
+    Task ResetPasswordAsync(
+        int id,
+        ResetPasswordRequest request,
+        CancellationToken cancellationToken);
+    Task<UserResponse> RequestDeletionAsync(
+        int id,
+        string? currentPassword,
+        CancellationToken cancellationToken);
     Task<UserResponse> AssignRolesAsync(
         int id, IReadOnlyList<int> roleIds, CancellationToken cancellationToken);
 }

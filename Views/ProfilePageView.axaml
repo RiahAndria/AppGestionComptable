@@ -77,6 +77,59 @@
             </StackPanel>
         </Border>
 
+        <Border Classes="Card">
+            <StackPanel Spacing="12">
+                <TextBlock Text="Modifier le mot de passe" Classes="SectionTitle" />
+                <TextBlock Text="Saisissez votre mot de passe actuel, puis le nouveau deux fois."
+                           Classes="MutedNote"
+                           TextWrapping="Wrap" />
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto"
+                      ColumnSpacing="16" RowSpacing="10">
+                    <StackPanel Spacing="5">
+                        <TextBlock Text="Mot de passe actuel" Classes="FieldLabel" />
+                        <TextBox PasswordChar="*"
+                                 Text="{Binding CurrentPassword, Mode=TwoWay}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Spacing="5">
+                        <TextBlock Text="Nouveau mot de passe" Classes="FieldLabel" />
+                        <TextBox PasswordChar="*"
+                                 Text="{Binding NewPassword, Mode=TwoWay}"
+                                 PlaceholderText="12 caractères minimum" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1" Spacing="5">
+                        <TextBlock Text="Confirmer le nouveau mot de passe" Classes="FieldLabel" />
+                        <TextBox PasswordChar="*"
+                                 Text="{Binding NewPasswordConfirmation, Mode=TwoWay}" />
+                    </StackPanel>
+                    <Button Grid.Row="1" Grid.Column="1"
+                            Content="Modifier le mot de passe"
+                            Classes="PrimaryButton"
+                            VerticalAlignment="Bottom"
+                            IsEnabled="{Binding IsNotLoading}"
+                            Command="{Binding ChangePasswordCommand}" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <Border Classes="InfoBanner" Background="#FFF1F2" BorderBrush="#FECDD3">
+            <StackPanel Spacing="10">
+                <TextBlock Text="Zone de danger" Classes="SectionTitle" Foreground="#9F1239" />
+                <TextBlock Text="La demande désactive immédiatement votre compte. Après 30 jours, vos données personnelles seront anonymisées; les historiques comptables et d’audit seront conservés."
+                           Classes="MutedNote"
+                           TextWrapping="Wrap" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                    <TextBox PasswordChar="*"
+                             PlaceholderText="Votre mot de passe pour confirmer"
+                             Text="{Binding DeletionPassword, Mode=TwoWay}" />
+                    <Button Grid.Column="1"
+                            Content="Programmer la suppression"
+                            Classes="PrimaryButton"
+                            IsEnabled="{Binding IsNotLoading}"
+                            Command="{Binding RequestAccountDeletionCommand}" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
         <Border Classes="InfoBanner" IsVisible="{Binding HasFeedback}">
             <TextBlock Text="{Binding FeedbackMessage}"
                        Classes="InfoText"

@@ -17,8 +17,8 @@ internal sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) :
                 (StatusCodes.Status400BadRequest, "Bad Request", "The request body is malformed or incomplete."),
             KeyNotFoundException =>
                 (StatusCodes.Status404NotFound, "Not Found", "The requested resource was not found."),
-            ArgumentException =>
-                (StatusCodes.Status400BadRequest, "Bad Request", "The request is invalid."),
+            ArgumentException badRequest =>
+                (StatusCodes.Status400BadRequest, "Bad Request", badRequest.Message),
             InvalidOperationException conflict =>
                 (StatusCodes.Status409Conflict, "Conflict", conflict.Message),
             PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } =>

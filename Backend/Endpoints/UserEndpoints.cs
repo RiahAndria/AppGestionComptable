@@ -38,6 +38,48 @@ public static class UserEndpoints
             .Produces<IReadOnlyList<UserResponse>>(StatusCodes.Status200OK)
             .RequireAuthorization("UserReaders");
 
+        app.MapPut("/api/users/me/password", async (
+            ClaimsPrincipal principal,
+            ChangePasswordRequest request,
+            IUserService users,
+            CancellationToken cancellationToken) =>
+        {
+            if (!int.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            {
+                return Results.Unauthorized();
+            }
+
+            await users.ChangePasswordAsync(userId, request, cancellationToken);
+            return Results.NoContent();
+        })
+            .WithTags("Users")
+            .WithName("ChangeOwnPassword")
+            .WithSummary("Change the current user's password after verifying the current password")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesValidationProblem()
+            .RequireAuthorization();
+
+        app.MapPost("/api/users/me/deletion-request", async (
+            ClaimsPrincipal principal,
+            RequestAccountDeletionRequest request,
+            IUserService users,
+            CancellationToken cancellationToken) =>
+        {
+            if (!int.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            {
+                return Results.Unauthorized();
+            }
+
+            return Results.Ok(await users.RequestDeletionAsync(
+                userId, request.Password, cancellationToken));
+        })
+            .WithTags("Users")
+            .WithName("RequestOwnAccountDeletion")
+            .WithSummary("Schedule account anonymization after verifying the current password")
+            .Produces<UserResponse>(StatusCodes.Status200OK)
+            .ProducesValidationProblem()
+            .RequireAuthorization();
+
         var group = app.MapGroup("/api/users")
             .WithTags("Users")
             .RequireAuthorization("Administrators");
@@ -70,6 +112,33 @@ public static class UserEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesValidationProblem();
+
+        group.MapPut("/{id:int}/password", async (
+            int id,
+            ResetPasswordRequest request,
+            IUserService users,
+            CancellationToken cancellationToken) =>
+        {
+            await users.ResetPasswordAsync(id, request, cancellationToken);
+            return TypedResults.NoContent();
+        })
+            .WithName("ResetUserPassword")
+            .WithSummary("Set a user's password as an administrator")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesValidationProblem();
+
+        group.MapPost("/{id:int}/deletion-request", async (
+            int id,
+            IUserService users,
+            CancellationToken cancellationToken) =>
+                TypedResults.Ok(await users.RequestDeletionAsync(id, null, cancellationToken)))
+            .WithName("RequestUserDeletion")
+            .WithSummary("Schedule a user's account anonymization after 30 days")
+            .Produces<UserResponse>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
 
         group.MapPatch("/{id:int}/status", async (
             int id,

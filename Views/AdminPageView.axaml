@@ -132,6 +132,7 @@
                                 <dg:DataGridTextColumn Header="E-mail" Binding="{Binding Email}" Width="2*" />
                                 <dg:DataGridTextColumn Header="Téléphone" Binding="{Binding Phone}" Width="*" />
                                 <dg:DataGridTextColumn Header="Statut" Binding="{Binding StatusLabel}" Width="*" />
+                                <dg:DataGridTextColumn Header="Suppression prévue" Binding="{Binding DeletionDueLabel}" Width="*" />
                                 <dg:DataGridTextColumn Header="Rôles" Binding="{Binding RoleLabels}" Width="2*" />
                                 <dg:DataGridTemplateColumn Header="Options" Width="Auto">
                                     <dg:DataGridTemplateColumn.CellTemplate>
@@ -166,7 +167,18 @@
                                                                         CommandParameter="{Binding}" />
                                                                 <Button Content="Attribuer des rôles"
                                                                         Classes="FilterButton"
+                                                                        IsVisible="{Binding CanRequestDeletion}"
                                                                         Command="{Binding $parent[UserControl].DataContext.ShowAssignRolesDialogCommand}"
+                                                                        CommandParameter="{Binding}" />
+                                                                <Button Content="Réinitialiser le mot de passe"
+                                                                        Classes="FilterButton"
+                                                                        IsVisible="{Binding CanResetPassword}"
+                                                                        Command="{Binding $parent[UserControl].DataContext.ShowResetUserPasswordDialogCommand}"
+                                                                        CommandParameter="{Binding}" />
+                                                                <Button Content="Programmer la suppression (30 jours)"
+                                                                        Classes="FilterButton"
+                                                                        IsVisible="{Binding CanRequestDeletion}"
+                                                                        Command="{Binding $parent[UserControl].DataContext.ShowDeleteUserDialogCommand}"
                                                                         CommandParameter="{Binding}" />
                                                             </StackPanel>
                                                         </Border>
@@ -541,6 +553,26 @@
                                    TextWrapping="Wrap" />
                     </StackPanel>
 
+                    <StackPanel IsVisible="{Binding IsResetPasswordDialog}" Spacing="10">
+                        <TextBlock Text="{Binding SelectedUser.Login}" Classes="FieldLabel" />
+                        <TextBlock Text="L’administrateur peut définir un nouveau mot de passe sans connaître l’ancien. Les deux saisies doivent correspondre."
+                                   Classes="MutedNote"
+                                   TextWrapping="Wrap" />
+                        <TextBox PasswordChar="*"
+                                 Text="{Binding AdminNewPassword, Mode=TwoWay}"
+                                 PlaceholderText="Nouveau mot de passe (12 caractères minimum)" />
+                        <TextBox PasswordChar="*"
+                                 Text="{Binding AdminNewPasswordConfirmation, Mode=TwoWay}"
+                                 PlaceholderText="Confirmer le nouveau mot de passe" />
+                    </StackPanel>
+
+                    <StackPanel IsVisible="{Binding IsUserDeletionDialog}" Spacing="12">
+                        <TextBlock Text="{Binding SelectedUser.Login}" Classes="FieldLabel" />
+                        <TextBlock Text="Le compte sera désactivé immédiatement. Dans 30 jours, ses données personnelles seront anonymisées; les références comptables et d’audit seront conservées."
+                                   Classes="MutedNote"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+
                     <Border Classes="InfoBanner" IsVisible="{Binding HasFeedback}">
                         <TextBlock Text="{Binding FeedbackMessage}"
                                    Classes="InfoText"
@@ -569,6 +601,16 @@
                                 IsEnabled="{Binding IsNotLoading}"
                                 IsVisible="{Binding IsRoleDeleteDialog}"
                                 Command="{Binding ConfirmDeleteRoleCommand}" />
+                        <Button Content="Réinitialiser le mot de passe"
+                                Classes="PrimaryButton"
+                                IsEnabled="{Binding IsNotLoading}"
+                                IsVisible="{Binding IsResetPasswordDialog}"
+                                Command="{Binding ResetUserPasswordCommand}" />
+                        <Button Content="Programmer la suppression"
+                                Classes="PrimaryButton"
+                                IsEnabled="{Binding IsNotLoading}"
+                                IsVisible="{Binding IsUserDeletionDialog}"
+                                Command="{Binding ConfirmUserDeletionCommand}" />
                     </StackPanel>
                 </StackPanel>
             </Border>
