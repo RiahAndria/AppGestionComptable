@@ -31,6 +31,10 @@ builder.Services.AddAuthorization(options =>
         policy.RequireAuthenticatedUser().RequireRole("ADMIN"));
     options.AddPolicy("UserReaders", policy =>
         policy.RequireAuthenticatedUser().RequireRole("ADMIN", "AUDITEUR"));
+    options.AddPolicy("RoleManagers", policy =>
+        policy.RequireAuthenticatedUser().RequireRole("ADMIN", "DIRECTION"));
+    options.AddPolicy("RoleReaders", policy =>
+        policy.RequireAuthenticatedUser().RequireRole("ADMIN", "DIRECTION", "AUDITEUR"));
 });
 builder.Services.AddRateLimiter(options =>
 {

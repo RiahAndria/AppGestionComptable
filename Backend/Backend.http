@@ -34,6 +34,10 @@ Content-Type: application/json
 GET {{baseUrl}}/api/users
 Authorization: Bearer {{token}}
 
+### Search users by partial login, name, email, phone or role
+GET {{baseUrl}}/api/users?search=alice
+Authorization: Bearer {{token}}
+
 ### Create an inactive user (administrator)
 POST {{baseUrl}}/api/users
 Authorization: Bearer {{token}}

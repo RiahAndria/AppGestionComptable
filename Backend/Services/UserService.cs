@@ -14,10 +14,36 @@ public sealed class UserService(NpgsqlDataSource dataSource) : IUserService
         return await GetByIdAsync(connection, id, cancellationToken);
     }
 
-    public async Task<IReadOnlyList<UserResponse>> GetAllAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<UserResponse>> GetAllAsync(
+        string? search,
+        CancellationToken cancellationToken)
     {
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
-        await using var command = new NpgsqlCommand(UserSelect + " ORDER BY u.MATRICULE_UTILISATEUR", connection);
+        var normalizedSearch = search?.Trim();
+        var sql = string.IsNullOrEmpty(normalizedSearch)
+            ? UserSelect + " ORDER BY u.MATRICULE_UTILISATEUR"
+            : UserSelect + """
+
+                WHERE u.LOGIN ILIKE @pattern
+                   OR u.NOM ILIKE @pattern
+                   OR COALESCE(u.PRENOM, '') ILIKE @pattern
+                   OR COALESCE(u.EMAIL, '') ILIKE @pattern
+                   OR COALESCE(u.TELEPHONE, '') ILIKE @pattern
+                   OR EXISTS (
+                       SELECT 1
+                       FROM POSSEDER_ROLE ur
+                       JOIN ROLE r ON r.NUMERO_ROLE = ur.NUMERO_ROLE
+                       WHERE ur.MATRICULE_UTILISATEUR = u.MATRICULE_UTILISATEUR
+                         AND (r.CODE_ROLE ILIKE @pattern OR COALESCE(r.LIBELLE_ROLE, '') ILIKE @pattern)
+                   )
+                ORDER BY u.MATRICULE_UTILISATEUR
+                """;
+        await using var command = new NpgsqlCommand(sql, connection);
+        if (!string.IsNullOrEmpty(normalizedSearch))
+        {
+            command.Parameters.AddWithValue("pattern", $"%{normalizedSearch}%");
+        }
+
         var users = new List<UserResponse>();
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
@@ -339,7 +365,8 @@ public sealed class UserService(NpgsqlDataSource dataSource) : IUserService
             reader.GetInt16(7) >= MaximumFailedAttempts,
             reader.GetFieldValue<DateTimeOffset>(9),
             reader.IsDBNull(8) ? null : reader.GetFieldValue<DateTimeOffset>(8),
-            reader.GetFieldValue<string[]>(10));
+            reader.GetFieldValue<string[]>(10),
+            reader.GetFieldValue<string[]>(11));
     }
 
     private static void AddUserParameters(
@@ -370,7 +397,15 @@ public sealed class UserService(NpgsqlDataSource dataSource) : IUserService
                    JOIN ROLE r ON r.NUMERO_ROLE = ur.NUMERO_ROLE
                    WHERE ur.MATRICULE_UTILISATEUR = u.MATRICULE_UTILISATEUR
                    ORDER BY r.CODE_ROLE
-               ) AS ROLES
+               ) AS ROLES,
+               ARRAY(
+                   SELECT DISTINCT p.CODE_PERMISSION
+                   FROM POSSEDER_ROLE ur
+                   JOIN ACCORDER a ON a.NUMERO_ROLE = ur.NUMERO_ROLE
+                   JOIN PERMISSION p ON p.NUMERO_PERMISSION = a.NUMERO_PERMISSION
+                   WHERE ur.MATRICULE_UTILISATEUR = u.MATRICULE_UTILISATEUR
+                   ORDER BY p.CODE_PERMISSION
+               ) AS PERMISSIONS
         FROM UTILISATEUR u
         """;
 }

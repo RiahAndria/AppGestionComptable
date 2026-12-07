@@ -51,8 +51,46 @@ internal static class RoleAccessPolicy
     private static readonly IReadOnlyDictionary<AppFeature, Dictionary<string, PageAccess>> Permissions =
         CreatePermissions();
 
-    public static PageAccess GetAccess(IEnumerable<string> roleCodes, AppFeature feature)
+    public static PageAccess GetAccess(
+        IEnumerable<string> roleCodes,
+        AppFeature feature,
+        IReadOnlyCollection<string>? permissionCodes = null)
     {
+        if (permissionCodes is { Count: > 0 })
+        {
+            var featureCode = GetPermissionFeatureCode(feature);
+            var prefix = featureCode + "_";
+            var matchingPermissions = permissionCodes
+                .Where(code => code.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                .ToArray();
+            if (matchingPermissions.Length == 0)
+            {
+                return PageAccess.Denied;
+            }
+
+            if (!matchingPermissions.Contains(prefix + "LECTURE", StringComparer.OrdinalIgnoreCase))
+            {
+                return PageAccess.Denied;
+            }
+
+            var requiredWriteActions = new[]
+            {
+                prefix + "CREATION",
+                prefix + "MODIFICATION",
+                prefix + "VALIDATION",
+                prefix + "EXPORT"
+            };
+            if (feature != AppFeature.AccountingEntries)
+            {
+                requiredWriteActions = [.. requiredWriteActions, prefix + "ANNULATION"];
+            }
+
+            return requiredWriteActions.All(action =>
+                matchingPermissions.Contains(action, StringComparer.OrdinalIgnoreCase))
+                ? PageAccess.Full
+                : PageAccess.ReadOnly;
+        }
+
         var result = PageAccess.Denied;
         if (!Permissions.TryGetValue(feature, out var grants))
         {
@@ -70,16 +108,26 @@ internal static class RoleAccessPolicy
         return result;
     }
 
-    public static PageAccess GetTaxesPaymentsAccess(IEnumerable<string> roleCodes)
+    public static PageAccess GetTaxesPaymentsAccess(
+        IEnumerable<string> roleCodes,
+        IReadOnlyCollection<string>? permissionCodes = null)
     {
-        var taxes = GetAccess(roleCodes, AppFeature.Taxes);
-        var paymentMethods = GetAccess(roleCodes, AppFeature.PaymentMethods);
+        var taxes = GetAccess(roleCodes, AppFeature.Taxes, permissionCodes);
+        var paymentMethods = GetAccess(roleCodes, AppFeature.PaymentMethods, permissionCodes);
         return taxes > paymentMethods ? taxes : paymentMethods;
     }
 
-    public static bool CanReverseAccountingEntries(IEnumerable<string> roleCodes) =>
+    public static bool CanReverseAccountingEntries(
+        IEnumerable<string> roleCodes,
+        IReadOnlyCollection<string>? permissionCodes = null) =>
+        permissionCodes is null or { Count: 0 }
+            ? roleCodes.Contains(Admin, StringComparer.OrdinalIgnoreCase)
+                || roleCodes.Contains(ChiefAccountant, StringComparer.OrdinalIgnoreCase)
+            : permissionCodes.Contains("ACCOUNTING_ENTRIES_ANNULATION", StringComparer.OrdinalIgnoreCase);
+
+    public static bool CanManageRoles(IEnumerable<string> roleCodes) =>
         roleCodes.Contains(Admin, StringComparer.OrdinalIgnoreCase)
-        || roleCodes.Contains(ChiefAccountant, StringComparer.OrdinalIgnoreCase);
+        || roleCodes.Contains(Management, StringComparer.OrdinalIgnoreCase);
 
     public static AppFeature GetFeature(AdminPage page) => page switch
     {
@@ -118,6 +166,34 @@ internal static class RoleAccessPolicy
         FinancePage.Lettrage => AppFeature.Reconciliation,
         FinancePage.Statements => AppFeature.Statements,
         _ => throw new ArgumentOutOfRangeException(nameof(page))
+    };
+
+    private static string GetPermissionFeatureCode(AppFeature feature) => feature switch
+    {
+        AppFeature.Dashboard => "DASHBOARD",
+        AppFeature.Structure => "STRUCTURE",
+        AppFeature.UsersRoles => "USERS_ROLES",
+        AppFeature.Audit => "AUDIT",
+        AppFeature.FiscalPeriods => "FISCAL_PERIODS",
+        AppFeature.Numbering => "NUMBERING",
+        AppFeature.CurrenciesAndExchangeRates => "CURRENCIES",
+        AppFeature.Taxes => "TAXES",
+        AppFeature.PaymentMethods => "PAYMENT_METHODS",
+        AppFeature.ClientsSuppliers => "CLIENTS_SUPPLIERS",
+        AppFeature.Catalogue => "CATALOGUE",
+        AppFeature.Invoices => "INVOICES",
+        AppFeature.CreditNotesAndAdvances => "CREDIT_NOTES",
+        AppFeature.QuotesAndRecurringContracts => "QUOTES",
+        AppFeature.TreasuryAccounts => "TREASURY_ACCOUNTS",
+        AppFeature.Payments => "PAYMENTS",
+        AppFeature.PaymentIncidents => "PAYMENT_INCIDENTS",
+        AppFeature.AccountPlan => "ACCOUNT_PLAN",
+        AppFeature.Journals => "JOURNALS",
+        AppFeature.AccountingEntries => "ACCOUNTING_ENTRIES",
+        AppFeature.Reconciliation => "RECONCILIATION",
+        AppFeature.Statements => "STATEMENTS",
+        AppFeature.Profile => "PROFILE",
+        _ => throw new ArgumentOutOfRangeException(nameof(feature))
     };
 
     private static IReadOnlyDictionary<AppFeature, Dictionary<string, PageAccess>> CreatePermissions()

@@ -28,6 +28,7 @@ public partial class AdminPageViewModel : ViewModelBase
     private readonly AuthenticationApiClient? _authenticationApiClient;
     private readonly string? _accessToken;
     private readonly HashSet<string> _roleCodes;
+    private readonly IReadOnlyCollection<string>? _permissionCodes;
 
     [ObservableProperty]
     private string _selectedTab = "users";
@@ -46,6 +47,24 @@ public partial class AdminPageViewModel : ViewModelBase
 
     [ObservableProperty]
     private ObservableCollection<RoleOption> _roleOptions = [];
+
+    [ObservableProperty]
+    private ObservableCollection<PermissionOption> _permissionOptions = [];
+
+    [ObservableProperty]
+    private AuthenticationApiClient.RoleAccount? _editingRole;
+
+    [ObservableProperty]
+    private string _roleCode = string.Empty;
+
+    [ObservableProperty]
+    private string _roleLabel = string.Empty;
+
+    [ObservableProperty]
+    private string _roleDescription = string.Empty;
+
+    [ObservableProperty]
+    private AuthenticationApiClient.RoleAccount? _rolePendingDelete;
 
     [ObservableProperty]
     private AuthenticationApiClient.UserAccount? _selectedUser;
@@ -72,6 +91,9 @@ public partial class AdminPageViewModel : ViewModelBase
     private string _usersLoadSummary = string.Empty;
 
     [ObservableProperty]
+    private string _userSearchText = string.Empty;
+
+    [ObservableProperty]
     private string _editLogin = string.Empty;
 
     [ObservableProperty]
@@ -93,7 +115,8 @@ public partial class AdminPageViewModel : ViewModelBase
         AdminPage page,
         AuthenticationApiClient? authenticationApiClient = null,
         string? accessToken = null,
-        IEnumerable<string>? roleCodes = null)
+        IEnumerable<string>? roleCodes = null,
+        IReadOnlyCollection<string>? permissionCodes = null)
         : base(GetTitle(page), GetDescription(page))
     {
         Page = page;
@@ -102,6 +125,11 @@ public partial class AdminPageViewModel : ViewModelBase
         _roleCodes = new HashSet<string>(
             roleCodes ?? Array.Empty<string>(),
             StringComparer.OrdinalIgnoreCase);
+        _permissionCodes = permissionCodes;
+        if (_roleCodes.Contains("DIRECTION"))
+        {
+            _selectedTab = "roles";
+        }
         UpdateReadOnlyMode();
 
         if (page == AdminPage.UsersRoles)
@@ -138,6 +166,10 @@ public partial class AdminPageViewModel : ViewModelBase
 
     public bool IsActivationDialog => DialogKind == "activate-user";
 
+    public bool IsRoleEditorDialog => DialogKind == "role-editor";
+
+    public bool IsRoleDeleteDialog => DialogKind == "delete-role";
+
     public bool HasFeedback => !string.IsNullOrWhiteSpace(FeedbackMessage);
 
     public bool HasUsersError => !string.IsNullOrWhiteSpace(UsersErrorMessage);
@@ -156,14 +188,29 @@ public partial class AdminPageViewModel : ViewModelBase
 
     public bool HasRoleOptions => RoleOptions.Count > 0;
 
+    public bool HasPermissionOptions => PermissionOptions.Count > 0;
+
     public bool IsRoleOptionsEmpty => RoleOptions.Count == 0;
 
+    public bool CanViewUsers =>
+        _roleCodes.Contains("ADMIN") || _roleCodes.Contains("AUDITEUR");
+
     public bool CanManageUsers =>
-        Page == AdminPage.UsersRoles
-        && RoleAccessPolicy.GetAccess(_roleCodes, AppFeature.UsersRoles) == PageAccess.Full;
+        Page == AdminPage.UsersRoles && _roleCodes.Contains("ADMIN");
+
+    public bool CanManageRoles =>
+        Page == AdminPage.UsersRoles && RoleAccessPolicy.CanManageRoles(_roleCodes);
+
+    public bool CanShowUsersTab => CanViewUsers;
+
+    public bool CanEditRoleCode => EditingRole is not { IsSystem: true };
+
+    public bool IsEditingRole => EditingRole is not null;
+
+    public bool CanSaveRole => CanManageRoles && !IsBusy && !IsLoading;
 
     public override bool IsInteractive =>
-        Page == AdminPage.TaxesPayments || base.IsInteractive;
+        Page == AdminPage.TaxesPayments || CanManageRoles || base.IsInteractive;
 
     public bool IsNotLoading => !IsLoading && !IsBusy;
 
@@ -180,11 +227,22 @@ public partial class AdminPageViewModel : ViewModelBase
     {
         "assign-roles" => "Attribuer des rôles",
         "activate-user" => "Vérifier le compte avant activation",
+        "role-editor" => EditingRole is null ? "Créer un rôle" : "Modifier un rôle",
+        "delete-role" => "Supprimer le rôle",
         _ => string.Empty
     };
 
     [RelayCommand]
-    private void ShowUsersTab() => SelectedTab = "users";
+    private void ShowUsersTab()
+    {
+        if (!CanViewUsers)
+        {
+            FeedbackMessage = "Votre rôle ne permet pas de consulter les utilisateurs.";
+            return;
+        }
+
+        SelectedTab = "users";
+    }
 
     [RelayCommand]
     private void ShowRolesTab() => SelectedTab = "roles";
@@ -197,6 +255,147 @@ public partial class AdminPageViewModel : ViewModelBase
 
     [RelayCommand]
     private async Task RefreshUsersAsync() => await LoadUserManagementAsync();
+
+    [RelayCommand]
+    private async Task SearchUsersAsync() => await LoadUserManagementAsync();
+
+    [RelayCommand]
+    private void ShowCreateRoleDialog()
+    {
+        if (!CanManageRoles)
+        {
+            FeedbackMessage = "Seuls ADMIN et DIRECTION peuvent gérer les rôles.";
+            return;
+        }
+
+        EditingRole = null;
+        RoleCode = string.Empty;
+        RoleLabel = string.Empty;
+        RoleDescription = string.Empty;
+        foreach (var permission in PermissionOptions)
+        {
+            permission.IsSelected = false;
+        }
+
+        DialogKind = "role-editor";
+    }
+
+    [RelayCommand]
+    private void ShowEditRoleDialog(AuthenticationApiClient.RoleAccount role)
+    {
+        if (!CanManageRoles)
+        {
+            FeedbackMessage = "Seuls ADMIN et DIRECTION peuvent gérer les rôles.";
+            return;
+        }
+
+        EditingRole = role;
+        RoleCode = role.Code;
+        RoleLabel = role.Label ?? role.Code;
+        RoleDescription = role.Description ?? string.Empty;
+        var permissionCodes = new HashSet<string>(
+            role.PermissionCodes ?? Array.Empty<string>(),
+            StringComparer.OrdinalIgnoreCase);
+        foreach (var permission in PermissionOptions)
+        {
+            permission.IsSelected = permissionCodes.Contains(permission.Code);
+        }
+
+        DialogKind = "role-editor";
+    }
+
+    [RelayCommand]
+    private void ShowDeleteRoleDialog(AuthenticationApiClient.RoleAccount role)
+    {
+        if (!CanManageRoles || role.IsSystem || role.AssignedUserCount > 0)
+        {
+            FeedbackMessage = role.AssignedUserCount > 0
+                ? "Ce rôle est attribué à un utilisateur et ne peut pas être supprimé."
+                : "Ce rôle système ne peut pas être supprimé.";
+            return;
+        }
+
+        RolePendingDelete = role;
+        DialogKind = "delete-role";
+    }
+
+    [RelayCommand]
+    private async Task SaveRoleAsync()
+    {
+        if (!CanManageRoles || _authenticationApiClient is null || _accessToken is null)
+        {
+            FeedbackMessage = "La gestion des rôles n’est pas autorisée ou la session API est absente.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(RoleCode) || string.IsNullOrWhiteSpace(RoleLabel))
+        {
+            FeedbackMessage = "Le code et le libellé du rôle sont obligatoires.";
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            var request = new AuthenticationApiClient.RoleSaveRequest(
+                RoleCode.Trim().ToUpperInvariant(),
+                RoleLabel.Trim(),
+                string.IsNullOrWhiteSpace(RoleDescription) ? null : RoleDescription.Trim(),
+                PermissionOptions.Where(option => option.IsSelected)
+                    .Select(option => option.Code)
+                    .ToArray());
+            await _authenticationApiClient.SaveRoleAsync(
+                request, EditingRole?.Id, _accessToken);
+            DialogKind = string.Empty;
+            FeedbackMessage = $"Le rôle « {request.Code} » a été enregistré.";
+            await LoadUserManagementAsync();
+        }
+        catch (Exception exception) when (exception is AuthenticationApiException
+                                            or HttpRequestException
+                                            or JsonException
+                                            or InvalidDataException)
+        {
+            FeedbackMessage = $"Enregistrement du rôle impossible : {exception.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ConfirmDeleteRoleAsync()
+    {
+        if (!CanManageRoles || RolePendingDelete is null
+            || RolePendingDelete.IsSystem || RolePendingDelete.AssignedUserCount > 0
+            || _authenticationApiClient is null || _accessToken is null)
+        {
+            FeedbackMessage = "Le rôle ne peut pas être supprimé. Vérifiez qu’il n’est pas attribué.";
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            var deletedCode = RolePendingDelete.Code;
+            await _authenticationApiClient.DeleteRoleAsync(RolePendingDelete.Id, _accessToken);
+            RolePendingDelete = null;
+            DialogKind = string.Empty;
+            FeedbackMessage = $"Le rôle « {deletedCode} » a été supprimé.";
+            await LoadUserManagementAsync();
+        }
+        catch (Exception exception) when (exception is AuthenticationApiException
+                                            or HttpRequestException
+                                            or JsonException
+                                            or InvalidDataException)
+        {
+            FeedbackMessage = $"Suppression du rôle impossible : {exception.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
 
     [RelayCommand]
     private void ShowActivationDialog(AuthenticationApiClient.UserAccount user)
@@ -434,6 +633,8 @@ public partial class AdminPageViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsDialogOpen));
         OnPropertyChanged(nameof(IsAssignRolesDialog));
         OnPropertyChanged(nameof(IsActivationDialog));
+        OnPropertyChanged(nameof(IsRoleEditorDialog));
+        OnPropertyChanged(nameof(IsRoleDeleteDialog));
         OnPropertyChanged(nameof(DialogTitle));
     }
 
@@ -456,6 +657,16 @@ public partial class AdminPageViewModel : ViewModelBase
         OnPropertyChanged(nameof(CanAssignRoles));
     }
 
+    partial void OnPermissionOptionsChanged(ObservableCollection<PermissionOption> value) =>
+        OnPropertyChanged(nameof(HasPermissionOptions));
+
+    partial void OnEditingRoleChanged(AuthenticationApiClient.RoleAccount? value)
+    {
+        OnPropertyChanged(nameof(CanEditRoleCode));
+        OnPropertyChanged(nameof(IsEditingRole));
+        OnPropertyChanged(nameof(DialogTitle));
+    }
+
     partial void OnSelectedUserChanged(AuthenticationApiClient.UserAccount? value)
     {
         OnPropertyChanged(nameof(CanActivateSelectedUser));
@@ -469,6 +680,7 @@ public partial class AdminPageViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsUsersEmpty));
         OnPropertyChanged(nameof(IsRolesEmpty));
         OnPropertyChanged(nameof(IsNotLoading));
+        OnPropertyChanged(nameof(CanSaveRole));
     }
 
     partial void OnIsBusyChanged(bool value)
@@ -478,6 +690,7 @@ public partial class AdminPageViewModel : ViewModelBase
         OnPropertyChanged(nameof(CanUnlockSelectedUser));
         OnPropertyChanged(nameof(CanAssignRoles));
         OnPropertyChanged(nameof(IsNotLoading));
+        OnPropertyChanged(nameof(CanSaveRole));
     }
 
     partial void OnFeedbackMessageChanged(string value) =>
@@ -505,34 +718,45 @@ public partial class AdminPageViewModel : ViewModelBase
         UsersErrorMessage = string.Empty;
         RolesErrorMessage = string.Empty;
         UsersLoadSummary = string.Empty;
-        try
+        if (CanViewUsers)
         {
-            var selectedId = SelectedUser?.Id;
-            Users = new ObservableCollection<AuthenticationApiClient.UserAccount>(
-                await _authenticationApiClient.GetUsersAsync(_accessToken));
-            SelectedUser = Users.FirstOrDefault(user => user.Id == selectedId)
-                ?? Users.FirstOrDefault();
-            UsersLoadSummary = $"GET /api/users : {Users.Count} compte(s) reçu(s).";
+            try
+            {
+                var selectedId = SelectedUser?.Id;
+                Users = new ObservableCollection<AuthenticationApiClient.UserAccount>(
+                    await _authenticationApiClient.GetUsersAsync(_accessToken, UserSearchText));
+                SelectedUser = Users.FirstOrDefault(user => user.Id == selectedId)
+                    ?? Users.FirstOrDefault();
+                UsersLoadSummary = string.IsNullOrWhiteSpace(UserSearchText)
+                    ? $"GET /api/users : {Users.Count} compte(s) reçu(s)."
+                    : $"Recherche « {UserSearchText.Trim()} » : {Users.Count} compte(s) trouvé(s).";
+            }
+            catch (AuthenticationApiException exception)
+            {
+                UsersErrorMessage = FormatApiError("GET /api/users", exception);
+                Debug.WriteLine(UsersErrorMessage);
+            }
+            catch (HttpRequestException exception)
+            {
+                UsersErrorMessage = FormatHttpError("GET /api/users", exception);
+                Debug.WriteLine(exception);
+            }
+            catch (JsonException exception)
+            {
+                UsersErrorMessage = $"GET /api/users : réponse JSON invalide ({exception.Message})";
+                Debug.WriteLine(exception);
+            }
+            catch (InvalidDataException exception)
+            {
+                UsersErrorMessage = $"GET /api/users : {exception.Message}";
+                Debug.WriteLine(exception);
+            }
         }
-        catch (AuthenticationApiException exception)
+        else
         {
-            UsersErrorMessage = FormatApiError("GET /api/users", exception);
-            Debug.WriteLine(UsersErrorMessage);
-        }
-        catch (HttpRequestException exception)
-        {
-            UsersErrorMessage = FormatHttpError("GET /api/users", exception);
-            Debug.WriteLine(exception);
-        }
-        catch (JsonException exception)
-        {
-            UsersErrorMessage = $"GET /api/users : réponse JSON invalide ({exception.Message})";
-            Debug.WriteLine(exception);
-        }
-        catch (InvalidDataException exception)
-        {
-            UsersErrorMessage = $"GET /api/users : {exception.Message}";
-            Debug.WriteLine(exception);
+            Users = [];
+            UsersErrorMessage = string.Empty;
+            UsersLoadSummary = string.Empty;
         }
 
         try
@@ -541,6 +765,12 @@ public partial class AdminPageViewModel : ViewModelBase
                 await _authenticationApiClient.GetRolesAsync(_accessToken));
             RoleOptions = new ObservableCollection<RoleOption>(
                 Roles.Select(role => new RoleOption(role)));
+            if (CanManageRoles)
+            {
+                var permissions = await _authenticationApiClient.GetPermissionsAsync(_accessToken);
+                PermissionOptions = new ObservableCollection<PermissionOption>(
+                    permissions.Select(permission => new PermissionOption(permission)));
+            }
         }
         catch (AuthenticationApiException exception)
         {
@@ -629,7 +859,8 @@ public partial class AdminPageViewModel : ViewModelBase
                 ? AppFeature.PaymentMethods
                 : AppFeature.Taxes
             : RoleAccessPolicy.GetFeature(Page);
-        var isReadOnly = RoleAccessPolicy.GetAccess(_roleCodes, feature) == PageAccess.ReadOnly;
+        var isReadOnly = !CanManageRoles
+            && RoleAccessPolicy.GetAccess(_roleCodes, feature, _permissionCodes) == PageAccess.ReadOnly;
         if (IsReadOnly != isReadOnly)
         {
             IsReadOnly = isReadOnly;
@@ -712,6 +943,28 @@ public partial class RoleOption : ObservableObject
     public string Label { get; }
 
     public string? Description { get; }
+
+    [ObservableProperty]
+    private bool _isSelected;
+}
+
+public partial class PermissionOption : ObservableObject
+{
+    public PermissionOption(AuthenticationApiClient.PermissionAccount permission)
+    {
+        Code = permission.Code;
+        Module = permission.Module;
+        Action = permission.Action;
+        Label = permission.Label;
+    }
+
+    public string Code { get; }
+
+    public string Module { get; }
+
+    public string Action { get; }
+
+    public string Label { get; }
 
     [ObservableProperty]
     private bool _isSelected;

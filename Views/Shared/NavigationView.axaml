@@ -428,8 +428,8 @@
                                Classes="ProfileIcon" />
                     </Border>
                     <StackPanel VerticalAlignment="Center" Spacing="2">
-                        <TextBlock Text="Espace utilisateur" Classes="ProfileName" />
-                        <TextBlock Text="Profil non configuré" Classes="ProfileRole" />
+                        <TextBlock Text="{Binding CurrentUserName}" Classes="ProfileName" />
+                        <TextBlock Text="{Binding CurrentUserRole}" Classes="ProfileRole" />
                     </StackPanel>
                 </StackPanel>
             </Button>

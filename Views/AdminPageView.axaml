@@ -81,6 +81,7 @@
                     <Button Content="Utilisateurs"
                             Classes="FilterButton"
                             Classes.selected="{Binding IsUsersTab}"
+                            IsVisible="{Binding CanViewUsers}"
                             Command="{Binding ShowUsersTabCommand}" />
                     <Button Content="Rôles &amp; permissions"
                             Classes="FilterButton"
@@ -101,6 +102,15 @@
                                     VerticalAlignment="Center"
                                     IsEnabled="{Binding IsNotLoading}"
                                     Command="{Binding RefreshUsersCommand}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <TextBox PlaceholderText="Rechercher par identifiant, nom, e-mail, téléphone ou rôle"
+                                     Text="{Binding UserSearchText}" />
+                            <Button Grid.Column="1"
+                                    Content="Rechercher"
+                                    Classes="FilterButton"
+                                    IsEnabled="{Binding IsNotLoading}"
+                                    Command="{Binding SearchUsersCommand}" />
                         </Grid>
                         <TextBlock Text="Chargement des utilisateurs…"
                                    Classes="MutedNote"
@@ -180,11 +190,19 @@
                 </Border>
                 <Border IsVisible="{Binding IsRolesTab}" Classes="Card">
                     <StackPanel Spacing="12">
-                        <StackPanel Spacing="3">
-                            <TextBlock Text="Rôles disponibles" Classes="SectionTitle" />
-                            <TextBlock Text="Ces rôles peuvent être attribués aux comptes sélectionnés."
-                                       Classes="MutedNote" />
-                        </StackPanel>
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                            <StackPanel Spacing="3">
+                                <TextBlock Text="Rôles disponibles" Classes="SectionTitle" />
+                                <TextBlock Text="Définissez les rôles et leurs permissions."
+                                           Classes="MutedNote" />
+                            </StackPanel>
+                            <Button Grid.Column="1"
+                                    Content="Ajouter un rôle"
+                                    Classes="PrimaryButton"
+                                    IsVisible="{Binding CanManageRoles}"
+                                    IsEnabled="{Binding IsNotLoading}"
+                                    Command="{Binding ShowCreateRoleDialogCommand}" />
+                        </Grid>
                         <TextBlock Text="Chargement des rôles…"
                                    Classes="MutedNote"
                                    IsVisible="{Binding IsLoading}" />
@@ -198,6 +216,25 @@
                                 <dg:DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="*" />
                                 <dg:DataGridTextColumn Header="Rôle" Binding="{Binding Label}" Width="*" />
                                 <dg:DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="2*" />
+                                <dg:DataGridTextColumn Header="Utilisateurs" Binding="{Binding AssignedUserCount}" Width="*" />
+                                <dg:DataGridTemplateColumn Header="Actions" Width="Auto">
+                                    <dg:DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="4"
+                                                        IsVisible="{Binding $parent[UserControl].DataContext.CanManageRoles}">
+                                                <Button Content="Modifier"
+                                                        Classes="FilterButton"
+                                                        Command="{Binding $parent[UserControl].DataContext.ShowEditRoleDialogCommand}"
+                                                        CommandParameter="{Binding}" />
+                                                <Button Content="Supprimer"
+                                                        Classes="FilterButton"
+                                                        IsEnabled="{Binding CanDelete}"
+                                                        Command="{Binding $parent[UserControl].DataContext.ShowDeleteRoleDialogCommand}"
+                                                        CommandParameter="{Binding}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </dg:DataGridTemplateColumn.CellTemplate>
+                                </dg:DataGridTemplateColumn>
                             </dg:DataGrid.Columns>
                         </dg:DataGrid>
                         <TextBlock Text="Aucun rôle disponible." Classes="MutedNote"
@@ -374,7 +411,8 @@
             <Border Classes="DialogCard"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
-                    MaxWidth="560">
+                    MaxWidth="760"
+                    MaxHeight="760">
                 <StackPanel Spacing="16">
                     <TextBlock Text="{Binding DialogTitle}" Classes="SectionTitle" />
 
@@ -465,6 +503,44 @@
                                    IsVisible="{Binding IsRoleOptionsEmpty}" />
                     </StackPanel>
 
+                    <StackPanel IsVisible="{Binding IsRoleEditorDialog}" Spacing="10">
+                        <Grid ColumnDefinitions="*,*" ColumnSpacing="12">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Code du rôle" Classes="FieldLabel" />
+                                <TextBox Text="{Binding RoleCode, Mode=TwoWay}"
+                                         IsEnabled="{Binding CanEditRoleCode}"
+                                         MaxLength="50"
+                                         PlaceholderText="Ex. RESPONSABLE_ACHATS" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock Text="Libellé" Classes="FieldLabel" />
+                                <TextBox Text="{Binding RoleLabel, Mode=TwoWay}" MaxLength="60" />
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel Spacing="4">
+                            <TextBlock Text="Description" Classes="FieldLabel" />
+                            <TextBox Text="{Binding RoleDescription, Mode=TwoWay}" MaxLength="255" />
+                        </StackPanel>
+                        <TextBlock Text="Permissions attribuées" Classes="FieldLabel" />
+                        <ScrollViewer Height="300" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding PermissionOptions}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox Content="{Binding Label}"
+                                                  IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+
+                    <StackPanel IsVisible="{Binding IsRoleDeleteDialog}" Spacing="12">
+                        <TextBlock Text="{Binding RolePendingDelete.Code}" Classes="FieldLabel" />
+                        <TextBlock Text="Cette suppression est définitive. Elle ne sera autorisée que si aucun utilisateur ne possède ce rôle."
+                                   Classes="MutedNote"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+
                     <Border Classes="InfoBanner" IsVisible="{Binding HasFeedback}">
                         <TextBlock Text="{Binding FeedbackMessage}"
                                    Classes="InfoText"
@@ -483,6 +559,16 @@
                                 IsEnabled="{Binding IsNotLoading}"
                                 IsVisible="{Binding IsActivationDialog}"
                                 Command="{Binding ConfirmActivationCommand}" />
+                        <Button Content="Enregistrer le rôle"
+                                Classes="PrimaryButton"
+                                IsEnabled="{Binding CanSaveRole}"
+                                IsVisible="{Binding IsRoleEditorDialog}"
+                                Command="{Binding SaveRoleCommand}" />
+                        <Button Content="Supprimer"
+                                Classes="PrimaryButton"
+                                IsEnabled="{Binding IsNotLoading}"
+                                IsVisible="{Binding IsRoleDeleteDialog}"
+                                Command="{Binding ConfirmDeleteRoleCommand}" />
                     </StackPanel>
                 </StackPanel>
             </Border>

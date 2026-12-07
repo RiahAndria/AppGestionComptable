@@ -21,7 +21,14 @@ public partial class MainViewModel : ViewModelBase
     private readonly DevelopmentDatabaseConnection? _databaseConnection;
     private readonly AuthenticationApiClient _authenticationApiClient;
     private HashSet<string> _roleCodes = new(StringComparer.OrdinalIgnoreCase);
+    private IReadOnlyCollection<string>? _permissionCodes;
     private string? _accessToken;
+
+    [ObservableProperty]
+    private string _currentUserName = "Espace utilisateur";
+
+    [ObservableProperty]
+    private string _currentUserRole = "Compte connecté";
 
     [ObservableProperty]
     private ViewModelBase _currentPage;
@@ -325,7 +332,8 @@ public partial class MainViewModel : ViewModelBase
 
     public bool IsStructureLocked => !CanOpenStructure;
 
-    public bool CanOpenUsersRoles => HasAccess(AppFeature.UsersRoles);
+    public bool CanOpenUsersRoles =>
+        HasAccess(AppFeature.UsersRoles) || RoleAccessPolicy.CanManageRoles(_roleCodes);
 
     public bool IsUsersRolesLocked => !CanOpenUsersRoles;
 
@@ -342,7 +350,7 @@ public partial class MainViewModel : ViewModelBase
     public bool IsNumberingLocked => !CanOpenNumbering;
 
     public bool CanOpenTaxesPayments =>
-        RoleAccessPolicy.GetTaxesPaymentsAccess(_roleCodes) != PageAccess.Denied;
+        RoleAccessPolicy.GetTaxesPaymentsAccess(_roleCodes, _permissionCodes) != PageAccess.Denied;
 
     public bool IsTaxesPaymentsLocked => !CanOpenTaxesPayments;
 
@@ -363,11 +371,13 @@ public partial class MainViewModel : ViewModelBase
                 LoginIdentifier.Trim(),
                 LoginPassword);
             var roleCodes = session.User.Roles;
+            _permissionCodes = session.User.Permissions;
             if (roleCodes is null || roleCodes.Count == 0)
             {
                 var currentUser = await _authenticationApiClient.GetCurrentUserAsync(
                     session.AccessToken);
                 roleCodes = currentUser.Roles;
+                _permissionCodes ??= currentUser.Permissions;
             }
 
             if (roleCodes is null || roleCodes.Count == 0)
@@ -378,6 +388,13 @@ public partial class MainViewModel : ViewModelBase
 
             _accessToken = session.AccessToken;
             _roleCodes = new HashSet<string>(roleCodes, StringComparer.OrdinalIgnoreCase);
+            CurrentUserName = string.Join(" ", new[] { session.User.FirstName, session.User.Name }
+                    .Where(value => !string.IsNullOrWhiteSpace(value)));
+            if (string.IsNullOrWhiteSpace(CurrentUserName))
+            {
+                CurrentUserName = session.User.Login;
+            }
+            CurrentUserRole = FormatRoleLabels(roleCodes);
             NotifyNavigationAccessProperties();
             NavigateToPage(AppFeature.Dashboard, CreateDashboard);
             IsAuthenticated = true;
@@ -561,6 +578,9 @@ public partial class MainViewModel : ViewModelBase
         var accessToken = _accessToken;
         _accessToken = null;
         _roleCodes.Clear();
+        _permissionCodes = null;
+        CurrentUserName = "Espace utilisateur";
+        CurrentUserRole = "Compte déconnecté";
         NotifyNavigationAccessProperties();
         IsAccessDenied = false;
         IsAuthenticated = false;
@@ -824,13 +844,18 @@ public partial class MainViewModel : ViewModelBase
                 page,
                 ShowFinancePage,
                 ShowBusinessPage,
-                RoleAccessPolicy.CanReverseAccountingEntries(_roleCodes)));
+                RoleAccessPolicy.CanReverseAccountingEntries(_roleCodes, _permissionCodes)));
 
     private void ShowAdminPage(AdminPage page)
     {
         var access = page == AdminPage.TaxesPayments
-            ? RoleAccessPolicy.GetTaxesPaymentsAccess(_roleCodes)
-            : RoleAccessPolicy.GetAccess(_roleCodes, RoleAccessPolicy.GetFeature(page));
+            ? RoleAccessPolicy.GetTaxesPaymentsAccess(_roleCodes, _permissionCodes)
+            : RoleAccessPolicy.GetAccess(
+                _roleCodes, RoleAccessPolicy.GetFeature(page), _permissionCodes);
+        if (page == AdminPage.UsersRoles && RoleAccessPolicy.CanManageRoles(_roleCodes))
+        {
+            access = PageAccess.Full;
+        }
         if (access == PageAccess.Denied)
         {
             IsAccessDenied = true;
@@ -842,12 +867,13 @@ public partial class MainViewModel : ViewModelBase
             page,
             page == AdminPage.UsersRoles ? _authenticationApiClient : null,
             page == AdminPage.UsersRoles ? _accessToken : null,
-            _roleCodes);
+            _roleCodes,
+            _permissionCodes);
     }
 
     private void NavigateToPage(AppFeature feature, Func<ViewModelBase> createPage)
     {
-        var access = RoleAccessPolicy.GetAccess(_roleCodes, feature);
+        var access = RoleAccessPolicy.GetAccess(_roleCodes, feature, _permissionCodes);
         if (access == PageAccess.Denied)
         {
             IsAccessDenied = true;
@@ -865,7 +891,23 @@ public partial class MainViewModel : ViewModelBase
     }
 
     private bool HasAccess(AppFeature feature) =>
-        RoleAccessPolicy.GetAccess(_roleCodes, feature) != PageAccess.Denied;
+        RoleAccessPolicy.GetAccess(_roleCodes, feature, _permissionCodes) != PageAccess.Denied;
+
+    private static string FormatRoleLabels(IEnumerable<string> roleCodes)
+    {
+        var labels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["ADMIN"] = "Administrateur",
+            ["CHEF_COMPTABLE"] = "Chef comptable",
+            ["COMPTABLE"] = "Comptable",
+            ["AGENT_FACTURATION"] = "Agent de facturation",
+            ["TRESORIER"] = "Trésorier",
+            ["DIRECTION"] = "Direction",
+            ["AUDITEUR"] = "Auditeur"
+        };
+        return string.Join(", ", roleCodes.Select(code =>
+            labels.TryGetValue(code, out var label) ? label : code.Replace('_', ' ')));
+    }
 
     private void NotifyNavigationAccessProperties()
     {

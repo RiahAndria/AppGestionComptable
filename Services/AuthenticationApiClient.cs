@@ -108,15 +108,51 @@ public sealed class AuthenticationApiClient
 
     public Task<IReadOnlyList<UserAccount>> GetUsersAsync(
         string accessToken,
+        string? search = null,
         CancellationToken cancellationToken = default) =>
         SendAuthorizedAsync<IReadOnlyList<UserAccount>>(
-            HttpMethod.Get, "api/users", accessToken, null, cancellationToken);
+            HttpMethod.Get,
+            string.IsNullOrWhiteSpace(search)
+                ? "api/users"
+                : $"api/users?search={Uri.EscapeDataString(search.Trim())}",
+            accessToken,
+            null,
+            cancellationToken);
 
     public Task<IReadOnlyList<RoleAccount>> GetRolesAsync(
         string accessToken,
         CancellationToken cancellationToken = default) =>
         SendAuthorizedAsync<IReadOnlyList<RoleAccount>>(
             HttpMethod.Get, "api/roles", accessToken, null, cancellationToken);
+
+    public Task<IReadOnlyList<PermissionAccount>> GetPermissionsAsync(
+        string accessToken,
+        CancellationToken cancellationToken = default) =>
+        SendAuthorizedAsync<IReadOnlyList<PermissionAccount>>(
+            HttpMethod.Get, "api/roles/permissions", accessToken, null, cancellationToken);
+
+    public Task<RoleAccount> SaveRoleAsync(
+        RoleSaveRequest role,
+        int? roleId,
+        string accessToken,
+        CancellationToken cancellationToken = default) =>
+        SendAuthorizedAsync<RoleAccount>(
+            roleId is null ? HttpMethod.Post : HttpMethod.Put,
+            roleId is null ? "api/roles" : $"api/roles/{roleId}",
+            accessToken,
+            role,
+            cancellationToken);
+
+    public async Task DeleteRoleAsync(
+        int roleId,
+        string accessToken,
+        CancellationToken cancellationToken = default)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Delete, $"api/roles/{roleId}");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        using var response = await _httpClient.SendAsync(request, cancellationToken);
+        await EnsureSuccessAsync(response, cancellationToken, authenticatedRequest: true);
+    }
 
     public Task<UserAccount> SetUserStatusAsync(
         int userId,
@@ -196,8 +232,7 @@ public sealed class AuthenticationApiClient
             HttpStatusCode.Unauthorized => authenticatedRequest
                 ? "Votre session a expiré ou n’est plus valide. Reconnectez-vous."
                 : "Identifiant ou mot de passe incorrect, ou compte inactif ou verrouillé.",
-            HttpStatusCode.Conflict =>
-                "Cet identifiant ou cette adresse e-mail est déjà utilisé.",
+            HttpStatusCode.Conflict => await ReadProblemMessageAsync(response, cancellationToken),
             HttpStatusCode.Forbidden =>
                 "Votre compte ne dispose pas des autorisations nécessaires pour cette requête.",
             (HttpStatusCode)429 =>
@@ -278,7 +313,8 @@ public sealed class AuthenticationApiClient
         string Login,
         string Name,
         string? FirstName,
-        IReadOnlyList<string>? Roles);
+        IReadOnlyList<string>? Roles,
+        IReadOnlyList<string>? Permissions);
 
     public sealed record RegistrationResponse(int Id, string Login, string Status);
 
@@ -294,7 +330,8 @@ public sealed class AuthenticationApiClient
         bool IsLocked,
         DateTimeOffset CreatedAt,
         DateTimeOffset? LastLoginAt,
-        IReadOnlyList<string> Roles)
+        IReadOnlyList<string> Roles,
+        IReadOnlyList<string>? Permissions = null)
     {
         public string FullName => string.Join(" ", new[] { FirstName, Name }
             .Where(value => !string.IsNullOrWhiteSpace(value)));
@@ -312,7 +349,25 @@ public sealed class AuthenticationApiClient
         public string RoleLabels => Roles.Count == 0 ? "Aucun rôle" : string.Join(", ", Roles);
     }
 
-    public sealed record RoleAccount(int Id, string Code, string? Label, string? Description);
+    public sealed record RoleAccount(
+        int Id,
+        string Code,
+        string? Label,
+        string? Description,
+        IReadOnlyList<string>? PermissionCodes = null,
+        int AssignedUserCount = 0,
+        bool IsSystem = false)
+    {
+        public bool CanDelete => !IsSystem && AssignedUserCount == 0;
+    }
+
+    public sealed record PermissionAccount(string Code, string Module, string Action, string Label);
+
+    public sealed record RoleSaveRequest(
+        string Code,
+        string Label,
+        string? Description,
+        IReadOnlyList<string> PermissionCodes);
 
     public sealed record ActivateUserRequest(
         string Login,

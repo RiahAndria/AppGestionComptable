@@ -26,12 +26,15 @@ public static class UserEndpoints
             .Produces<UserResponse>(StatusCodes.Status200OK)
             .RequireAuthorization();
 
-        app.MapGet("/api/users", async (IUserService users, CancellationToken cancellationToken) =>
-                TypedResults.Ok(await users.GetAllAsync(cancellationToken)))
+        app.MapGet("/api/users", async (
+            string? search,
+            IUserService users,
+            CancellationToken cancellationToken) =>
+                TypedResults.Ok(await users.GetAllAsync(search, cancellationToken)))
             .WithTags("Users")
             .WithName("ListUsers")
             .WithSummary("List users and their assigned roles")
-            .WithDescription("Returns account status, failed sign-in count, lock state and role codes.")
+            .WithDescription("Optionally filters users by login, name, email, phone or role using a contains search.")
             .Produces<IReadOnlyList<UserResponse>>(StatusCodes.Status200OK)
             .RequireAuthorization("UserReaders");
 

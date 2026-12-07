@@ -93,6 +93,7 @@ public sealed class AuthService(NpgsqlDataSource dataSource) : IAuthService
         }
 
         var roleCodes = new List<string>();
+        var permissionCodes = new List<string>();
         await using (var roles = new NpgsqlCommand(
             """
             SELECT r.CODE_ROLE
@@ -110,12 +111,31 @@ public sealed class AuthService(NpgsqlDataSource dataSource) : IAuthService
             }
         }
 
+        await using (var permissions = new NpgsqlCommand(
+            """
+            SELECT DISTINCT p.CODE_PERMISSION
+            FROM POSSEDER_ROLE ur
+            JOIN ACCORDER a ON a.NUMERO_ROLE = ur.NUMERO_ROLE
+            JOIN PERMISSION p ON p.NUMERO_PERMISSION = a.NUMERO_PERMISSION
+            WHERE ur.MATRICULE_UTILISATEUR = @userId
+            ORDER BY p.CODE_PERMISSION
+            """, connection, transaction))
+        {
+            permissions.Parameters.AddWithValue("userId", userId);
+            await using var permissionReader = await permissions.ExecuteReaderAsync(cancellationToken);
+            while (await permissionReader.ReadAsync(cancellationToken))
+            {
+                permissionCodes.Add(permissionReader.GetString(0));
+            }
+        }
+
         await transaction.CommitAsync(cancellationToken);
         return new SessionResponse(
             token,
             "Bearer",
             expiresAt,
-            new AuthenticatedUserResponse(userId, canonicalLogin, name, firstName, roleCodes));
+            new AuthenticatedUserResponse(
+                userId, canonicalLogin, name, firstName, roleCodes, permissionCodes));
     }
 
     public async Task RevokeSessionAsync(string token, CancellationToken cancellationToken)

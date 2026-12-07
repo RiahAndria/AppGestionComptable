@@ -19,8 +19,8 @@ internal sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) :
                 (StatusCodes.Status404NotFound, "Not Found", "The requested resource was not found."),
             ArgumentException =>
                 (StatusCodes.Status400BadRequest, "Bad Request", "The request is invalid."),
-            InvalidOperationException =>
-                (StatusCodes.Status409Conflict, "Conflict", "The request conflicts with the current state."),
+            InvalidOperationException conflict =>
+                (StatusCodes.Status409Conflict, "Conflict", conflict.Message),
             PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } =>
                 (StatusCodes.Status409Conflict, "Conflict", "A user or role with the same unique value already exists."),
             PostgresException { SqlState: PostgresErrorCodes.CheckViolation or PostgresErrorCodes.InvalidTextRepresentation } =>

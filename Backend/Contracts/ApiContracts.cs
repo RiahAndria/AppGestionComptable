@@ -104,10 +104,39 @@ public sealed record UserResponse(
     bool IsLocked,
     DateTimeOffset CreatedAt,
     DateTimeOffset? LastLoginAt,
-    IReadOnlyList<string> Roles);
+    IReadOnlyList<string> Roles,
+    IReadOnlyList<string>? Permissions = null);
 
 /// <summary>A role available for user assignment.</summary>
-public sealed record RoleResponse(int Id, string Code, string? Label, string? Description);
+public sealed record RoleResponse(
+    int Id,
+    string Code,
+    string? Label,
+    string? Description,
+    IReadOnlyList<string>? PermissionCodes = null,
+    int AssignedUserCount = 0,
+    bool IsSystem = false);
+
+public sealed record PermissionResponse(
+    string Code,
+    string Module,
+    string Action,
+    string Label);
+
+public sealed record SaveRoleRequest
+{
+    [Required, StringLength(20, MinimumLength = 2), RegularExpression("^[A-Z][A-Z0-9_]{1,19}$")]
+    public required string Code { get; init; }
+
+    [Required, StringLength(60, MinimumLength = 1)]
+    public required string Label { get; init; }
+
+    [StringLength(255)]
+    public string? Description { get; init; }
+
+    [Required]
+    public required string[] PermissionCodes { get; init; }
+}
 
 /// <summary>The authenticated identity returned after a successful sign-in.</summary>
 public sealed record AuthenticatedUserResponse(
@@ -115,7 +144,8 @@ public sealed record AuthenticatedUserResponse(
     string Login,
     string Name,
     string? FirstName,
-    IReadOnlyList<string> Roles);
+    IReadOnlyList<string> Roles,
+    IReadOnlyList<string>? Permissions = null);
 
 /// <summary>A bearer session token and its expiration time.</summary>
 public sealed record SessionResponse(
