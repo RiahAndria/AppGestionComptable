@@ -26,16 +26,18 @@ public static class UserEndpoints
             .Produces<UserResponse>(StatusCodes.Status200OK)
             .RequireAuthorization();
 
-        var group = app.MapGroup("/api/users")
-            .WithTags("Users")
-            .RequireAuthorization("Administrators");
-
-        group.MapGet("/", async (IUserService users, CancellationToken cancellationToken) =>
+        app.MapGet("/api/users", async (IUserService users, CancellationToken cancellationToken) =>
                 TypedResults.Ok(await users.GetAllAsync(cancellationToken)))
+            .WithTags("Users")
             .WithName("ListUsers")
             .WithSummary("List users and their assigned roles")
             .WithDescription("Returns account status, failed sign-in count, lock state and role codes.")
-            .Produces<IReadOnlyList<UserResponse>>(StatusCodes.Status200OK);
+            .Produces<IReadOnlyList<UserResponse>>(StatusCodes.Status200OK)
+            .RequireAuthorization("UserReaders");
+
+        var group = app.MapGroup("/api/users")
+            .WithTags("Users")
+            .RequireAuthorization("Administrators");
 
         group.MapPost("/", async (
             CreateUserRequest request,
@@ -77,6 +79,20 @@ public static class UserEndpoints
             .WithDescription("Activation also clears the failed sign-in counter; deactivation blocks sign-in.")
             .Produces<UserResponse>(StatusCodes.Status200OK)
             .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapPost("/{id:int}/activate", async (
+            int id,
+            ActivateUserRequest request,
+            IUserService users,
+            CancellationToken cancellationToken) =>
+                TypedResults.Ok(await users.ActivateAsync(id, request, cancellationToken)))
+            .WithName("ActivateUser")
+            .WithSummary("Review account details and roles, then activate a pending user")
+            .Produces<UserResponse>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesValidationProblem();
 
         group.MapPost("/{id:int}/unlock", async (
             int id,

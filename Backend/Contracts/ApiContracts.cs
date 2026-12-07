@@ -30,6 +30,9 @@ public sealed record CreateUserRequest
     [StringLength(20)]
     public string? Phone { get; init; }
 
+    [Range(1, int.MaxValue)]
+    public required int RoleId { get; init; }
+
     [Required, StringLength(256, MinimumLength = 12)]
     public required string Password { get; init; }
 }
@@ -59,6 +62,28 @@ public sealed record UpdateUserRequest
 /// <summary>Whether an account may sign in.</summary>
 public sealed record SetUserStatusRequest(bool IsActive);
 
+/// <summary>Profile fields and roles to confirm while activating a pending user.</summary>
+public sealed record ActivateUserRequest
+{
+    [Required, StringLength(50, MinimumLength = 3)]
+    public required string Login { get; init; }
+
+    [Required, StringLength(80, MinimumLength = 1)]
+    public required string Name { get; init; }
+
+    [StringLength(80)]
+    public string? FirstName { get; init; }
+
+    [EmailAddress, StringLength(150)]
+    public string? Email { get; init; }
+
+    [StringLength(20)]
+    public string? Phone { get; init; }
+
+    [Required]
+    public required int[] RoleIds { get; init; }
+}
+
 /// <summary>The role identifiers to assign to a user, replacing current assignments.</summary>
 public sealed record AssignRolesRequest
 {
@@ -85,7 +110,12 @@ public sealed record UserResponse(
 public sealed record RoleResponse(int Id, string Code, string? Label, string? Description);
 
 /// <summary>The authenticated identity returned after a successful sign-in.</summary>
-public sealed record AuthenticatedUserResponse(int Id, string Login, string Name, string? FirstName);
+public sealed record AuthenticatedUserResponse(
+    int Id,
+    string Login,
+    string Name,
+    string? FirstName,
+    IReadOnlyList<string> Roles);
 
 /// <summary>A bearer session token and its expiration time.</summary>
 public sealed record SessionResponse(

@@ -36,10 +36,18 @@
                         </Button>
                         <StackPanel IsVisible="{Binding IsDashboardGroupExpanded}"
                                     Margin="8,2,4,8" Spacing="2">
-                            <Button Content="Vue d’ensemble"
-                                    Classes="NavPage"
+                            <Button Classes="NavPage"
                                     Classes.active="{Binding IsDashboardActive}"
-                                    Command="{Binding ShowDashboardCommand}" />
+                                    IsEnabled="{Binding CanOpenDashboard}"
+                                    Command="{Binding ShowDashboardCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Vue d’ensemble" />
+                                    <Image Grid.Column="1"
+                                           Source="avares://Stage/Assets/Icons/locked.png"
+                                           Width="13" Height="13" Margin="8,0,0,0"
+                                           IsVisible="{Binding IsDashboardLocked}" />
+                                </Grid>
+                            </Button>
                         </StackPanel>
                     </StackPanel>
 
@@ -68,15 +76,39 @@
                         </Button>
                         <StackPanel IsVisible="{Binding IsReferencesGroupExpanded}"
                                     Margin="8,2,4,8" Spacing="2">
-                            <Button Content="Clients" Classes="NavPage"
+                            <Button Classes="NavPage"
                                     Classes.active="{Binding IsClientsActive}"
-                                    Command="{Binding ShowClientsCommand}" />
-                            <Button Content="Fournisseurs" Classes="NavPage"
+                                    IsEnabled="{Binding CanOpenClients}"
+                                    Command="{Binding ShowClientsCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Clients" />
+                                    <Image Grid.Column="1" Source="avares://Stage/Assets/Icons/locked.png"
+                                           Width="13" Height="13" Margin="8,0,0,0"
+                                           IsVisible="{Binding IsClientsLocked}" />
+                                </Grid>
+                            </Button>
+                            <Button Classes="NavPage"
                                     Classes.active="{Binding IsSuppliersActive}"
-                                    Command="{Binding ShowSuppliersCommand}" />
-                            <Button Content="Articles &amp; services" Classes="NavPage"
+                                    IsEnabled="{Binding CanOpenSuppliers}"
+                                    Command="{Binding ShowSuppliersCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Fournisseurs" />
+                                    <Image Grid.Column="1" Source="avares://Stage/Assets/Icons/locked.png"
+                                           Width="13" Height="13" Margin="8,0,0,0"
+                                           IsVisible="{Binding IsSuppliersLocked}" />
+                                </Grid>
+                            </Button>
+                            <Button Classes="NavPage"
                                     Classes.active="{Binding IsArticlesActive}"
-                                    Command="{Binding ShowArticlesCommand}" />
+                                    IsEnabled="{Binding CanOpenArticles}"
+                                    Command="{Binding ShowArticlesCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Articles &amp; services" />
+                                    <Image Grid.Column="1" Source="avares://Stage/Assets/Icons/locked.png"
+                                           Width="13" Height="13" Margin="8,0,0,0"
+                                           IsVisible="{Binding IsArticlesLocked}" />
+                                </Grid>
+                            </Button>
                         </StackPanel>
                     </StackPanel>
 
@@ -105,21 +137,56 @@
                         </Button>
                         <StackPanel IsVisible="{Binding IsBillingGroupExpanded}"
                                     Margin="8,2,4,8" Spacing="2">
-                            <Button Content="Factures" Classes="NavPage"
-                                    Classes.active="{Binding IsFacturationActive}"
-                                    Command="{Binding ShowFacturationCommand}" />
-                            <Button Content="Avoirs" Classes="NavPage"
-                                    Classes.active="{Binding IsCreditNotesActive}"
-                                    Command="{Binding ShowCreditNotesCommand}" />
-                            <Button Content="Factures d’acompte" Classes="NavPage"
-                                    Classes.active="{Binding IsAdvanceInvoicesActive}"
-                                    Command="{Binding ShowAdvanceInvoicesCommand}" />
-                            <Button Content="Devis" Classes="NavPage"
-                                    Classes.active="{Binding IsQuotesActive}"
-                                    Command="{Binding ShowQuotesCommand}" />
-                            <Button Content="Contrats récurrents" Classes="NavPage"
-                                    Classes.active="{Binding IsRecurringContractsActive}"
-                                    Command="{Binding ShowRecurringContractsCommand}" />
+                            <Button Classes="NavPage" Classes.active="{Binding IsFacturationActive}"
+                                    IsEnabled="{Binding CanOpenInvoices}"
+                                    Command="{Binding ShowFacturationCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Factures" />
+                                    <Image Grid.Column="1" Source="avares://Stage/Assets/Icons/locked.png"
+                                           Width="13" Height="13" Margin="8,0,0,0"
+                                           IsVisible="{Binding IsInvoicesLocked}" />
+                                </Grid>
+                            </Button>
+                            <Button Classes="NavPage" Classes.active="{Binding IsCreditNotesActive}"
+                                    IsEnabled="{Binding CanOpenCreditNotes}"
+                                    Command="{Binding ShowCreditNotesCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Avoirs" />
+                                    <Image Grid.Column="1" Source="avares://Stage/Assets/Icons/locked.png"
+                                           Width="13" Height="13" Margin="8,0,0,0"
+                                           IsVisible="{Binding IsCreditNotesLocked}" />
+                                </Grid>
+                            </Button>
+                            <Button Classes="NavPage" Classes.active="{Binding IsAdvanceInvoicesActive}"
+                                    IsEnabled="{Binding CanOpenAdvanceInvoices}"
+                                    Command="{Binding ShowAdvanceInvoicesCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Factures d’acompte" />
+                                    <Image Grid.Column="1" Source="avares://Stage/Assets/Icons/locked.png"
+                                           Width="13" Height="13" Margin="8,0,0,0"
+                                           IsVisible="{Binding IsAdvanceInvoicesLocked}" />
+                                </Grid>
+                            </Button>
+                            <Button Classes="NavPage" Classes.active="{Binding IsQuotesActive}"
+                                    IsEnabled="{Binding CanOpenQuotes}"
+                                    Command="{Binding ShowQuotesCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Devis" />
+                                    <Image Grid.Column="1" Source="avares://Stage/Assets/Icons/locked.png"
+                                           Width="13" Height="13" Margin="8,0,0,0"
+                                           IsVisible="{Binding IsQuotesLocked}" />
+                                </Grid>
+                            </Button>
+                            <Button Classes="NavPage" Classes.active="{Binding IsRecurringContractsActive}"
+                                    IsEnabled="{Binding CanOpenRecurringContracts}"
+                                    Command="{Binding ShowRecurringContractsCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Contrats récurrents" />
+                                    <Image Grid.Column="1" Source="avares://Stage/Assets/Icons/locked.png"
+                                           Width="13" Height="13" Margin="8,0,0,0"
+                                           IsVisible="{Binding IsRecurringContractsLocked}" />
+                                </Grid>
+                            </Button>
                         </StackPanel>
                     </StackPanel>
 
@@ -149,15 +216,36 @@
                         </Button>
                         <StackPanel IsVisible="{Binding IsTreasuryGroupExpanded}"
                                     Margin="8,2,4,8" Spacing="2">
-                            <Button Content="Comptes de trésorerie" Classes="NavPage"
-                                    Classes.active="{Binding IsTreasuryAccountsActive}"
-                                    Command="{Binding ShowTreasuryAccountsCommand}" />
-                            <Button Content="Règlements" Classes="NavPage"
-                                    Classes.active="{Binding IsPaymentsActive}"
-                                    Command="{Binding ShowPaymentsCommand}" />
-                            <Button Content="Incidents de paiement" Classes="NavPage"
-                                    Classes.active="{Binding IsPaymentIncidentsActive}"
-                                    Command="{Binding ShowPaymentIncidentsCommand}" />
+                            <Button Classes="NavPage" Classes.active="{Binding IsTreasuryAccountsActive}"
+                                    IsEnabled="{Binding CanOpenTreasuryAccounts}"
+                                    Command="{Binding ShowTreasuryAccountsCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Comptes de trésorerie" />
+                                    <Image Grid.Column="1" Source="avares://Stage/Assets/Icons/locked.png"
+                                           Width="13" Height="13" Margin="8,0,0,0"
+                                           IsVisible="{Binding IsTreasuryAccountsLocked}" />
+                                </Grid>
+                            </Button>
+                            <Button Classes="NavPage" Classes.active="{Binding IsPaymentsActive}"
+                                    IsEnabled="{Binding CanOpenPayments}"
+                                    Command="{Binding ShowPaymentsCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Règlements" />
+                                    <Image Grid.Column="1" Source="avares://Stage/Assets/Icons/locked.png"
+                                           Width="13" Height="13" Margin="8,0,0,0"
+                                           IsVisible="{Binding IsPaymentsLocked}" />
+                                </Grid>
+                            </Button>
+                            <Button Classes="NavPage" Classes.active="{Binding IsPaymentIncidentsActive}"
+                                    IsEnabled="{Binding CanOpenPaymentIncidents}"
+                                    Command="{Binding ShowPaymentIncidentsCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Incidents de paiement" />
+                                    <Image Grid.Column="1" Source="avares://Stage/Assets/Icons/locked.png"
+                                           Width="13" Height="13" Margin="8,0,0,0"
+                                           IsVisible="{Binding IsPaymentIncidentsLocked}" />
+                                </Grid>
+                            </Button>
                         </StackPanel>
                     </StackPanel>
 
@@ -186,21 +274,56 @@
                         </Button>
                         <StackPanel IsVisible="{Binding IsAccountingGroupExpanded}"
                                     Margin="8,2,4,8" Spacing="2">
-                            <Button Content="Plan comptable" Classes="NavPage"
-                                    Classes.active="{Binding IsAccountPlanActive}"
-                                    Command="{Binding ShowAccountPlanCommand}" />
-                            <Button Content="Journaux" Classes="NavPage"
-                                    Classes.active="{Binding IsJournalsActive}"
-                                    Command="{Binding ShowJournalsCommand}" />
-                            <Button Content="Écritures" Classes="NavPage"
-                                    Classes.active="{Binding IsAccountingEntriesActive}"
-                                    Command="{Binding ShowAccountingEntriesCommand}" />
-                            <Button Content="Lettrage" Classes="NavPage"
-                                    Classes.active="{Binding IsLettrageActive}"
-                                    Command="{Binding ShowLettrageCommand}" />
-                            <Button Content="États comptables" Classes="NavPage"
-                                    Classes.active="{Binding IsStatementsActive}"
-                                    Command="{Binding ShowStatementsCommand}" />
+                            <Button Classes="NavPage" Classes.active="{Binding IsAccountPlanActive}"
+                                    IsEnabled="{Binding CanOpenAccountPlan}"
+                                    Command="{Binding ShowAccountPlanCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Plan comptable" />
+                                    <Image Grid.Column="1" Source="avares://Stage/Assets/Icons/locked.png"
+                                           Width="13" Height="13" Margin="8,0,0,0"
+                                           IsVisible="{Binding IsAccountPlanLocked}" />
+                                </Grid>
+                            </Button>
+                            <Button Classes="NavPage" Classes.active="{Binding IsJournalsActive}"
+                                    IsEnabled="{Binding CanOpenJournals}"
+                                    Command="{Binding ShowJournalsCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Journaux" />
+                                    <Image Grid.Column="1" Source="avares://Stage/Assets/Icons/locked.png"
+                                           Width="13" Height="13" Margin="8,0,0,0"
+                                           IsVisible="{Binding IsJournalsLocked}" />
+                                </Grid>
+                            </Button>
+                            <Button Classes="NavPage" Classes.active="{Binding IsAccountingEntriesActive}"
+                                    IsEnabled="{Binding CanOpenAccountingEntries}"
+                                    Command="{Binding ShowAccountingEntriesCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Écritures" />
+                                    <Image Grid.Column="1" Source="avares://Stage/Assets/Icons/locked.png"
+                                           Width="13" Height="13" Margin="8,0,0,0"
+                                           IsVisible="{Binding IsAccountingEntriesLocked}" />
+                                </Grid>
+                            </Button>
+                            <Button Classes="NavPage" Classes.active="{Binding IsLettrageActive}"
+                                    IsEnabled="{Binding CanOpenLettrage}"
+                                    Command="{Binding ShowLettrageCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Lettrage" />
+                                    <Image Grid.Column="1" Source="avares://Stage/Assets/Icons/locked.png"
+                                           Width="13" Height="13" Margin="8,0,0,0"
+                                           IsVisible="{Binding IsLettrageLocked}" />
+                                </Grid>
+                            </Button>
+                            <Button Classes="NavPage" Classes.active="{Binding IsStatementsActive}"
+                                    IsEnabled="{Binding CanOpenStatements}"
+                                    Command="{Binding ShowStatementsCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="États comptables" />
+                                    <Image Grid.Column="1" Source="avares://Stage/Assets/Icons/locked.png"
+                                           Width="13" Height="13" Margin="8,0,0,0"
+                                           IsVisible="{Binding IsStatementsLocked}" />
+                                </Grid>
+                            </Button>
                         </StackPanel>
                     </StackPanel>
 
@@ -230,24 +353,66 @@
                         </Button>
                         <StackPanel IsVisible="{Binding IsAdministrationGroupExpanded}"
                                     Margin="8,2,4,8" Spacing="2">
-                            <Button Content="Paramètres de la structure" Classes="NavPage"
-                                    Classes.active="{Binding IsStructureActive}"
-                                    Command="{Binding ShowStructureCommand}" />
-                            <Button Content="Utilisateurs &amp; rôles" Classes="NavPage"
-                                    Classes.active="{Binding IsUsersRolesActive}"
-                                    Command="{Binding ShowUsersRolesCommand}" />
-                            <Button Content="Journal d’audit" Classes="NavPage"
-                                    Classes.active="{Binding IsAuditActive}"
-                                    Command="{Binding ShowAuditCommand}" />
-                            <Button Content="Exercices &amp; périodes" Classes="NavPage"
-                                    Classes.active="{Binding IsFiscalPeriodsActive}"
-                                    Command="{Binding ShowFiscalPeriodsCommand}" />
-                            <Button Content="Séquences de numérotation" Classes="NavPage"
-                                    Classes.active="{Binding IsNumberingActive}"
-                                    Command="{Binding ShowNumberingCommand}" />
-                            <Button Content="Taxes &amp; paiements" Classes="NavPage"
-                                    Classes.active="{Binding IsTaxesPaymentsActive}"
-                                    Command="{Binding ShowTaxesPaymentsCommand}" />
+                            <Button Classes="NavPage" Classes.active="{Binding IsStructureActive}"
+                                    IsEnabled="{Binding CanOpenStructure}"
+                                    Command="{Binding ShowStructureCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Paramètres de la structure" />
+                                    <Image Grid.Column="1" Source="avares://Stage/Assets/Icons/locked.png"
+                                           Width="13" Height="13" Margin="8,0,0,0"
+                                           IsVisible="{Binding IsStructureLocked}" />
+                                </Grid>
+                            </Button>
+                            <Button Classes="NavPage" Classes.active="{Binding IsUsersRolesActive}"
+                                    IsEnabled="{Binding CanOpenUsersRoles}"
+                                    Command="{Binding ShowUsersRolesCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Utilisateurs &amp; rôles" />
+                                    <Image Grid.Column="1" Source="avares://Stage/Assets/Icons/locked.png"
+                                           Width="13" Height="13" Margin="8,0,0,0"
+                                           IsVisible="{Binding IsUsersRolesLocked}" />
+                                </Grid>
+                            </Button>
+                            <Button Classes="NavPage" Classes.active="{Binding IsAuditActive}"
+                                    IsEnabled="{Binding CanOpenAudit}"
+                                    Command="{Binding ShowAuditCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Journal d’audit" />
+                                    <Image Grid.Column="1" Source="avares://Stage/Assets/Icons/locked.png"
+                                           Width="13" Height="13" Margin="8,0,0,0"
+                                           IsVisible="{Binding IsAuditLocked}" />
+                                </Grid>
+                            </Button>
+                            <Button Classes="NavPage" Classes.active="{Binding IsFiscalPeriodsActive}"
+                                    IsEnabled="{Binding CanOpenFiscalPeriods}"
+                                    Command="{Binding ShowFiscalPeriodsCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Exercices &amp; périodes" />
+                                    <Image Grid.Column="1" Source="avares://Stage/Assets/Icons/locked.png"
+                                           Width="13" Height="13" Margin="8,0,0,0"
+                                           IsVisible="{Binding IsFiscalPeriodsLocked}" />
+                                </Grid>
+                            </Button>
+                            <Button Classes="NavPage" Classes.active="{Binding IsNumberingActive}"
+                                    IsEnabled="{Binding CanOpenNumbering}"
+                                    Command="{Binding ShowNumberingCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Séquences de numérotation" />
+                                    <Image Grid.Column="1" Source="avares://Stage/Assets/Icons/locked.png"
+                                           Width="13" Height="13" Margin="8,0,0,0"
+                                           IsVisible="{Binding IsNumberingLocked}" />
+                                </Grid>
+                            </Button>
+                            <Button Classes="NavPage" Classes.active="{Binding IsTaxesPaymentsActive}"
+                                    IsEnabled="{Binding CanOpenTaxesPayments}"
+                                    Command="{Binding ShowTaxesPaymentsCommand}">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="Taxes &amp; paiements" />
+                                    <Image Grid.Column="1" Source="avares://Stage/Assets/Icons/locked.png"
+                                           Width="13" Height="13" Margin="8,0,0,0"
+                                           IsVisible="{Binding IsTaxesPaymentsLocked}" />
+                                </Grid>
+                            </Button>
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>

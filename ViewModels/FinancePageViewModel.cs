@@ -56,16 +56,19 @@ public partial class FinancePageViewModel : ViewModelBase
 
     private readonly Action<FinancePage> _navigateToFinancePage;
     private readonly Action<BusinessPage> _navigateToBusinessPage;
+    private readonly bool _canReverseAccountingEntries;
 
     public FinancePageViewModel(
         FinancePage page,
         Action<FinancePage> navigateToFinancePage,
-        Action<BusinessPage> navigateToBusinessPage)
+        Action<BusinessPage> navigateToBusinessPage,
+        bool canReverseAccountingEntries = false)
         : base(GetTitle(page), GetDescription(page))
     {
         Page = page;
         _navigateToFinancePage = navigateToFinancePage;
         _navigateToBusinessPage = navigateToBusinessPage;
+        _canReverseAccountingEntries = canReverseAccountingEntries;
         PaymentAllocations.CollectionChanged += OnPaymentAllocationsChanged;
         EntryLines.CollectionChanged += OnEntryLinesChanged;
         LettrageLines.CollectionChanged += OnLettrageLinesChanged;
@@ -109,6 +112,8 @@ public partial class FinancePageViewModel : ViewModelBase
     public bool IsLettragePage => Page == FinancePage.Lettrage;
 
     public bool IsStatementsPage => Page == FinancePage.Statements;
+
+    public bool CanReverseEntry => _canReverseAccountingEntries;
 
     public bool IsAllDirections => SelectedDirection == "all";
 
@@ -356,7 +361,13 @@ public partial class FinancePageViewModel : ViewModelBase
     private void ShowJournalDialog() => DialogKind = "journal";
 
     [RelayCommand]
-    private void ShowReverseEntryDialog() => DialogKind = "reverse-entry";
+    private void ShowReverseEntryDialog()
+    {
+        if (CanReverseEntry)
+        {
+            DialogKind = "reverse-entry";
+        }
+    }
 
     [RelayCommand]
     private void ShowOfficialEditionDialog() => DialogKind = "official-edition";

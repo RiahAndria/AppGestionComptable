@@ -10,6 +10,14 @@ public static class AuthEndpoints
     {
         var group = app.MapGroup("/api/auth").WithTags("Authentication");
 
+        group.MapGet("/registration-roles", async (
+            IRoleService roles,
+            CancellationToken cancellationToken) =>
+                TypedResults.Ok(await roles.GetRegistrationRolesAsync(cancellationToken)))
+            .WithName("ListRegistrationRoles")
+            .WithSummary("List roles that may be requested during registration")
+            .Produces<IReadOnlyList<RoleResponse>>(StatusCodes.Status200OK);
+
         group.MapPost("/login", async (
             LoginRequest request,
             IAuthService authService,
@@ -43,7 +51,7 @@ public static class AuthEndpoints
         })
             .WithName("Register")
             .WithSummary("Register an account pending administrator activation")
-            .WithDescription("Creates an inactive account; an administrator must activate it before sign-in.")
+            .WithDescription("Creates an inactive account with one existing business role; an administrator must activate it before sign-in.")
             .Produces<RegistrationResponse>(StatusCodes.Status201Created)
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesValidationProblem()

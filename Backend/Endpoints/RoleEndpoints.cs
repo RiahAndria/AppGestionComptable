@@ -16,6 +16,6 @@ public static class RoleEndpoints
             .WithSummary("List roles available for assignment")
             .WithDescription("Returns the role identifiers and labels accepted by the user role-assignment endpoint.")
             .Produces<IReadOnlyList<RoleResponse>>(StatusCodes.Status200OK)
-            .RequireAuthorization("Administrators");
+            .RequireAuthorization("UserReaders");
     }
 }

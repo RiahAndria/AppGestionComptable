@@ -26,8 +26,12 @@ builder.Services
     .AddScheme<AuthenticationSchemeOptions, SessionAuthenticationHandler>(
         SessionAuthenticationHandler.SchemeName, _ => { });
 builder.Services.AddAuthorization(options =>
+{
     options.AddPolicy("Administrators", policy =>
-        policy.RequireAuthenticatedUser().RequireRole("ADMIN")));
+        policy.RequireAuthenticatedUser().RequireRole("ADMIN"));
+    options.AddPolicy("UserReaders", policy =>
+        policy.RequireAuthenticatedUser().RequireRole("ADMIN", "AUDITEUR"));
+});
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -57,6 +61,10 @@ if (app.Environment.IsDevelopment())
 app.MapAuthEndpoints();
 app.MapUserEndpoints();
 app.MapRoleEndpoints();
+
+await RoleService.SeedDefaultsAsync(
+    app.Services.GetRequiredService<NpgsqlDataSource>(),
+    app.Lifetime.ApplicationStopping);
 
 await BootstrapAdmin.InitializeAsync(
     app.Services,

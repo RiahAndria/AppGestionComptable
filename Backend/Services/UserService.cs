@@ -41,6 +41,21 @@ public sealed class UserService(NpgsqlDataSource dataSource) : IUserService
         }
 
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using (var role = new NpgsqlCommand(
+            "SELECT CODE_ROLE FROM ROLE WHERE NUMERO_ROLE = @roleId",
+            connection,
+            transaction))
+        {
+            role.Parameters.AddWithValue("roleId", request.RoleId);
+            var roleCode = await role.ExecuteScalarAsync(cancellationToken) as string;
+            if (roleCode is null || !RoleCatalog.CanRequestAtRegistration(roleCode))
+            {
+                throw new ArgumentException(
+                    "Choose an existing business role available for registration.");
+            }
+        }
+
         await using var command = new NpgsqlCommand(
             """
             INSERT INTO UTILISATEUR
@@ -48,12 +63,24 @@ public sealed class UserService(NpgsqlDataSource dataSource) : IUserService
             VALUES
                 (@login, @passwordHash, @name, @firstName, @email, @phone, @isActive)
             RETURNING MATRICULE_UTILISATEUR
-            """, connection);
+            """, connection, transaction);
         AddUserParameters(command, login, name, request.FirstName, request.Email, request.Phone);
         command.Parameters.AddWithValue("passwordHash", PasswordHasher.Hash(request.Password));
         command.Parameters.AddWithValue("isActive", isActive);
         var id = (int)(await command.ExecuteScalarAsync(cancellationToken)
             ?? throw new InvalidOperationException("The user was not created."));
+        await using (var assign = new NpgsqlCommand(
+            """
+            INSERT INTO POSSEDER_ROLE (MATRICULE_UTILISATEUR, NUMERO_ROLE)
+            VALUES (@userId, @roleId)
+            """, connection, transaction))
+        {
+            assign.Parameters.AddWithValue("userId", id);
+            assign.Parameters.AddWithValue("roleId", request.RoleId);
+            await assign.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
         return await GetByIdAsync(connection, id, cancellationToken);
     }
 
@@ -118,6 +145,91 @@ public sealed class UserService(NpgsqlDataSource dataSource) : IUserService
             throw new KeyNotFoundException();
         }
 
+        return await GetByIdAsync(connection, id, cancellationToken);
+    }
+
+    public async Task<UserResponse> ActivateAsync(
+        int id,
+        ActivateUserRequest request,
+        CancellationToken cancellationToken)
+    {
+        var login = request.Login.Trim();
+        var name = request.Name.Trim();
+        var roleIds = request.RoleIds;
+        if (login.Length == 0 || name.Length == 0)
+        {
+            throw new ArgumentException("Login and name are required.");
+        }
+
+        if (roleIds.Length == 0
+            || roleIds.Any(roleId => roleId <= 0)
+            || roleIds.Distinct().Count() != roleIds.Length)
+        {
+            throw new ArgumentException("At least one unique, positive role identifier is required.");
+        }
+
+        await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using (var exists = new NpgsqlCommand(
+            "SELECT 1 FROM UTILISATEUR WHERE MATRICULE_UTILISATEUR = @id FOR UPDATE",
+            connection,
+            transaction))
+        {
+            exists.Parameters.AddWithValue("id", id);
+            if (await exists.ExecuteScalarAsync(cancellationToken) is null)
+            {
+                throw new KeyNotFoundException();
+            }
+        }
+
+        await using (var validate = new NpgsqlCommand(
+            "SELECT COUNT(*) FROM ROLE WHERE NUMERO_ROLE = ANY(@roleIds)",
+            connection,
+            transaction))
+        {
+            validate.Parameters.AddWithValue("roleIds", roleIds);
+            if ((long)(await validate.ExecuteScalarAsync(cancellationToken)
+                ?? throw new InvalidOperationException()) != roleIds.Length)
+            {
+                throw new ArgumentException("One or more role identifiers do not exist.");
+            }
+        }
+
+        await using (var update = new NpgsqlCommand(
+            """
+            UPDATE UTILISATEUR
+            SET LOGIN = @login, NOM = @name, PRENOM = @firstName, EMAIL = @email,
+                TELEPHONE = @phone, EST_ACTIF = TRUE, NB_ECHECS_CONNEXION = 0
+            WHERE MATRICULE_UTILISATEUR = @id
+            """, connection, transaction))
+        {
+            AddUserParameters(update, login, name, request.FirstName, request.Email, request.Phone);
+            update.Parameters.AddWithValue("id", id);
+            await update.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await using (var remove = new NpgsqlCommand(
+            "DELETE FROM POSSEDER_ROLE WHERE MATRICULE_UTILISATEUR = @id",
+            connection,
+            transaction))
+        {
+            remove.Parameters.AddWithValue("id", id);
+            await remove.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        foreach (var roleId in roleIds)
+        {
+            await using var assign = new NpgsqlCommand(
+                """
+                INSERT INTO POSSEDER_ROLE (MATRICULE_UTILISATEUR, NUMERO_ROLE)
+                VALUES (@id, @roleId)
+                """, connection, transaction);
+            assign.Parameters.AddWithValue("id", id);
+            assign.Parameters.AddWithValue("roleId", roleId);
+            await assign.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await transaction.CommitAsync(cancellationToken);
         return await GetByIdAsync(connection, id, cancellationToken);
     }
 

@@ -132,7 +132,7 @@
                                    TextWrapping="Wrap" />
                     </StackPanel>
 
-                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto"
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto"
                           ColumnSpacing="12" RowSpacing="10">
                         <StackPanel Spacing="5">
                             <TextBlock Text="Nom" Classes="FieldLabel" />
@@ -159,12 +159,20 @@
                             <TextBox Text="{Binding AccountPhone, Mode=TwoWay}"
                                      PlaceholderText="Téléphone (facultatif)" MaxLength="20" />
                         </StackPanel>
-                        <StackPanel Grid.Row="3" Spacing="5">
+                        <StackPanel Grid.Row="3" Grid.ColumnSpan="2" Spacing="5">
+                            <TextBlock Text="Rôle demandé" Classes="FieldLabel" />
+                            <ComboBox ItemsSource="{Binding RegistrationRoles}"
+                                      SelectedItem="{Binding SelectedAccountRole, Mode=TwoWay}"
+                                      DisplayMemberBinding="{Binding Label}"
+                                      PlaceholderText="Choisir un rôle"
+                                      IsEnabled="{Binding HasRegistrationRoles}" />
+                        </StackPanel>
+                        <StackPanel Grid.Row="4" Spacing="5">
                             <TextBlock Text="Mot de passe" Classes="FieldLabel" />
                             <TextBox Text="{Binding AccountPassword, Mode=TwoWay}"
                                      PasswordChar="*" PlaceholderText="12 caractères minimum" />
                         </StackPanel>
-                        <StackPanel Grid.Row="3" Grid.Column="1" Spacing="5">
+                        <StackPanel Grid.Row="4" Grid.Column="1" Spacing="5">
                             <TextBlock Text="Confirmation" Classes="FieldLabel" />
                             <TextBox Text="{Binding AccountPasswordConfirmation, Mode=TwoWay}"
                                      PasswordChar="*" PlaceholderText="Confirmer" />
@@ -191,7 +199,11 @@
             </Border>
         </Grid>
 
-        <Grid IsVisible="{Binding IsAuthenticated}" ColumnDefinitions="240,*" RowDefinitions="Auto,*">
+        <Grid IsVisible="{Binding IsAuthenticated}">
+            <Grid Classes="ApplicationShell"
+                  Classes.access-denied="{Binding IsAccessDenied}"
+                  ColumnDefinitions="240,*"
+                  RowDefinitions="Auto,*">
             <shared:NavigationView Grid.Column="0" Grid.RowSpan="2" />
 
             <Border Grid.Column="1" Grid.Row="0" Classes="TopBar">
@@ -205,9 +217,24 @@
                             <TextBlock Text="›" Classes="BreadcrumbSeparator"
                                        VerticalAlignment="Center" />
                         </StackPanel>
-                        <TextBlock Text="{Binding CurrentPage.Title}"
-                                   Classes="TopBarPageTitle"
-                                   TextTrimming="CharacterEllipsis" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <TextBlock Text="{Binding CurrentPage.Title}"
+                                       Classes="TopBarPageTitle"
+                                       TextTrimming="CharacterEllipsis"
+                                       VerticalAlignment="Center" />
+                            <Border IsVisible="{Binding CurrentPage.IsReadOnly}"
+                                    Background="#EFF6FF"
+                                    BorderBrush="#BFDBFE"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="7,2"
+                                    VerticalAlignment="Center">
+                                <TextBlock Text="Lecture seule"
+                                           FontSize="10"
+                                           FontWeight="SemiBold"
+                                           Foreground="#1D4ED8" />
+                            </Border>
+                        </StackPanel>
                         <TextBlock Text="{Binding DatabaseConnectionStatus}"
                                    Classes="DevelopmentDatabaseStatus"
                                    IsVisible="{Binding IsDevelopmentDatabaseStatusVisible}"
@@ -263,9 +290,40 @@
                     <TextBlock Text="{Binding CurrentPage.Description}"
                                Classes="Subtitle"
                                IsVisible="{Binding CurrentPage.HasDescription}" />
-                    <ContentControl Content="{Binding CurrentPage}" />
+                    <ContentControl Content="{Binding CurrentPage}"
+                                    IsHitTestVisible="{Binding CurrentPage.IsInteractive}" />
                 </StackPanel>
             </ScrollViewer>
+            </Grid>
+
+            <Border IsVisible="{Binding IsAccessDenied}"
+                    Background="#B3F4F6F9"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Stretch">
+                <Border Background="#FFFFFF"
+                        BorderBrush="#CBD5E1"
+                        BorderThickness="1"
+                        CornerRadius="12"
+                        Padding="28"
+                        MaxWidth="440"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+                    <StackPanel Spacing="16" HorizontalAlignment="Center">
+                        <Image Source="avares://Stage/Assets/Icons/locked.png"
+                               Width="38" Height="38" />
+                        <TextBlock Text="Vous n'avez pas les autorisations nécessaires pour cette fonctionnalité"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   Foreground="#334155" />
+                        <Button Content="Retour"
+                                Classes="FilterButton"
+                                HorizontalAlignment="Center"
+                                Command="{Binding DismissAccessDeniedCommand}" />
+                    </StackPanel>
+                </Border>
+            </Border>
         </Grid>
     </Grid>
 </Window>

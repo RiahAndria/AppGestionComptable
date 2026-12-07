@@ -1,9 +1,11 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using System;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Net.Http;
 using System.Net.Mail;
 using System.Text.Json;
@@ -18,6 +20,7 @@ public partial class MainViewModel : ViewModelBase
     private readonly HashSet<string> _manuallyExpandedGroups = [];
     private readonly DevelopmentDatabaseConnection? _databaseConnection;
     private readonly AuthenticationApiClient _authenticationApiClient;
+    private HashSet<string> _roleCodes = new(StringComparer.OrdinalIgnoreCase);
     private string? _accessToken;
 
     [ObservableProperty]
@@ -31,6 +34,9 @@ public partial class MainViewModel : ViewModelBase
 
     [ObservableProperty]
     private bool _isBusy;
+
+    [ObservableProperty]
+    private bool _isAccessDenied;
 
     [ObservableProperty]
     private string _loginIdentifier = string.Empty;
@@ -57,6 +63,12 @@ public partial class MainViewModel : ViewModelBase
     private string _accountPhone = string.Empty;
 
     [ObservableProperty]
+    private ObservableCollection<AuthenticationApiClient.RoleAccount> _registrationRoles = [];
+
+    [ObservableProperty]
+    private AuthenticationApiClient.RoleAccount? _selectedAccountRole;
+
+    [ObservableProperty]
     private string _accountPassword = string.Empty;
 
     [ObservableProperty]
@@ -78,6 +90,7 @@ public partial class MainViewModel : ViewModelBase
         _databaseConnection = databaseConnection;
         _authenticationApiClient = authenticationApiClient;
         _currentPage = CreateDashboard();
+        _currentPage.IsReadOnly = true;
 
         if (databaseConnection is not null)
         {
@@ -96,6 +109,8 @@ public partial class MainViewModel : ViewModelBase
     public bool IsNotBusy => !IsBusy;
 
     public bool HasAuthenticationMessage => !string.IsNullOrWhiteSpace(AuthenticationMessage);
+
+    public bool HasRegistrationRoles => RegistrationRoles.Count > 0;
 
     public string BreadcrumbCategory => CurrentPage switch
     {
@@ -238,6 +253,99 @@ public partial class MainViewModel : ViewModelBase
 
     public bool IsStatementsActive => IsFinancePageActive(FinancePage.Statements);
 
+    public bool CanOpenDashboard => HasAccess(AppFeature.Dashboard);
+
+    public bool IsDashboardLocked => !CanOpenDashboard;
+
+    public bool CanOpenClients => HasAccess(AppFeature.ClientsSuppliers);
+
+    public bool IsClientsLocked => !CanOpenClients;
+
+    public bool CanOpenSuppliers => HasAccess(AppFeature.ClientsSuppliers);
+
+    public bool IsSuppliersLocked => !CanOpenSuppliers;
+
+    public bool CanOpenArticles => HasAccess(AppFeature.Catalogue);
+
+    public bool IsArticlesLocked => !CanOpenArticles;
+
+    public bool CanOpenInvoices => HasAccess(AppFeature.Invoices);
+
+    public bool IsInvoicesLocked => !CanOpenInvoices;
+
+    public bool CanOpenCreditNotes => HasAccess(AppFeature.CreditNotesAndAdvances);
+
+    public bool IsCreditNotesLocked => !CanOpenCreditNotes;
+
+    public bool CanOpenAdvanceInvoices => HasAccess(AppFeature.CreditNotesAndAdvances);
+
+    public bool IsAdvanceInvoicesLocked => !CanOpenAdvanceInvoices;
+
+    public bool CanOpenQuotes => HasAccess(AppFeature.QuotesAndRecurringContracts);
+
+    public bool IsQuotesLocked => !CanOpenQuotes;
+
+    public bool CanOpenRecurringContracts => HasAccess(AppFeature.QuotesAndRecurringContracts);
+
+    public bool IsRecurringContractsLocked => !CanOpenRecurringContracts;
+
+    public bool CanOpenTreasuryAccounts => HasAccess(AppFeature.TreasuryAccounts);
+
+    public bool IsTreasuryAccountsLocked => !CanOpenTreasuryAccounts;
+
+    public bool CanOpenPayments => HasAccess(AppFeature.Payments);
+
+    public bool IsPaymentsLocked => !CanOpenPayments;
+
+    public bool CanOpenPaymentIncidents => HasAccess(AppFeature.PaymentIncidents);
+
+    public bool IsPaymentIncidentsLocked => !CanOpenPaymentIncidents;
+
+    public bool CanOpenAccountPlan => HasAccess(AppFeature.AccountPlan);
+
+    public bool IsAccountPlanLocked => !CanOpenAccountPlan;
+
+    public bool CanOpenJournals => HasAccess(AppFeature.Journals);
+
+    public bool IsJournalsLocked => !CanOpenJournals;
+
+    public bool CanOpenAccountingEntries => HasAccess(AppFeature.AccountingEntries);
+
+    public bool IsAccountingEntriesLocked => !CanOpenAccountingEntries;
+
+    public bool CanOpenLettrage => HasAccess(AppFeature.Reconciliation);
+
+    public bool IsLettrageLocked => !CanOpenLettrage;
+
+    public bool CanOpenStatements => HasAccess(AppFeature.Statements);
+
+    public bool IsStatementsLocked => !CanOpenStatements;
+
+    public bool CanOpenStructure => HasAccess(AppFeature.Structure);
+
+    public bool IsStructureLocked => !CanOpenStructure;
+
+    public bool CanOpenUsersRoles => HasAccess(AppFeature.UsersRoles);
+
+    public bool IsUsersRolesLocked => !CanOpenUsersRoles;
+
+    public bool CanOpenAudit => HasAccess(AppFeature.Audit);
+
+    public bool IsAuditLocked => !CanOpenAudit;
+
+    public bool CanOpenFiscalPeriods => HasAccess(AppFeature.FiscalPeriods);
+
+    public bool IsFiscalPeriodsLocked => !CanOpenFiscalPeriods;
+
+    public bool CanOpenNumbering => HasAccess(AppFeature.Numbering);
+
+    public bool IsNumberingLocked => !CanOpenNumbering;
+
+    public bool CanOpenTaxesPayments =>
+        RoleAccessPolicy.GetTaxesPaymentsAccess(_roleCodes) != PageAccess.Denied;
+
+    public bool IsTaxesPaymentsLocked => !CanOpenTaxesPayments;
+
     [RelayCommand]
     private async Task LoginAsync()
     {
@@ -254,8 +362,24 @@ public partial class MainViewModel : ViewModelBase
             var session = await _authenticationApiClient.LoginAsync(
                 LoginIdentifier.Trim(),
                 LoginPassword);
+            var roleCodes = session.User.Roles;
+            if (roleCodes is null || roleCodes.Count == 0)
+            {
+                var currentUser = await _authenticationApiClient.GetCurrentUserAsync(
+                    session.AccessToken);
+                roleCodes = currentUser.Roles;
+            }
+
+            if (roleCodes is null || roleCodes.Count == 0)
+            {
+                throw new InvalidDataException(
+                    "L’API n’a retourné aucun rôle pour ce compte. Vérifiez son attribution dans la base de données.");
+            }
+
             _accessToken = session.AccessToken;
-            CurrentPage = CreateDashboard();
+            _roleCodes = new HashSet<string>(roleCodes, StringComparer.OrdinalIgnoreCase);
+            NotifyNavigationAccessProperties();
+            NavigateToPage(AppFeature.Dashboard, CreateDashboard);
             IsAuthenticated = true;
             IsCreatingAccount = false;
             LoginPassword = string.Empty;
@@ -273,9 +397,9 @@ public partial class MainViewModel : ViewModelBase
         {
             AuthenticationMessage = "La réponse du serveur est invalide. Réessayez plus tard.";
         }
-        catch (InvalidDataException)
+        catch (InvalidDataException exception)
         {
-            AuthenticationMessage = "La réponse du serveur est incomplète. Réessayez plus tard.";
+            AuthenticationMessage = exception.Message;
         }
         finally
         {
@@ -284,10 +408,44 @@ public partial class MainViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void ShowAccountCreation()
+    private async Task ShowAccountCreationAsync()
     {
         AuthenticationMessage = string.Empty;
         IsCreatingAccount = true;
+        IsBusy = true;
+        try
+        {
+            var selectedRoleId = SelectedAccountRole?.Id;
+            RegistrationRoles = new ObservableCollection<AuthenticationApiClient.RoleAccount>(
+                await _authenticationApiClient.GetRegistrationRolesAsync());
+            SelectedAccountRole = RegistrationRoles.FirstOrDefault(role => role.Id == selectedRoleId)
+                ?? RegistrationRoles.FirstOrDefault();
+            if (!HasRegistrationRoles)
+            {
+                AuthenticationMessage = "Aucun rôle métier n’est actuellement disponible pour l’inscription.";
+            }
+        }
+        catch (AuthenticationApiException exception)
+        {
+            AuthenticationMessage = exception.Message;
+        }
+        catch (HttpRequestException)
+        {
+            AuthenticationMessage =
+                "Impossible de charger les rôles. Vérifiez que l’API est démarrée et que son adresse est correcte.";
+        }
+        catch (JsonException)
+        {
+            AuthenticationMessage = "La liste des rôles retournée par le serveur est invalide.";
+        }
+        catch (InvalidDataException exception)
+        {
+            AuthenticationMessage = exception.Message;
+        }
+        finally
+        {
+            IsBusy = false;
+        }
     }
 
     [RelayCommand]
@@ -342,6 +500,13 @@ public partial class MainViewModel : ViewModelBase
             return;
         }
 
+        if (SelectedAccountRole is null
+            || !RegistrationRoles.Any(role => role.Id == SelectedAccountRole.Id))
+        {
+            AuthenticationMessage = "Choisissez un rôle métier disponible dans la liste.";
+            return;
+        }
+
         IsBusy = true;
         try
         {
@@ -352,7 +517,8 @@ public partial class MainViewModel : ViewModelBase
                     string.IsNullOrWhiteSpace(AccountFirstName) ? null : AccountFirstName.Trim(),
                     string.IsNullOrWhiteSpace(email) ? null : email,
                     string.IsNullOrWhiteSpace(phone) ? null : phone,
-                    AccountPassword));
+                    AccountPassword,
+                    SelectedAccountRole.Id));
 
             LoginIdentifier = login;
             LoginPassword = string.Empty;
@@ -394,6 +560,9 @@ public partial class MainViewModel : ViewModelBase
     {
         var accessToken = _accessToken;
         _accessToken = null;
+        _roleCodes.Clear();
+        NotifyNavigationAccessProperties();
+        IsAccessDenied = false;
         IsAuthenticated = false;
         IsCreatingAccount = false;
         LoginPassword = string.Empty;
@@ -429,11 +598,13 @@ public partial class MainViewModel : ViewModelBase
             return;
         }
 
-        CurrentPage = new ProfilePageViewModel(
-            _authenticationApiClient,
-            _accessToken,
-            LogoutAsync);
+        NavigateToPage(
+            AppFeature.Profile,
+            () => new ProfilePageViewModel(_authenticationApiClient, _accessToken, LogoutAsync));
     }
+
+    [RelayCommand]
+    private void DismissAccessDenied() => IsAccessDenied = false;
 
     [RelayCommand]
     private void ToggleDashboardGroup() => ToggleGroup("dashboard", IsDashboardCategoryActive);
@@ -455,39 +626,39 @@ public partial class MainViewModel : ViewModelBase
         ToggleGroup("administration", IsAdministrationCategoryActive);
 
     [RelayCommand]
-    private void ShowDashboard() => CurrentPage = CreateDashboard();
+    private void ShowDashboard() => NavigateToPage(AppFeature.Dashboard, CreateDashboard);
 
     [RelayCommand]
     private void ShowFacturation() =>
-        CurrentPage = new FacturationViewModel(() => ShowBusinessPage(BusinessPage.InvoiceEditor));
+        NavigateToPage(
+            AppFeature.Invoices,
+            () => new FacturationViewModel(() => ShowBusinessPage(BusinessPage.InvoiceEditor)));
 
     [RelayCommand]
-    private void ShowReglements() => CurrentPage = new ReglementsViewModel();
+    private void ShowReglements() =>
+        NavigateToPage(AppFeature.Payments, () => new ReglementsViewModel());
 
     [RelayCommand]
-    private void ShowComptabilite() => CurrentPage = new ComptabiliteViewModel();
+    private void ShowComptabilite() =>
+        NavigateToPage(AppFeature.AccountPlan, () => new ComptabiliteViewModel());
 
     [RelayCommand]
-    private void ShowStructure() => CurrentPage = new AdminPageViewModel(AdminPage.Structure);
+    private void ShowStructure() => ShowAdminPage(AdminPage.Structure);
 
     [RelayCommand]
-    private void ShowUsersRoles() =>
-        CurrentPage = new AdminPageViewModel(
-            AdminPage.UsersRoles,
-            _authenticationApiClient,
-            _accessToken);
+    private void ShowUsersRoles() => ShowAdminPage(AdminPage.UsersRoles);
 
     [RelayCommand]
-    private void ShowAudit() => CurrentPage = new AdminPageViewModel(AdminPage.Audit);
+    private void ShowAudit() => ShowAdminPage(AdminPage.Audit);
 
     [RelayCommand]
-    private void ShowFiscalPeriods() => CurrentPage = new AdminPageViewModel(AdminPage.FiscalPeriods);
+    private void ShowFiscalPeriods() => ShowAdminPage(AdminPage.FiscalPeriods);
 
     [RelayCommand]
-    private void ShowNumbering() => CurrentPage = new AdminPageViewModel(AdminPage.Numbering);
+    private void ShowNumbering() => ShowAdminPage(AdminPage.Numbering);
 
     [RelayCommand]
-    private void ShowTaxesPayments() => CurrentPage = new AdminPageViewModel(AdminPage.TaxesPayments);
+    private void ShowTaxesPayments() => ShowAdminPage(AdminPage.TaxesPayments);
 
     [RelayCommand]
     private void ShowClients() => ShowBusinessPage(BusinessPage.Clients);
@@ -628,7 +799,9 @@ public partial class MainViewModel : ViewModelBase
         CurrentPage is FinancePageViewModel financePage && financePage.Page == page;
 
     private void ShowBusinessPage(BusinessPage page) =>
-        CurrentPage = new BusinessPageViewModel(page, ShowBusinessPage);
+        NavigateToPage(
+            RoleAccessPolicy.GetFeature(page),
+            () => new BusinessPageViewModel(page, ShowBusinessPage));
 
     private async Task VerifyDatabaseConnectionAsync(DevelopmentDatabaseConnection databaseConnection)
     {
@@ -645,7 +818,104 @@ public partial class MainViewModel : ViewModelBase
     }
 
     private void ShowFinancePage(FinancePage page) =>
-        CurrentPage = new FinancePageViewModel(page, ShowFinancePage, ShowBusinessPage);
+        NavigateToPage(
+            RoleAccessPolicy.GetFeature(page),
+            () => new FinancePageViewModel(
+                page,
+                ShowFinancePage,
+                ShowBusinessPage,
+                RoleAccessPolicy.CanReverseAccountingEntries(_roleCodes)));
+
+    private void ShowAdminPage(AdminPage page)
+    {
+        var access = page == AdminPage.TaxesPayments
+            ? RoleAccessPolicy.GetTaxesPaymentsAccess(_roleCodes)
+            : RoleAccessPolicy.GetAccess(_roleCodes, RoleAccessPolicy.GetFeature(page));
+        if (access == PageAccess.Denied)
+        {
+            IsAccessDenied = true;
+            return;
+        }
+
+        IsAccessDenied = false;
+        CurrentPage = new AdminPageViewModel(
+            page,
+            page == AdminPage.UsersRoles ? _authenticationApiClient : null,
+            page == AdminPage.UsersRoles ? _accessToken : null,
+            _roleCodes);
+    }
+
+    private void NavigateToPage(AppFeature feature, Func<ViewModelBase> createPage)
+    {
+        var access = RoleAccessPolicy.GetAccess(_roleCodes, feature);
+        if (access == PageAccess.Denied)
+        {
+            IsAccessDenied = true;
+            return;
+        }
+
+        IsAccessDenied = false;
+        var page = createPage();
+        if (page is not AdminPageViewModel)
+        {
+            page.IsReadOnly = access == PageAccess.ReadOnly;
+        }
+
+        CurrentPage = page;
+    }
+
+    private bool HasAccess(AppFeature feature) =>
+        RoleAccessPolicy.GetAccess(_roleCodes, feature) != PageAccess.Denied;
+
+    private void NotifyNavigationAccessProperties()
+    {
+        OnPropertyChanged(nameof(CanOpenDashboard));
+        OnPropertyChanged(nameof(IsDashboardLocked));
+        OnPropertyChanged(nameof(CanOpenClients));
+        OnPropertyChanged(nameof(IsClientsLocked));
+        OnPropertyChanged(nameof(CanOpenSuppliers));
+        OnPropertyChanged(nameof(IsSuppliersLocked));
+        OnPropertyChanged(nameof(CanOpenArticles));
+        OnPropertyChanged(nameof(IsArticlesLocked));
+        OnPropertyChanged(nameof(CanOpenInvoices));
+        OnPropertyChanged(nameof(IsInvoicesLocked));
+        OnPropertyChanged(nameof(CanOpenCreditNotes));
+        OnPropertyChanged(nameof(IsCreditNotesLocked));
+        OnPropertyChanged(nameof(CanOpenAdvanceInvoices));
+        OnPropertyChanged(nameof(IsAdvanceInvoicesLocked));
+        OnPropertyChanged(nameof(CanOpenQuotes));
+        OnPropertyChanged(nameof(IsQuotesLocked));
+        OnPropertyChanged(nameof(CanOpenRecurringContracts));
+        OnPropertyChanged(nameof(IsRecurringContractsLocked));
+        OnPropertyChanged(nameof(CanOpenTreasuryAccounts));
+        OnPropertyChanged(nameof(IsTreasuryAccountsLocked));
+        OnPropertyChanged(nameof(CanOpenPayments));
+        OnPropertyChanged(nameof(IsPaymentsLocked));
+        OnPropertyChanged(nameof(CanOpenPaymentIncidents));
+        OnPropertyChanged(nameof(IsPaymentIncidentsLocked));
+        OnPropertyChanged(nameof(CanOpenAccountPlan));
+        OnPropertyChanged(nameof(IsAccountPlanLocked));
+        OnPropertyChanged(nameof(CanOpenJournals));
+        OnPropertyChanged(nameof(IsJournalsLocked));
+        OnPropertyChanged(nameof(CanOpenAccountingEntries));
+        OnPropertyChanged(nameof(IsAccountingEntriesLocked));
+        OnPropertyChanged(nameof(CanOpenLettrage));
+        OnPropertyChanged(nameof(IsLettrageLocked));
+        OnPropertyChanged(nameof(CanOpenStatements));
+        OnPropertyChanged(nameof(IsStatementsLocked));
+        OnPropertyChanged(nameof(CanOpenStructure));
+        OnPropertyChanged(nameof(IsStructureLocked));
+        OnPropertyChanged(nameof(CanOpenUsersRoles));
+        OnPropertyChanged(nameof(IsUsersRolesLocked));
+        OnPropertyChanged(nameof(CanOpenAudit));
+        OnPropertyChanged(nameof(IsAuditLocked));
+        OnPropertyChanged(nameof(CanOpenFiscalPeriods));
+        OnPropertyChanged(nameof(IsFiscalPeriodsLocked));
+        OnPropertyChanged(nameof(CanOpenNumbering));
+        OnPropertyChanged(nameof(IsNumberingLocked));
+        OnPropertyChanged(nameof(CanOpenTaxesPayments));
+        OnPropertyChanged(nameof(IsTaxesPaymentsLocked));
+    }
 
     private void ToggleGroup(string group, bool isActive)
     {
@@ -688,4 +958,8 @@ public partial class MainViewModel : ViewModelBase
         new(
             () => ShowBusinessPage(BusinessPage.InvoiceDetails),
             () => ShowBusinessPage(BusinessPage.TierDetails));
+
+    partial void OnRegistrationRolesChanged(
+        ObservableCollection<AuthenticationApiClient.RoleAccount> value) =>
+        OnPropertyChanged(nameof(HasRegistrationRoles));
 }

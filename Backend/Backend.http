@@ -1,7 +1,10 @@
 @baseUrl = http://localhost:5080
 @token = {{login.response.body.accessToken}}
 @userId = 1
-@roleId = 1
+@roleId = 2
+
+### Use an ID returned here; ADMIN (role ID 1) is intentionally unavailable at registration
+GET {{baseUrl}}/api/auth/registration-roles
 
 ### Register a user; status remains pending until an administrator activates it
 POST {{baseUrl}}/api/auth/register
@@ -13,7 +16,8 @@ Content-Type: application/json
   "firstName": "Alice",
   "email": "alice@example.test",
   "phone": "+33123456789",
-  "password": "mot-de-passe-de-test-2026"
+  "password": "mot-de-passe-de-test-2026",
+  "roleId": {{roleId}}
 }
 
 ### Sign in
@@ -26,7 +30,7 @@ Content-Type: application/json
   "password": "admin12345678"
 }
 
-### List users (administrator)
+### List users (administrator or auditor)
 GET {{baseUrl}}/api/users
 Authorization: Bearer {{token}}
 
@@ -41,7 +45,8 @@ Content-Type: application/json
   "firstName": "Alice",
   "email": "alice2@example.test",
   "phone": null,
-  "password": "mot-de-passe-de-test-2026"
+  "password": "mot-de-passe-de-test-2026",
+  "roleId": {{roleId}}
 }
 
 ### Update user details / reset password
@@ -58,13 +63,18 @@ Content-Type: application/json
   "newPassword": null
 }
 
-### Activate a user
-PATCH {{baseUrl}}/api/users/{{userId}}/status
+### Review the details and requested roles, then activate the account atomically
+POST {{baseUrl}}/api/users/{{userId}}/activate
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "isActive": true
+  "login": "comptable",
+  "name": "Martin",
+  "firstName": "Alice",
+  "email": "alice@example.test",
+  "phone": "+33123456789",
+  "roleIds": [{{roleId}}]
 }
 
 ### Unlock a user after five failed sign-ins

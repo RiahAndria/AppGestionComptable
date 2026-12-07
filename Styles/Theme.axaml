@@ -267,6 +267,15 @@
         <Setter Property="Foreground" Value="#1D4ED8" />
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
+    <Style Selector="Button.NavPage:disabled">
+        <Setter Property="Foreground" Value="#94A3B8" />
+        <Setter Property="Cursor" Value="Arrow" />
+    </Style>
+    <Style Selector="Grid.ApplicationShell.access-denied">
+        <Setter Property="Effect">
+            <BlurEffect Radius="8" />
+        </Setter>
+    </Style>
     <Style Selector="Image.NavModuleIcon">
         <Setter Property="Width" Value="18" />
         <Setter Property="Height" Value="18" />

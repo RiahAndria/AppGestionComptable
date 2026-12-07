@@ -79,6 +79,19 @@ public sealed class AuthenticationApiClient
             ?? throw new InvalidDataException("L’API n’a pas confirmé la création du compte.");
     }
 
+    public async Task<IReadOnlyList<RoleAccount>> GetRegistrationRolesAsync(
+        CancellationToken cancellationToken = default)
+    {
+        using var response = await _httpClient.GetAsync(
+            "api/auth/registration-roles",
+            cancellationToken);
+        await EnsureSuccessAsync(response, cancellationToken);
+        return await response.Content.ReadFromJsonAsync<IReadOnlyList<RoleAccount>>(
+                JsonOptions,
+                cancellationToken)
+            ?? throw new InvalidDataException("L’API n’a pas retourné la liste des rôles demandables.");
+    }
+
     public async Task LogoutAsync(string accessToken, CancellationToken cancellationToken = default)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, "api/auth/logout");
@@ -97,7 +110,7 @@ public sealed class AuthenticationApiClient
         string accessToken,
         CancellationToken cancellationToken = default) =>
         SendAuthorizedAsync<IReadOnlyList<UserAccount>>(
-            HttpMethod.Get, "api/users/", accessToken, null, cancellationToken);
+            HttpMethod.Get, "api/users", accessToken, null, cancellationToken);
 
     public Task<IReadOnlyList<RoleAccount>> GetRolesAsync(
         string accessToken,
@@ -115,6 +128,18 @@ public sealed class AuthenticationApiClient
             $"api/users/{userId}/status",
             accessToken,
             new SetUserStatusRequest(isActive),
+            cancellationToken);
+
+    public Task<UserAccount> ActivateUserAsync(
+        int userId,
+        ActivateUserRequest request,
+        string accessToken,
+        CancellationToken cancellationToken = default) =>
+        SendAuthorizedAsync<UserAccount>(
+            HttpMethod.Post,
+            $"api/users/{userId}/activate",
+            accessToken,
+            request,
             cancellationToken);
 
     public Task<UserAccount> UnlockUserAsync(
@@ -174,7 +199,7 @@ public sealed class AuthenticationApiClient
             HttpStatusCode.Conflict =>
                 "Cet identifiant ou cette adresse e-mail est déjà utilisé.",
             HttpStatusCode.Forbidden =>
-                "Votre compte ne dispose pas des droits nécessaires pour gérer les utilisateurs.",
+                "Votre compte ne dispose pas des autorisations nécessaires pour cette requête.",
             (HttpStatusCode)429 =>
                 "Trop de tentatives. Veuillez patienter avant de réessayer.",
             _ => await ReadProblemMessageAsync(response, cancellationToken)
@@ -239,7 +264,8 @@ public sealed class AuthenticationApiClient
         string? FirstName,
         string? Email,
         string? Phone,
-        string Password);
+        string Password,
+        int RoleId);
 
     public sealed record SessionResponse(
         string AccessToken,
@@ -247,7 +273,12 @@ public sealed class AuthenticationApiClient
         DateTimeOffset ExpiresAt,
         AuthenticatedUser User);
 
-    public sealed record AuthenticatedUser(int Id, string Login, string Name, string? FirstName);
+    public sealed record AuthenticatedUser(
+        int Id,
+        string Login,
+        string Name,
+        string? FirstName,
+        IReadOnlyList<string>? Roles);
 
     public sealed record RegistrationResponse(int Id, string Login, string Status);
 
@@ -272,10 +303,24 @@ public sealed class AuthenticationApiClient
             ? "Verrouillé"
             : IsActive ? "Actif" : "En attente / inactif";
 
+        public bool CanActivate => !IsActive;
+
+        public bool CanDeactivate => IsActive;
+
+        public bool CanUnlock => IsLocked;
+
         public string RoleLabels => Roles.Count == 0 ? "Aucun rôle" : string.Join(", ", Roles);
     }
 
     public sealed record RoleAccount(int Id, string Code, string? Label, string? Description);
+
+    public sealed record ActivateUserRequest(
+        string Login,
+        string Name,
+        string? FirstName,
+        string? Email,
+        string? Phone,
+        IReadOnlyList<int> RoleIds);
 
     private sealed record SetUserStatusRequest(bool IsActive);
 

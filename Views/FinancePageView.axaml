@@ -506,7 +506,9 @@
                                 <TextBlock Text="Aucune écriture sélectionnée." Classes="MutedNote" />
                             </StackPanel>
                             <Button Grid.Column="1" Content="Contre-passer / extourner"
-                                    Classes="PrimaryButton" Command="{Binding ShowReverseEntryDialogCommand}" />
+                                    Classes="PrimaryButton"
+                                    IsEnabled="{Binding CanReverseEntry}"
+                                    Command="{Binding ShowReverseEntryDialogCommand}" />
                         </Grid>
                         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                             <StackPanel Spacing="4">

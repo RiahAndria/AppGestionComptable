@@ -92,12 +92,30 @@ public sealed class AuthService(NpgsqlDataSource dataSource) : IAuthService
             await insert.ExecuteNonQueryAsync(cancellationToken);
         }
 
+        var roleCodes = new List<string>();
+        await using (var roles = new NpgsqlCommand(
+            """
+            SELECT r.CODE_ROLE
+            FROM POSSEDER_ROLE ur
+            JOIN ROLE r ON r.NUMERO_ROLE = ur.NUMERO_ROLE
+            WHERE ur.MATRICULE_UTILISATEUR = @userId
+            ORDER BY r.CODE_ROLE
+            """, connection, transaction))
+        {
+            roles.Parameters.AddWithValue("userId", userId);
+            await using var roleReader = await roles.ExecuteReaderAsync(cancellationToken);
+            while (await roleReader.ReadAsync(cancellationToken))
+            {
+                roleCodes.Add(roleReader.GetString(0));
+            }
+        }
+
         await transaction.CommitAsync(cancellationToken);
         return new SessionResponse(
             token,
             "Bearer",
             expiresAt,
-            new AuthenticatedUserResponse(userId, canonicalLogin, name, firstName));
+            new AuthenticatedUserResponse(userId, canonicalLogin, name, firstName, roleCodes));
     }
 
     public async Task RevokeSessionAsync(string token, CancellationToken cancellationToken)

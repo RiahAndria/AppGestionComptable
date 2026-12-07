@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -25,6 +27,7 @@ public partial class AdminPageViewModel : ViewModelBase
 {
     private readonly AuthenticationApiClient? _authenticationApiClient;
     private readonly string? _accessToken;
+    private readonly HashSet<string> _roleCodes;
 
     [ObservableProperty]
     private string _selectedTab = "users";
@@ -59,15 +62,47 @@ public partial class AdminPageViewModel : ViewModelBase
     [ObservableProperty]
     private string _feedbackMessage = string.Empty;
 
+    [ObservableProperty]
+    private string _usersErrorMessage = string.Empty;
+
+    [ObservableProperty]
+    private string _rolesErrorMessage = string.Empty;
+
+    [ObservableProperty]
+    private string _usersLoadSummary = string.Empty;
+
+    [ObservableProperty]
+    private string _editLogin = string.Empty;
+
+    [ObservableProperty]
+    private string _editName = string.Empty;
+
+    [ObservableProperty]
+    private string _editFirstName = string.Empty;
+
+    [ObservableProperty]
+    private string _editEmail = string.Empty;
+
+    [ObservableProperty]
+    private string _editPhone = string.Empty;
+
+    [ObservableProperty]
+    private RoleOption? _selectedActivationRole;
+
     public AdminPageViewModel(
         AdminPage page,
         AuthenticationApiClient? authenticationApiClient = null,
-        string? accessToken = null)
+        string? accessToken = null,
+        IEnumerable<string>? roleCodes = null)
         : base(GetTitle(page), GetDescription(page))
     {
         Page = page;
         _authenticationApiClient = authenticationApiClient;
         _accessToken = accessToken;
+        _roleCodes = new HashSet<string>(
+            roleCodes ?? Array.Empty<string>(),
+            StringComparer.OrdinalIgnoreCase);
+        UpdateReadOnlyMode();
 
         if (page == AdminPage.UsersRoles)
         {
@@ -101,7 +136,15 @@ public partial class AdminPageViewModel : ViewModelBase
 
     public bool IsAssignRolesDialog => DialogKind == "assign-roles";
 
+    public bool IsActivationDialog => DialogKind == "activate-user";
+
     public bool HasFeedback => !string.IsNullOrWhiteSpace(FeedbackMessage);
+
+    public bool HasUsersError => !string.IsNullOrWhiteSpace(UsersErrorMessage);
+
+    public bool HasRolesError => !string.IsNullOrWhiteSpace(RolesErrorMessage);
+
+    public bool HasUsersLoadSummary => !string.IsNullOrWhiteSpace(UsersLoadSummary);
 
     public bool HasUsers => Users.Count > 0;
 
@@ -115,6 +158,13 @@ public partial class AdminPageViewModel : ViewModelBase
 
     public bool IsRoleOptionsEmpty => RoleOptions.Count == 0;
 
+    public bool CanManageUsers =>
+        Page == AdminPage.UsersRoles
+        && RoleAccessPolicy.GetAccess(_roleCodes, AppFeature.UsersRoles) == PageAccess.Full;
+
+    public override bool IsInteractive =>
+        Page == AdminPage.TaxesPayments || base.IsInteractive;
+
     public bool IsNotLoading => !IsLoading && !IsBusy;
 
     public bool CanActivateSelectedUser => !IsBusy && SelectedUser is { IsActive: false };
@@ -123,9 +173,15 @@ public partial class AdminPageViewModel : ViewModelBase
 
     public bool CanUnlockSelectedUser => !IsBusy && SelectedUser is { IsLocked: true };
 
-    public bool CanAssignRoles => !IsBusy && SelectedUser is not null && HasRoleOptions;
+    public bool CanAssignRoles =>
+        CanManageUsers && !IsBusy && SelectedUser is not null && HasRoleOptions;
 
-    public string DialogTitle => IsAssignRolesDialog ? "Attribuer des rôles" : string.Empty;
+    public string DialogTitle => DialogKind switch
+    {
+        "assign-roles" => "Attribuer des rôles",
+        "activate-user" => "Vérifier le compte avant activation",
+        _ => string.Empty
+    };
 
     [RelayCommand]
     private void ShowUsersTab() => SelectedTab = "users";
@@ -143,17 +199,55 @@ public partial class AdminPageViewModel : ViewModelBase
     private async Task RefreshUsersAsync() => await LoadUserManagementAsync();
 
     [RelayCommand]
-    private async Task ActivateSelectedUserAsync() =>
-        await SetSelectedUserStatusAsync(isActive: true);
-
-    [RelayCommand]
-    private async Task DeactivateSelectedUserAsync() =>
-        await SetSelectedUserStatusAsync(isActive: false);
-
-    [RelayCommand]
-    private async Task UnlockSelectedUserAsync()
+    private void ShowActivationDialog(AuthenticationApiClient.UserAccount user)
     {
-        if (SelectedUser is null || _authenticationApiClient is null || _accessToken is null)
+        if (!CanManageUsers)
+        {
+            FeedbackMessage = "Votre rôle ne permet pas de modifier les comptes utilisateurs.";
+            return;
+        }
+
+        if (user.IsActive)
+        {
+            FeedbackMessage = $"Le compte « {user.Login} » est déjà actif.";
+            return;
+        }
+
+        SelectedUser = user;
+        EditLogin = user.Login;
+        EditName = user.Name;
+        EditFirstName = user.FirstName ?? string.Empty;
+        EditEmail = user.Email ?? string.Empty;
+        EditPhone = user.Phone ?? string.Empty;
+        SelectedActivationRole = RoleOptions.FirstOrDefault(role =>
+            user.Roles.Contains(role.Code, StringComparer.OrdinalIgnoreCase));
+        FeedbackMessage = string.Empty;
+        DialogKind = "activate-user";
+    }
+
+    [RelayCommand]
+    private async Task DeactivateUserAsync(AuthenticationApiClient.UserAccount user)
+    {
+        if (!CanManageUsers)
+        {
+            FeedbackMessage = "Votre rôle ne permet pas de modifier les comptes utilisateurs.";
+            return;
+        }
+
+        await SetUserStatusAsync(user, isActive: false);
+    }
+
+    [RelayCommand]
+    private async Task UnlockUserAsync(AuthenticationApiClient.UserAccount user)
+    {
+        if (!CanManageUsers)
+        {
+            FeedbackMessage = "Votre rôle ne permet pas de modifier les comptes utilisateurs.";
+            return;
+        }
+
+        SelectedUser = user;
+        if (_authenticationApiClient is null || _accessToken is null)
         {
             FeedbackMessage = "Sélectionnez un utilisateur à déverrouiller.";
             return;
@@ -170,19 +264,19 @@ public partial class AdminPageViewModel : ViewModelBase
         }
         catch (AuthenticationApiException exception)
         {
-            FeedbackMessage = exception.Message;
+            FeedbackMessage = FormatApiError("POST /api/users/{id}/unlock", exception);
         }
-        catch (HttpRequestException)
+        catch (HttpRequestException exception)
         {
-            FeedbackMessage = "Impossible de joindre l’API. Vérifiez la connexion puis réessayez.";
+            FeedbackMessage = FormatHttpError("POST /api/users/{id}/unlock", exception);
         }
-        catch (JsonException)
+        catch (JsonException exception)
         {
-            FeedbackMessage = "La réponse de l’API est invalide.";
+            FeedbackMessage = $"POST /api/users/{{id}}/unlock : réponse JSON invalide ({exception.Message})";
         }
-        catch (InvalidDataException)
+        catch (InvalidDataException exception)
         {
-            FeedbackMessage = "La réponse de l’API est incomplète.";
+            FeedbackMessage = $"POST /api/users/{{id}}/unlock : {exception.Message}";
         }
         finally
         {
@@ -191,28 +285,91 @@ public partial class AdminPageViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void ShowAssignRolesDialog()
+    private void ShowAssignRolesDialog(AuthenticationApiClient.UserAccount user)
     {
-        if (SelectedUser is null)
+        if (!CanManageUsers)
         {
-            FeedbackMessage = "Sélectionnez un utilisateur avant d’attribuer ses rôles.";
+            FeedbackMessage = "Votre rôle ne permet pas de modifier les comptes utilisateurs.";
             return;
         }
 
-        foreach (var role in RoleOptions)
-        {
-            role.IsSelected = SelectedUser.Roles.Any(
-                code => string.Equals(code, role.Code, StringComparison.OrdinalIgnoreCase));
-        }
-
+        SelectedUser = user;
+        SetSelectedRoles(user);
         SelectedRoleUser = SelectedUser;
         FeedbackMessage = string.Empty;
         DialogKind = "assign-roles";
     }
 
     [RelayCommand]
+    private async Task ConfirmActivationAsync()
+    {
+        if (!CanManageUsers)
+        {
+            FeedbackMessage = "Votre rôle ne permet pas de modifier les comptes utilisateurs.";
+            return;
+        }
+
+        if (SelectedUser is null || _authenticationApiClient is null || _accessToken is null)
+        {
+            FeedbackMessage = "La session ou le compte à activer est indisponible.";
+            return;
+        }
+
+        if (SelectedActivationRole is null
+            || !RoleOptions.Any(role => role.Id == SelectedActivationRole.Id))
+        {
+            FeedbackMessage = "Choisissez un rôle disponible avant d’activer le compte.";
+            return;
+        }
+
+        IsBusy = true;
+        try
+        {
+            var updated = await _authenticationApiClient.ActivateUserAsync(
+                SelectedUser.Id,
+                new AuthenticationApiClient.ActivateUserRequest(
+                    EditLogin.Trim(),
+                    EditName.Trim(),
+                    string.IsNullOrWhiteSpace(EditFirstName) ? null : EditFirstName.Trim(),
+                    string.IsNullOrWhiteSpace(EditEmail) ? null : EditEmail.Trim(),
+                    string.IsNullOrWhiteSpace(EditPhone) ? null : EditPhone.Trim(),
+                    [SelectedActivationRole.Id]),
+                _accessToken);
+            ReplaceUser(updated);
+            DialogKind = string.Empty;
+            FeedbackMessage = $"Le compte « {updated.Login} » est activé avec le rôle {updated.RoleLabels}.";
+        }
+        catch (AuthenticationApiException exception)
+        {
+            FeedbackMessage = FormatApiError("POST /api/users/{id}/activate", exception);
+        }
+        catch (HttpRequestException exception)
+        {
+            FeedbackMessage = FormatHttpError("POST /api/users/{id}/activate", exception);
+        }
+        catch (JsonException exception)
+        {
+            FeedbackMessage = $"POST /api/users/{{id}}/activate : réponse JSON invalide ({exception.Message})";
+        }
+        catch (InvalidDataException exception)
+        {
+            FeedbackMessage = $"POST /api/users/{{id}}/activate : {exception.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
     private async Task SaveUserRolesAsync()
     {
+        if (!CanManageUsers)
+        {
+            FeedbackMessage = "Votre rôle ne permet pas de modifier les comptes utilisateurs.";
+            return;
+        }
+
         if (SelectedRoleUser is null || _authenticationApiClient is null || _accessToken is null)
         {
             FeedbackMessage = "Sélectionnez un utilisateur pour enregistrer ses rôles.";
@@ -236,19 +393,19 @@ public partial class AdminPageViewModel : ViewModelBase
         }
         catch (AuthenticationApiException exception)
         {
-            FeedbackMessage = exception.Message;
+            FeedbackMessage = FormatApiError("PUT /api/users/{id}/roles", exception);
         }
-        catch (HttpRequestException)
+        catch (HttpRequestException exception)
         {
-            FeedbackMessage = "Impossible de joindre l’API. Vérifiez la connexion puis réessayez.";
+            FeedbackMessage = FormatHttpError("PUT /api/users/{id}/roles", exception);
         }
-        catch (JsonException)
+        catch (JsonException exception)
         {
-            FeedbackMessage = "La réponse de l’API est invalide.";
+            FeedbackMessage = $"PUT /api/users/{{id}}/roles : réponse JSON invalide ({exception.Message})";
         }
-        catch (InvalidDataException)
+        catch (InvalidDataException exception)
         {
-            FeedbackMessage = "La réponse de l’API est incomplète.";
+            FeedbackMessage = $"PUT /api/users/{{id}}/roles : {exception.Message}";
         }
         finally
         {
@@ -269,12 +426,14 @@ public partial class AdminPageViewModel : ViewModelBase
     {
         OnPropertyChanged(nameof(IsTaxesTab));
         OnPropertyChanged(nameof(IsPaymentsTab));
+        UpdateReadOnlyMode();
     }
 
     partial void OnDialogKindChanged(string value)
     {
         OnPropertyChanged(nameof(IsDialogOpen));
         OnPropertyChanged(nameof(IsAssignRolesDialog));
+        OnPropertyChanged(nameof(IsActivationDialog));
         OnPropertyChanged(nameof(DialogTitle));
     }
 
@@ -324,47 +483,84 @@ public partial class AdminPageViewModel : ViewModelBase
     partial void OnFeedbackMessageChanged(string value) =>
         OnPropertyChanged(nameof(HasFeedback));
 
+    partial void OnUsersErrorMessageChanged(string value) =>
+        OnPropertyChanged(nameof(HasUsersError));
+
+    partial void OnRolesErrorMessageChanged(string value) =>
+        OnPropertyChanged(nameof(HasRolesError));
+
+    partial void OnUsersLoadSummaryChanged(string value) =>
+        OnPropertyChanged(nameof(HasUsersLoadSummary));
+
     private async Task LoadUserManagementAsync()
     {
         if (_authenticationApiClient is null || _accessToken is null)
         {
-            FeedbackMessage = "La session utilisateur est indisponible. Reconnectez-vous.";
+            UsersErrorMessage = "Session API absente : reconnectez-vous puis rouvrez Utilisateurs & rôles.";
             return;
         }
 
         IsLoading = true;
         FeedbackMessage = string.Empty;
+        UsersErrorMessage = string.Empty;
+        RolesErrorMessage = string.Empty;
+        UsersLoadSummary = string.Empty;
         try
         {
-            var usersTask = _authenticationApiClient.GetUsersAsync(_accessToken);
-            var rolesTask = _authenticationApiClient.GetRolesAsync(_accessToken);
-            await Task.WhenAll(usersTask, rolesTask);
-
             var selectedId = SelectedUser?.Id;
             Users = new ObservableCollection<AuthenticationApiClient.UserAccount>(
-                await usersTask);
-            Roles = new ObservableCollection<AuthenticationApiClient.RoleAccount>(
-                await rolesTask);
-            RoleOptions = new ObservableCollection<RoleOption>(
-                Roles.Select(role => new RoleOption(role)));
+                await _authenticationApiClient.GetUsersAsync(_accessToken));
             SelectedUser = Users.FirstOrDefault(user => user.Id == selectedId)
                 ?? Users.FirstOrDefault();
+            UsersLoadSummary = $"GET /api/users : {Users.Count} compte(s) reçu(s).";
         }
         catch (AuthenticationApiException exception)
         {
-            FeedbackMessage = exception.Message;
+            UsersErrorMessage = FormatApiError("GET /api/users", exception);
+            Debug.WriteLine(UsersErrorMessage);
         }
-        catch (HttpRequestException)
+        catch (HttpRequestException exception)
         {
-            FeedbackMessage = "Impossible de joindre l’API. Vérifiez la connexion puis réessayez.";
+            UsersErrorMessage = FormatHttpError("GET /api/users", exception);
+            Debug.WriteLine(exception);
         }
-        catch (JsonException)
+        catch (JsonException exception)
         {
-            FeedbackMessage = "La réponse de l’API est invalide.";
+            UsersErrorMessage = $"GET /api/users : réponse JSON invalide ({exception.Message})";
+            Debug.WriteLine(exception);
         }
-        catch (InvalidDataException)
+        catch (InvalidDataException exception)
         {
-            FeedbackMessage = "La réponse de l’API est incomplète.";
+            UsersErrorMessage = $"GET /api/users : {exception.Message}";
+            Debug.WriteLine(exception);
+        }
+
+        try
+        {
+            Roles = new ObservableCollection<AuthenticationApiClient.RoleAccount>(
+                await _authenticationApiClient.GetRolesAsync(_accessToken));
+            RoleOptions = new ObservableCollection<RoleOption>(
+                Roles.Select(role => new RoleOption(role)));
+        }
+        catch (AuthenticationApiException exception)
+        {
+            RolesErrorMessage = FormatApiError("GET /api/roles", exception);
+            Debug.WriteLine(RolesErrorMessage);
+        }
+        catch (HttpRequestException exception)
+        {
+            RolesErrorMessage = FormatHttpError("GET /api/roles", exception);
+            Debug.WriteLine(exception);
+        }
+        catch (JsonException exception)
+        {
+            RolesErrorMessage = $"GET /api/roles : réponse JSON invalide ({exception.Message})";
+            Debug.WriteLine(exception);
+        }
+        catch (InvalidDataException exception)
+        {
+            RolesErrorMessage = $"GET /api/roles : {exception.Message}";
+            Debug.WriteLine(exception);
         }
         finally
         {
@@ -372,11 +568,14 @@ public partial class AdminPageViewModel : ViewModelBase
         }
     }
 
-    private async Task SetSelectedUserStatusAsync(bool isActive)
+    private async Task SetUserStatusAsync(
+        AuthenticationApiClient.UserAccount user,
+        bool isActive)
     {
-        if (SelectedUser is null || _authenticationApiClient is null || _accessToken is null)
+        SelectedUser = user;
+        if (_authenticationApiClient is null || _accessToken is null)
         {
-            FeedbackMessage = "Sélectionnez un utilisateur à activer ou désactiver.";
+            FeedbackMessage = "La session API est indisponible. Reconnectez-vous puis réessayez.";
             return;
         }
 
@@ -384,7 +583,7 @@ public partial class AdminPageViewModel : ViewModelBase
         try
         {
             var updated = await _authenticationApiClient.SetUserStatusAsync(
-                SelectedUser.Id,
+                user.Id,
                 isActive,
                 _accessToken);
             ReplaceUser(updated);
@@ -394,23 +593,47 @@ public partial class AdminPageViewModel : ViewModelBase
         }
         catch (AuthenticationApiException exception)
         {
-            FeedbackMessage = exception.Message;
+            FeedbackMessage = FormatApiError("PATCH /api/users/{id}/status", exception);
         }
-        catch (HttpRequestException)
+        catch (HttpRequestException exception)
         {
-            FeedbackMessage = "Impossible de joindre l’API. Vérifiez la connexion puis réessayez.";
+            FeedbackMessage = FormatHttpError("PATCH /api/users/{id}/status", exception);
         }
-        catch (JsonException)
+        catch (JsonException exception)
         {
-            FeedbackMessage = "La réponse de l’API est invalide.";
+            FeedbackMessage = $"PATCH /api/users/{{id}}/status : réponse JSON invalide ({exception.Message})";
         }
-        catch (InvalidDataException)
+        catch (InvalidDataException exception)
         {
-            FeedbackMessage = "La réponse de l’API est incomplète.";
+            FeedbackMessage = $"PATCH /api/users/{{id}}/status : {exception.Message}";
         }
         finally
         {
             IsBusy = false;
+        }
+    }
+
+    private void SetSelectedRoles(AuthenticationApiClient.UserAccount user)
+    {
+        foreach (var role in RoleOptions)
+        {
+            role.IsSelected = user.Roles.Any(
+                code => string.Equals(code, role.Code, StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
+    private void UpdateReadOnlyMode()
+    {
+        var feature = Page == AdminPage.TaxesPayments
+            ? SelectedSettingsTab == "payments"
+                ? AppFeature.PaymentMethods
+                : AppFeature.Taxes
+            : RoleAccessPolicy.GetFeature(Page);
+        var isReadOnly = RoleAccessPolicy.GetAccess(_roleCodes, feature) == PageAccess.ReadOnly;
+        if (IsReadOnly != isReadOnly)
+        {
+            IsReadOnly = isReadOnly;
+            OnPropertyChanged(nameof(CanManageUsers));
         }
     }
 
@@ -436,6 +659,17 @@ public partial class AdminPageViewModel : ViewModelBase
         {
             SelectedRoleUser = updated;
         }
+    }
+
+    private static string FormatApiError(string endpoint, AuthenticationApiException exception) =>
+        $"{endpoint} a échoué (HTTP {(int)exception.StatusCode}) : {exception.Message}";
+
+    private static string FormatHttpError(string endpoint, HttpRequestException exception)
+    {
+        var status = exception.StatusCode is { } statusCode
+            ? $" (HTTP {(int)statusCode})"
+            : string.Empty;
+        return $"{endpoint} : erreur réseau{status} — {exception.Message}";
     }
 
     private static string GetTitle(AdminPage page) => page switch
