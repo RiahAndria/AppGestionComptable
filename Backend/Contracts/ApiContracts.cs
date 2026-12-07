@@ -186,3 +186,45 @@ public sealed record SessionResponse(
 
 /// <summary>Confirmation that a new account is waiting for administrator activation.</summary>
 public sealed record RegistrationResponse(int Id, string Login, string Status);
+
+/// <summary>Fields used to create an accounting exercise and its monthly periods.</summary>
+public sealed record CreateAccountingExerciseRequest
+{
+    [Required, StringLength(10, MinimumLength = 1)]
+    public required string Code { get; init; }
+
+    [StringLength(60)]
+    public string? Label { get; init; }
+
+    public required DateOnly StartDate { get; init; }
+
+    public required DateOnly EndDate { get; init; }
+
+    public bool IsActive { get; init; } = true;
+}
+
+/// <summary>The requested open or closed state of an accounting period.</summary>
+public sealed record SetAccountingPeriodStatusRequest(bool IsOpen);
+
+/// <summary>A monthly period belonging to an accounting exercise.</summary>
+public sealed record AccountingPeriodResponse(
+    int Id,
+    int Number,
+    DateOnly StartDate,
+    DateOnly EndDate,
+    string Status,
+    int EntryCount,
+    int ProvisionalEntryCount);
+
+/// <summary>An accounting exercise and its generated monthly periods.</summary>
+public sealed record AccountingExerciseResponse(
+    int Id,
+    string Code,
+    string? Label,
+    DateOnly StartDate,
+    DateOnly EndDate,
+    string Status,
+    DateTimeOffset? LockedAt,
+    string? LockedBy,
+    int ProvisionalEntryCount,
+    IReadOnlyList<AccountingPeriodResponse> Periods);

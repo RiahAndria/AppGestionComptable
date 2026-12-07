@@ -17,9 +17,12 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
 builder.Services.AddOpenApi();
 builder.Services.AddValidation();
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IRoleService, RoleService>();
+builder.Services.AddScoped<IAccountingExerciseService, AccountingExerciseService>();
 builder.Services.AddScoped<ISessionValidator, SessionValidator>();
 builder.Services.AddHostedService<AccountAnonymizationService>();
 builder.Services
@@ -36,6 +39,8 @@ builder.Services.AddAuthorization(options =>
         policy.RequireAuthenticatedUser().RequireRole("ADMIN", "DIRECTION"));
     options.AddPolicy("RoleReaders", policy =>
         policy.RequireAuthenticatedUser().RequireRole("ADMIN", "DIRECTION", "AUDITEUR"));
+    options.AddPolicy("FiscalPeriodManagers", policy =>
+        policy.RequireAuthenticatedUser().RequireRole("ADMIN", "CHEF_COMPTABLE"));
 });
 builder.Services.AddRateLimiter(options =>
 {
@@ -66,6 +71,7 @@ if (app.Environment.IsDevelopment())
 app.MapAuthEndpoints();
 app.MapUserEndpoints();
 app.MapRoleEndpoints();
+app.MapAccountingExerciseEndpoints();
 
 await RoleService.SeedDefaultsAsync(
     app.Services.GetRequiredService<NpgsqlDataSource>(),

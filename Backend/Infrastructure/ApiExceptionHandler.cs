@@ -21,8 +21,19 @@ internal sealed class ApiExceptionHandler(ILogger<ApiExceptionHandler> logger) :
                 (StatusCodes.Status400BadRequest, "Bad Request", badRequest.Message),
             InvalidOperationException conflict =>
                 (StatusCodes.Status409Conflict, "Conflict", conflict.Message),
+            PostgresException
+            {
+                SqlState: PostgresErrorCodes.UniqueViolation,
+                ConstraintName: "UQ_EXERCICE_UNIQUE_OUVERT"
+            } =>
+                (StatusCodes.Status409Conflict, "Conflict",
+                    "Un exercice ouvert existe déjà. Clôturez-le avant d’en activer un autre."),
             PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } =>
-                (StatusCodes.Status409Conflict, "Conflict", "A user or role with the same unique value already exists."),
+                (StatusCodes.Status409Conflict, "Conflict", "A resource with the same unique value already exists."),
+            PostgresException { SqlState: PostgresErrorCodes.ExclusionViolation } =>
+                (StatusCodes.Status409Conflict, "Conflict", "The requested date range overlaps an existing accounting exercise."),
+            PostgresException { SqlState: PostgresErrorCodes.RaiseException } domainConflict =>
+                (StatusCodes.Status409Conflict, "Conflict", domainConflict.MessageText),
             PostgresException { SqlState: PostgresErrorCodes.CheckViolation or PostgresErrorCodes.InvalidTextRepresentation } =>
                 (StatusCodes.Status400BadRequest, "Bad Request", "The request contains an invalid value."),
             _ => (0, string.Empty, string.Empty)

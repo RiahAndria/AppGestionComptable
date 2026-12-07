@@ -1,8 +1,9 @@
 # Stage backend API
 
 This ASP.NET Core API uses the PostgreSQL tables defined in
-`../BDD/Script-FINAL-corrige.sql`. Apply that schema and then
-`Migrations/001_api_sessions.sql` before starting the API.
+`../BDD/Script-FINAL-corrige.sql`. Apply that schema and then migrations
+`001_api_sessions.sql` through `004_accounting_exercises.sql` before starting
+the API.
 
 ## Configuration and startup
 
@@ -42,3 +43,22 @@ Administrative routes require an active session and the `ADMIN` role. The API
 limits sign-in and registration requests by client IP.
 
 The endpoint examples are in `Backend.http`.
+
+## Exercices et périodes comptables
+
+`POST /api/accounting/exercises` crée un exercice et génère une période par
+mois civil couvert, avec des bornes partielles aux dates d’ouverture et de
+clôture. Les dates peuvent être identiques. Un index PostgreSQL garantit qu’un
+seul exercice reste ouvert; le sélecteur global le choisit par défaut.
+Le champ `isActive` (vrai par défaut) crée l’exercice en `OUVERT`; s’il est
+faux, l’exercice est créé en `CLOTURE` avec toutes ses périodes fermées.
+
+La clôture passe l’exercice à `CLOTURE`, ferme toutes ses périodes et renvoie
+`409 Conflict` si des écritures `PROVISOIRE` existent encore. Le verrouillage
+est une étape distincte (`VERROUILLE`); les périodes ne peuvent être basculées
+que dans un exercice `OUVERT`. Les triggers de la migration refusent aussi les
+saisies/modifications comptables hors période ouverte ou dans un exercice
+clôturé/verrouillé, même si elles contournent l’API.
+La liste des périodes inclut leur nombre d’écritures et d’écritures provisoires.
+`POST /api/accounting/exercises/{id}/periods/close-past` ferme en une opération
+les périodes ouvertes dont la date de fin est antérieure à la date courante.

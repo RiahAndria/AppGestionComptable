@@ -74,6 +74,15 @@ public partial class MainViewModel : ViewModelBase
     private ObservableCollection<AuthenticationApiClient.RoleAccount> _registrationRoles = [];
 
     [ObservableProperty]
+    private ObservableCollection<AuthenticationApiClient.AccountingExercise> _accountingExercises = [];
+
+    [ObservableProperty]
+    private AuthenticationApiClient.AccountingExercise? _selectedAccountingExercise;
+
+    [ObservableProperty]
+    private string _accountingExercisesErrorMessage = string.Empty;
+
+    [ObservableProperty]
     private AuthenticationApiClient.RoleAccount? _selectedAccountRole;
 
     [ObservableProperty]
@@ -119,6 +128,10 @@ public partial class MainViewModel : ViewModelBase
     public bool HasAuthenticationMessage => !string.IsNullOrWhiteSpace(AuthenticationMessage);
 
     public bool HasRegistrationRoles => RegistrationRoles.Count > 0;
+
+    public bool HasAccountingExercises => AccountingExercises.Count > 0;
+
+    public bool HasAccountingExercisesError => !string.IsNullOrWhiteSpace(AccountingExercisesErrorMessage);
 
     public string BreadcrumbCategory => CurrentPage switch
     {
@@ -390,6 +403,7 @@ public partial class MainViewModel : ViewModelBase
             _accessToken = session.AccessToken;
             _currentUserId = session.User.Id;
             _roleCodes = new HashSet<string>(roleCodes, StringComparer.OrdinalIgnoreCase);
+            await LoadAccountingExercisesAsync(preferOpen: true);
             CurrentUserName = string.Join(" ", new[] { session.User.FirstName, session.User.Name }
                     .Where(value => !string.IsNullOrWhiteSpace(value)));
             if (string.IsNullOrWhiteSpace(CurrentUserName))
@@ -582,6 +596,9 @@ public partial class MainViewModel : ViewModelBase
         _currentUserId = null;
         _roleCodes.Clear();
         _permissionCodes = null;
+        AccountingExercises = [];
+        SelectedAccountingExercise = null;
+        AccountingExercisesErrorMessage = string.Empty;
         CurrentUserName = "Espace utilisateur";
         CurrentUserRole = "Compte déconnecté";
         NotifyNavigationAccessProperties();
@@ -625,6 +642,9 @@ public partial class MainViewModel : ViewModelBase
         _currentUserId = null;
         _roleCodes.Clear();
         _permissionCodes = null;
+        AccountingExercises = [];
+        SelectedAccountingExercise = null;
+        AccountingExercisesErrorMessage = string.Empty;
         NotifyNavigationAccessProperties();
         IsAccessDenied = false;
         IsAuthenticated = false;
@@ -897,13 +917,14 @@ public partial class MainViewModel : ViewModelBase
         IsAccessDenied = false;
         CurrentPage = new AdminPageViewModel(
             page,
-            page == AdminPage.UsersRoles ? _authenticationApiClient : null,
-            page == AdminPage.UsersRoles ? _accessToken : null,
+            page is AdminPage.UsersRoles or AdminPage.FiscalPeriods ? _authenticationApiClient : null,
+            page is AdminPage.UsersRoles or AdminPage.FiscalPeriods ? _accessToken : null,
             _roleCodes,
             _permissionCodes,
             _currentUserId,
             LogoutAfterPasswordResetAsync,
-            LogoutAfterAccountDeletionAsync);
+            LogoutAfterAccountDeletionAsync,
+            page == AdminPage.FiscalPeriods ? RefreshAccountingExercisesFromFiscalPageAsync : null);
     }
 
     private void NavigateToPage(AppFeature feature, Func<ViewModelBase> createPage)
@@ -1036,7 +1057,61 @@ public partial class MainViewModel : ViewModelBase
             () => ShowBusinessPage(BusinessPage.InvoiceDetails),
             () => ShowBusinessPage(BusinessPage.TierDetails));
 
+    private Task RefreshAccountingExercisesFromFiscalPageAsync() =>
+        LoadAccountingExercisesAsync(preferOpen: true);
+
+    private async Task LoadAccountingExercisesAsync(bool preferOpen)
+    {
+        if (string.IsNullOrWhiteSpace(_accessToken))
+        {
+            AccountingExercises = [];
+            SelectedAccountingExercise = null;
+            return;
+        }
+
+        var selectedId = SelectedAccountingExercise?.Id;
+        AccountingExercisesErrorMessage = string.Empty;
+        try
+        {
+            var exercises = await _authenticationApiClient.GetAccountingExercisesAsync(_accessToken);
+            AccountingExercises = new ObservableCollection<AuthenticationApiClient.AccountingExercise>(exercises);
+            SelectedAccountingExercise = (!preferOpen && selectedId is not null
+                    ? exercises.FirstOrDefault(exercise => exercise.Id == selectedId)
+                    : null)
+                ?? exercises.FirstOrDefault(exercise => exercise.Status == "OUVERT");
+        }
+        catch (AuthenticationApiException exception)
+        {
+            AccountingExercisesErrorMessage = $"GET /api/accounting/exercises a échoué : {exception.Message}";
+            Debug.WriteLine(AccountingExercisesErrorMessage);
+        }
+        catch (HttpRequestException exception)
+        {
+            AccountingExercisesErrorMessage =
+                $"GET /api/accounting/exercises : erreur réseau — {exception.Message}";
+            Debug.WriteLine(exception);
+        }
+        catch (JsonException exception)
+        {
+            AccountingExercisesErrorMessage =
+                $"GET /api/accounting/exercises : réponse JSON invalide ({exception.Message})";
+            Debug.WriteLine(exception);
+        }
+        catch (InvalidDataException exception)
+        {
+            AccountingExercisesErrorMessage = $"GET /api/accounting/exercises : {exception.Message}";
+            Debug.WriteLine(exception);
+        }
+    }
+
     partial void OnRegistrationRolesChanged(
         ObservableCollection<AuthenticationApiClient.RoleAccount> value) =>
         OnPropertyChanged(nameof(HasRegistrationRoles));
+
+    partial void OnAccountingExercisesChanged(
+        ObservableCollection<AuthenticationApiClient.AccountingExercise> value) =>
+        OnPropertyChanged(nameof(HasAccountingExercises));
+
+    partial void OnAccountingExercisesErrorMessageChanged(string value) =>
+        OnPropertyChanged(nameof(HasAccountingExercisesError));
 }

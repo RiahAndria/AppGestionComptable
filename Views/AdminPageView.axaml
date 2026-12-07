@@ -291,45 +291,161 @@
             <StackPanel IsVisible="{Binding IsFiscalPeriodsPage}" Spacing="16">
                 <Border Classes="Card">
                     <StackPanel Spacing="12">
-                        <Grid ColumnDefinitions="*,Auto">
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                             <StackPanel Spacing="3">
                                 <TextBlock Text="Exercices comptables" Classes="SectionTitle" />
-                                <TextBlock Text="Dates d’ouverture, de clôture et statut." Classes="MutedNote" />
+                                <TextBlock Text="Un seul exercice peut être ouvert; les périodes sont générées selon les mois couverts."
+                                           Classes="MutedNote"
+                                           TextWrapping="Wrap" />
                             </StackPanel>
-                            <Button Grid.Column="1" Content="Créer un exercice" Classes="PrimaryButton" />
+                            <Button Grid.Column="1"
+                                    Content="+ Nouvel exercice"
+                                    Classes="PrimaryButton"
+                                    IsEnabled="{Binding CanCreateAccountingExercise}"
+                                    Command="{Binding ShowCreateAccountingExerciseDialogCommand}" />
+                            <Button Grid.Column="2"
+                                    Content="Actualiser"
+                                    Classes="FilterButton"
+                                    Command="{Binding RefreshAccountingExercisesCommand}" />
                         </Grid>
-                        <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="150">
+
+                        <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+                            <Border Classes="InfoBanner">
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="Exercice actif" Classes="FieldLabel" />
+                                    <TextBlock Text="{Binding ActiveExerciseSummary}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Classes="InfoBanner">
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="Périodes ouvertes" Classes="FieldLabel" />
+                                    <TextBlock Text="{Binding OpenPeriodsSummary}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Classes="InfoBanner">
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="Date de fin" Classes="FieldLabel" />
+                                    <TextBlock Text="{Binding ExerciseEndDateSummary}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="3" Classes="InfoBanner">
+                                <StackPanel Spacing="3">
+                                    <TextBlock Text="Total exercices" Classes="FieldLabel" />
+                                    <TextBlock Text="{Binding TotalExercisesSummary}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <TextBlock Text="{Binding FiscalPeriodsFeedback}"
+                                   Classes="MutedNote"
+                                   TextWrapping="Wrap"
+                                   IsVisible="{Binding HasFiscalPeriodsFeedback}" />
+                        <TextBlock Text="{Binding FiscalPeriodsError}"
+                                   Foreground="#B91C1C"
+                                   TextWrapping="Wrap"
+                                   IsVisible="{Binding HasFiscalPeriodsError}" />
+
+                        <dg:DataGrid ItemsSource="{Binding AccountingExercises}"
+                                     SelectedItem="{Binding SelectedAccountingExercise, Mode=TwoWay}"
+                                     AutoGenerateColumns="False"
+                                     IsReadOnly="True"
+                                     GridLinesVisibility="Horizontal"
+                                     MinHeight="150">
                             <dg:DataGrid.Columns>
-                                <dg:DataGridTextColumn Header="Code" Width="*" />
-                                <dg:DataGridTextColumn Header="Libellé" Width="2*" />
-                                <dg:DataGridTextColumn Header="Ouverture" Width="*" />
-                                <dg:DataGridTextColumn Header="Clôture" Width="*" />
-                                <dg:DataGridTextColumn Header="Statut" Width="*" />
-                                <dg:DataGridTextColumn Header="Verrouillage" Width="*" />
+                                <dg:DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="*" />
+                                <dg:DataGridTextColumn Header="Libellé" Binding="{Binding Label}" Width="2*" />
+                                <dg:DataGridTextColumn Header="Ouverture" Binding="{Binding StartDateLabel}" Width="*" />
+                                <dg:DataGridTextColumn Header="Clôture" Binding="{Binding EndDateLabel}" Width="*" />
+                                <dg:DataGridTextColumn Header="Statut" Binding="{Binding StatusLabel}" Width="*" />
+                                <dg:DataGridTextColumn Header="Verrouillé par" Binding="{Binding LockedBy}" Width="*" />
                             </dg:DataGrid.Columns>
                         </dg:DataGrid>
-                        <TextBlock Text="Aucun exercice comptable à afficher." Classes="MutedNote" />
+                        <TextBlock Text="Aucun exercice comptable à afficher."
+                                   Classes="MutedNote"
+                                   IsVisible="{Binding IsAccountingExercisesEmpty}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="Clôturer l’exercice"
+                                    Classes="FilterButton"
+                                    IsVisible="{Binding CanCloseSelectedAccountingExercise}"
+                                    IsEnabled="{Binding CanCloseSelectedAccountingExercise}"
+                                    Command="{Binding ShowCloseExercisePrecheckCommand}" />
+                            <Button Content="Verrouiller l’exercice"
+                                    Classes="FilterButton"
+                                    IsVisible="{Binding CanLockSelectedAccountingExercise}"
+                                    IsEnabled="{Binding CanLockSelectedAccountingExercise}"
+                                    Command="{Binding ShowLockExercisePrecheckCommand}" />
+                        </StackPanel>
                     </StackPanel>
                 </Border>
                 <Border Classes="Card">
                     <StackPanel Spacing="12">
                         <Grid ColumnDefinitions="*,Auto">
                             <StackPanel Spacing="3">
-                                <TextBlock Text="Périodes comptables" Classes="SectionTitle" />
-                                <TextBlock Text="Périodes rattachées à un exercice." Classes="MutedNote" />
+                                <TextBlock Text="{Binding AccountingPeriodsTitle}" Classes="SectionTitle" />
+                                <TextBlock Text="{Binding SelectedAccountingExercise.DisplayLabel}"
+                                           Classes="MutedNote" />
                             </StackPanel>
-                            <Button Grid.Column="1" Content="Ajouter une période" Classes="FilterButton" />
+                            <Button Grid.Column="1"
+                                    Content="Fermer les périodes passées"
+                                    Classes="FilterButton"
+                                    IsEnabled="{Binding CanClosePastPeriods}"
+                                    Command="{Binding ClosePastAccountingPeriodsCommand}" />
                         </Grid>
-                        <dg:DataGrid AutoGenerateColumns="False" IsReadOnly="True" GridLinesVisibility="Horizontal" MinHeight="150">
+
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button Content="Toutes"
+                                    Classes="FilterButton"
+                                    Classes.selected="{Binding IsAllPeriodsFilter}"
+                                    Command="{Binding ShowAllPeriodsCommand}" />
+                            <Button Content="Ouvertes"
+                                    Classes="FilterButton"
+                                    Classes.selected="{Binding IsOpenPeriodsFilter}"
+                                    Command="{Binding ShowOpenPeriodsCommand}" />
+                            <Button Content="Fermées"
+                                    Classes="FilterButton"
+                                    Classes.selected="{Binding IsClosedPeriodsFilter}"
+                                    Command="{Binding ShowClosedPeriodsCommand}" />
+                            <Button Content="Avec écritures"
+                                    Classes="FilterButton"
+                                    Classes.selected="{Binding IsEntriesPeriodsFilter}"
+                                    Command="{Binding ShowPeriodsWithEntriesCommand}" />
+                        </StackPanel>
+
+                        <dg:DataGrid ItemsSource="{Binding FilteredAccountingPeriods}"
+                                     AutoGenerateColumns="False"
+                                     IsReadOnly="True"
+                                     GridLinesVisibility="Horizontal"
+                                     MinHeight="150">
                             <dg:DataGrid.Columns>
-                                <dg:DataGridTextColumn Header="N° période" Width="*" />
-                                <dg:DataGridTextColumn Header="Exercice" Width="*" />
-                                <dg:DataGridTextColumn Header="Date de début" Width="*" />
-                                <dg:DataGridTextColumn Header="Date de fin" Width="*" />
-                                <dg:DataGridTextColumn Header="Statut" Width="*" />
+                                <dg:DataGridTextColumn Header="N°" Binding="{Binding Number}" Width="*" />
+                                <dg:DataGridTextColumn Header="Mois" Binding="{Binding MonthLabel}" Width="2*" />
+                                <dg:DataGridTextColumn Header="Début" Binding="{Binding StartDateLabel}" Width="*" />
+                                <dg:DataGridTextColumn Header="Fin" Binding="{Binding EndDateLabel}" Width="*" />
+                                <dg:DataGridTextColumn Header="Écritures" Binding="{Binding EntryCount}" Width="*" />
+                                <dg:DataGridTextColumn Header="Statut" Binding="{Binding StatusLabel}" Width="*" />
+                                <dg:DataGridTemplateColumn Header="Action" Width="Auto">
+                                    <dg:DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="{Binding ToggleLabel}"
+                                                    Classes="FilterButton"
+                                                    IsVisible="{Binding $parent[UserControl].DataContext.CanManageSelectedAccountingExercise}"
+                                                    IsEnabled="{Binding $parent[UserControl].DataContext.CanManageSelectedAccountingExercise}"
+                                                    Command="{Binding $parent[UserControl].DataContext.ToggleAccountingPeriodCommand}"
+                                                    CommandParameter="{Binding}" />
+                                        </DataTemplate>
+                                    </dg:DataGridTemplateColumn.CellTemplate>
+                                </dg:DataGridTemplateColumn>
                             </dg:DataGrid.Columns>
                         </dg:DataGrid>
-                        <TextBlock Text="Aucune période comptable à afficher." Classes="MutedNote" />
+                        <TextBlock Text="Sélectionnez un exercice pour afficher ses périodes."
+                                   Classes="MutedNote"
+                                   IsVisible="{Binding IsAccountingExerciseSelectionEmpty}" />
+                        <TextBlock Text="Aucune période comptable à afficher."
+                                   Classes="MutedNote"
+                                   IsVisible="{Binding IsAccountingPeriodsEmpty}" />
+                        <TextBlock Text="Aucune période ne correspond à ces filtres."
+                                   Classes="MutedNote"
+                                   IsVisible="{Binding IsFilteredAccountingPeriodsEmpty}" />
                     </StackPanel>
                 </Border>
             </StackPanel>
@@ -573,6 +689,71 @@
                                    TextWrapping="Wrap" />
                     </StackPanel>
 
+                    <StackPanel IsVisible="{Binding IsCreateAccountingExerciseDialog}" Spacing="12">
+                        <TextBlock Text="Les périodes mensuelles correspondant aux dates choisies seront générées automatiquement."
+                                   Classes="MutedNote"
+                                   TextWrapping="Wrap" />
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="10">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="Code" Classes="FieldLabel" />
+                                <TextBox Text="{Binding ExerciseCode, Mode=TwoWay}"
+                                         PlaceholderText="Ex. EX2026"
+                                         MaxLength="10" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock Text="Libellé (facultatif)" Classes="FieldLabel" />
+                                <TextBox Text="{Binding ExerciseLabel, Mode=TwoWay}"
+                                         PlaceholderText="Ex. Exercice 2026"
+                                         MaxLength="60" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Spacing="4">
+                                <TextBlock Text="Date d’ouverture" Classes="FieldLabel" />
+                                <DatePicker SelectedDate="{Binding ExerciseStartDate, Mode=TwoWay}" />
+                            </StackPanel>
+                            <StackPanel Grid.Row="1" Grid.Column="1" Spacing="4">
+                                <TextBlock Text="Date de clôture" Classes="FieldLabel" />
+                                <DatePicker SelectedDate="{Binding ExerciseEndDate, Mode=TwoWay}" />
+                            </StackPanel>
+                        </Grid>
+                        <CheckBox Content="Définir comme exercice actif (ouvert)"
+                                  IsChecked="{Binding ExerciseIsActive, Mode=TwoWay}" />
+                        <TextBlock Text="Si cette case n’est pas cochée, l’exercice sera créé clôturé et toutes ses périodes seront fermées."
+                                   Classes="MutedNote"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <StackPanel IsVisible="{Binding IsCloseExercisePrecheckDialog}" Spacing="12">
+                        <TextBlock Text="{Binding SelectedAccountingExercise.DisplayLabel}" Classes="FieldLabel" />
+                        <TextBlock Text="La clôture ferme toutes les périodes et bloque les saisies. Vérifiez le nombre d’écritures provisoires avant de continuer."
+                                   Classes="MutedNote"
+                                   TextWrapping="Wrap" />
+                        <Border Classes="InfoBanner">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="Écritures provisoires restantes :" />
+                                <TextBlock Text="{Binding SelectedAccountingExercise.ProvisionalEntryCount}" Classes="FieldLabel" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="La clôture est impossible tant qu’il reste des écritures provisoires."
+                                   Foreground="#B91C1C"
+                                   TextWrapping="Wrap"
+                                   IsVisible="{Binding HasProvisionalEntriesToClose}" />
+                    </StackPanel>
+
+                    <StackPanel IsVisible="{Binding IsLockExercisePrecheckDialog}" Spacing="12">
+                        <TextBlock Text="{Binding SelectedAccountingExercise.DisplayLabel}" Classes="FieldLabel" />
+                        <TextBlock Text="Le verrouillage est définitif : aucune modification de l’exercice ou de ses périodes ne sera ensuite autorisée."
+                                   Classes="MutedNote"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="Confirmez uniquement après vérification des écritures et de la clôture de l’exercice."
+                                   Classes="MutedNote"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <TextBlock Text="{Binding FiscalPeriodsError}"
+                               Foreground="#B91C1C"
+                               TextWrapping="Wrap"
+                               IsVisible="{Binding HasFiscalPeriodsError}" />
+
                     <Border Classes="InfoBanner" IsVisible="{Binding HasFeedback}">
                         <TextBlock Text="{Binding FeedbackMessage}"
                                    Classes="InfoText"
@@ -611,6 +792,21 @@
                                 IsEnabled="{Binding IsNotLoading}"
                                 IsVisible="{Binding IsUserDeletionDialog}"
                                 Command="{Binding ConfirmUserDeletionCommand}" />
+                        <Button Content="Créer l’exercice"
+                                Classes="PrimaryButton"
+                                IsEnabled="{Binding CanManageFiscalPeriods}"
+                                IsVisible="{Binding IsCreateAccountingExerciseDialog}"
+                                Command="{Binding CreateAccountingExerciseCommand}" />
+                        <Button Content="Confirmer la clôture"
+                                Classes="PrimaryButton"
+                                IsEnabled="{Binding CanConfirmExerciseClose}"
+                                IsVisible="{Binding IsCloseExercisePrecheckDialog}"
+                                Command="{Binding CloseAccountingExerciseCommand}" />
+                        <Button Content="Verrouiller définitivement"
+                                Classes="PrimaryButton"
+                                IsEnabled="{Binding CanConfirmExerciseLock}"
+                                IsVisible="{Binding IsLockExercisePrecheckDialog}"
+                                Command="{Binding LockAccountingExerciseCommand}" />
                     </StackPanel>
                 </StackPanel>
             </Border>

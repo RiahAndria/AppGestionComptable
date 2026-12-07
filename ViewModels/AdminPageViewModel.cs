@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -32,6 +33,7 @@ public partial class AdminPageViewModel : ViewModelBase
     private readonly int? _currentUserId;
     private readonly Func<Task>? _logoutAfterPasswordReset;
     private readonly Func<Task>? _logoutAfterAccountDeletion;
+    private readonly Func<Task>? _refreshAccountingExercises;
 
     [ObservableProperty]
     private string _selectedTab = "users";
@@ -47,6 +49,39 @@ public partial class AdminPageViewModel : ViewModelBase
 
     [ObservableProperty]
     private ObservableCollection<AuthenticationApiClient.RoleAccount> _roles = [];
+
+    [ObservableProperty]
+    private ObservableCollection<AuthenticationApiClient.AccountingExercise> _accountingExercises = [];
+
+    [ObservableProperty]
+    private ObservableCollection<AuthenticationApiClient.AccountingPeriod> _filteredAccountingPeriods = [];
+
+    [ObservableProperty]
+    private AuthenticationApiClient.AccountingExercise? _selectedAccountingExercise;
+
+    [ObservableProperty]
+    private string _exerciseCode = string.Empty;
+
+    [ObservableProperty]
+    private string _exerciseLabel = string.Empty;
+
+    [ObservableProperty]
+    private DateTimeOffset? _exerciseStartDate;
+
+    [ObservableProperty]
+    private DateTimeOffset? _exerciseEndDate;
+
+    [ObservableProperty]
+    private bool _exerciseIsActive = true;
+
+    [ObservableProperty]
+    private string _periodFilter = "ALL";
+
+    [ObservableProperty]
+    private string _fiscalPeriodsFeedback = string.Empty;
+
+    [ObservableProperty]
+    private string _fiscalPeriodsError = string.Empty;
 
     [ObservableProperty]
     private ObservableCollection<RoleOption> _roleOptions = [];
@@ -128,7 +163,8 @@ public partial class AdminPageViewModel : ViewModelBase
         IReadOnlyCollection<string>? permissionCodes = null,
         int? currentUserId = null,
         Func<Task>? logoutAfterPasswordReset = null,
-        Func<Task>? logoutAfterAccountDeletion = null)
+        Func<Task>? logoutAfterAccountDeletion = null,
+        Func<Task>? refreshAccountingExercises = null)
         : base(GetTitle(page), GetDescription(page))
     {
         Page = page;
@@ -141,6 +177,7 @@ public partial class AdminPageViewModel : ViewModelBase
         _currentUserId = currentUserId;
         _logoutAfterPasswordReset = logoutAfterPasswordReset;
         _logoutAfterAccountDeletion = logoutAfterAccountDeletion;
+        _refreshAccountingExercises = refreshAccountingExercises;
         if (_roleCodes.Contains("DIRECTION"))
         {
             _selectedTab = "roles";
@@ -150,6 +187,10 @@ public partial class AdminPageViewModel : ViewModelBase
         if (page == AdminPage.UsersRoles)
         {
             _ = LoadUserManagementAsync();
+        }
+        else if (page == AdminPage.FiscalPeriods)
+        {
+            _ = LoadAccountingExercisesAsync();
         }
     }
 
@@ -189,6 +230,12 @@ public partial class AdminPageViewModel : ViewModelBase
 
     public bool IsUserDeletionDialog => DialogKind == "delete-user";
 
+    public bool IsCreateAccountingExerciseDialog => DialogKind == "create-exercise";
+
+    public bool IsCloseExercisePrecheckDialog => DialogKind == "precheck-close-exercise";
+
+    public bool IsLockExercisePrecheckDialog => DialogKind == "precheck-lock-exercise";
+
     public bool HasFeedback => !string.IsNullOrWhiteSpace(FeedbackMessage);
 
     public bool HasUsersError => !string.IsNullOrWhiteSpace(UsersErrorMessage);
@@ -208,6 +255,80 @@ public partial class AdminPageViewModel : ViewModelBase
     public bool HasRoleOptions => RoleOptions.Count > 0;
 
     public bool HasPermissionOptions => PermissionOptions.Count > 0;
+
+    public bool HasAccountingExercises => AccountingExercises.Count > 0;
+
+    public bool IsAccountingExercisesEmpty => !IsLoading && AccountingExercises.Count == 0;
+
+    public bool HasAccountingPeriods => FilteredAccountingPeriods.Count > 0;
+
+    public bool HasAnyAccountingPeriods => SelectedAccountingExercise?.Periods.Count > 0;
+
+    public bool HasSelectedAccountingExercise => SelectedAccountingExercise is not null;
+
+    public bool IsAccountingExerciseSelectionEmpty =>
+        HasAccountingExercises && SelectedAccountingExercise is null;
+
+    public bool IsAccountingPeriodsEmpty => SelectedAccountingExercise is not null && !HasAnyAccountingPeriods;
+
+    public bool IsFilteredAccountingPeriodsEmpty =>
+        HasAnyAccountingPeriods && !HasAccountingPeriods;
+
+    public bool HasFiscalPeriodsFeedback => !string.IsNullOrWhiteSpace(FiscalPeriodsFeedback);
+
+    public bool HasFiscalPeriodsError => !string.IsNullOrWhiteSpace(FiscalPeriodsError);
+
+    public string AccountingPeriodsTitle => SelectedAccountingExercise is null
+        ? "Périodes comptables"
+        : $"Périodes comptables — {SelectedAccountingExercise.StartDate.Year}";
+
+    public string ActiveExerciseSummary =>
+        AccountingExercises.FirstOrDefault(exercise => exercise.Status == "OUVERT")?.DisplayLabel
+        ?? "Aucun exercice ouvert";
+
+    public string OpenPeriodsSummary => SelectedAccountingExercise is null
+        ? "—"
+        : $"{SelectedAccountingExercise.Periods.Count(period => period.IsOpen)}/{SelectedAccountingExercise.Periods.Count}";
+
+    public string ExerciseEndDateSummary => SelectedAccountingExercise?.EndDateLabel ?? "—";
+
+    public string TotalExercisesSummary => AccountingExercises.Count.ToString(CultureInfo.InvariantCulture);
+
+    public int PastOpenPeriodsCount => SelectedAccountingExercise?.Periods.Count(period =>
+        period.IsOpen && period.EndDate < DateOnly.FromDateTime(DateTime.Today)) ?? 0;
+
+    public bool CanManageFiscalPeriods => Page == AdminPage.FiscalPeriods && !IsReadOnly && !IsBusy && !IsLoading;
+
+    public bool CanCreateAccountingExercise => CanManageFiscalPeriods;
+
+    public bool CanCloseSelectedAccountingExercise =>
+        CanManageFiscalPeriods && SelectedAccountingExercise?.Status == "OUVERT";
+
+    public bool CanLockSelectedAccountingExercise =>
+        CanManageFiscalPeriods && SelectedAccountingExercise?.Status == "CLOTURE";
+
+    public bool CanManageSelectedAccountingExercise => CanManageFiscalPeriods
+        && SelectedAccountingExercise?.Status == "OUVERT";
+
+    public bool CanClosePastPeriods => CanManageSelectedAccountingExercise && PastOpenPeriodsCount > 0;
+
+    public bool CanConfirmExerciseClose =>
+        IsCloseExercisePrecheckDialog && CanManageFiscalPeriods
+        && SelectedAccountingExercise is { Status: "OUVERT", ProvisionalEntryCount: 0 };
+
+    public bool HasProvisionalEntriesToClose =>
+        IsCloseExercisePrecheckDialog && SelectedAccountingExercise is { ProvisionalEntryCount: > 0 };
+
+    public bool CanConfirmExerciseLock =>
+        IsLockExercisePrecheckDialog && CanLockSelectedAccountingExercise;
+
+    public bool IsAllPeriodsFilter => PeriodFilter == "ALL";
+
+    public bool IsOpenPeriodsFilter => PeriodFilter == "OPEN";
+
+    public bool IsClosedPeriodsFilter => PeriodFilter == "CLOSED";
+
+    public bool IsEntriesPeriodsFilter => PeriodFilter == "ENTRIES";
 
     public bool IsRoleOptionsEmpty => RoleOptions.Count == 0;
 
@@ -250,6 +371,9 @@ public partial class AdminPageViewModel : ViewModelBase
         "delete-role" => "Supprimer le rôle",
         "reset-password" => "Réinitialiser le mot de passe",
         "delete-user" => "Programmer la suppression du compte",
+        "create-exercise" => "Nouvel exercice comptable",
+        "precheck-close-exercise" => "Pré-contrôle de clôture",
+        "precheck-lock-exercise" => "Pré-contrôle de verrouillage",
         _ => string.Empty
     };
 
@@ -279,6 +403,215 @@ public partial class AdminPageViewModel : ViewModelBase
 
     [RelayCommand]
     private async Task SearchUsersAsync() => await LoadUserManagementAsync();
+
+    [RelayCommand]
+    private async Task RefreshAccountingExercisesAsync() => await LoadAccountingExercisesAsync();
+
+    [RelayCommand]
+    private void ShowCreateAccountingExerciseDialog()
+    {
+        if (!CanCreateAccountingExercise)
+        {
+            return;
+        }
+
+        ExerciseCode = string.Empty;
+        ExerciseLabel = string.Empty;
+        ExerciseStartDate = null;
+        ExerciseEndDate = null;
+        ExerciseIsActive = true;
+        FiscalPeriodsError = string.Empty;
+        DialogKind = "create-exercise";
+    }
+
+    [RelayCommand]
+    private async Task ShowCloseExercisePrecheckAsync()
+    {
+        if (!CanCloseSelectedAccountingExercise)
+        {
+            return;
+        }
+
+        await LoadAccountingExercisesAsync();
+        if (HasFiscalPeriodsError || !CanCloseSelectedAccountingExercise)
+        {
+            return;
+        }
+
+        DialogKind = "precheck-close-exercise";
+    }
+
+    [RelayCommand]
+    private async Task ShowLockExercisePrecheckAsync()
+    {
+        if (!CanLockSelectedAccountingExercise)
+        {
+            return;
+        }
+
+        await LoadAccountingExercisesAsync();
+        if (HasFiscalPeriodsError || !CanLockSelectedAccountingExercise)
+        {
+            return;
+        }
+
+        DialogKind = "precheck-lock-exercise";
+    }
+
+    [RelayCommand]
+    private async Task CreateAccountingExerciseAsync()
+    {
+        if (!CanManageFiscalPeriods)
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(ExerciseCode)
+            || ExerciseStartDate is not { } startDateValue
+            || ExerciseEndDate is not { } endDateValue)
+        {
+            FiscalPeriodsError = "Le code et les deux dates de l’exercice sont obligatoires.";
+            FiscalPeriodsFeedback = string.Empty;
+            return;
+        }
+
+        var startDate = DateOnly.FromDateTime(startDateValue.DateTime);
+        var endDate = DateOnly.FromDateTime(endDateValue.DateTime);
+        if (endDate < startDate)
+        {
+            FiscalPeriodsError = "La date de clôture doit être égale ou postérieure à la date d’ouverture.";
+            FiscalPeriodsFeedback = string.Empty;
+            return;
+        }
+
+        if (_authenticationApiClient is null || string.IsNullOrWhiteSpace(_accessToken))
+        {
+            FiscalPeriodsError = "La session API est absente. Reconnectez-vous puis réessayez.";
+            return;
+        }
+
+        IsBusy = true;
+        FiscalPeriodsError = string.Empty;
+        FiscalPeriodsFeedback = string.Empty;
+        try
+        {
+            var created = await _authenticationApiClient.CreateAccountingExerciseAsync(
+                new AuthenticationApiClient.CreateAccountingExerciseRequest(
+                    ExerciseCode,
+                    string.IsNullOrWhiteSpace(ExerciseLabel) ? null : ExerciseLabel,
+                    startDate,
+                    endDate,
+                    ExerciseIsActive),
+                _accessToken);
+            ExerciseCode = string.Empty;
+            ExerciseLabel = string.Empty;
+            ExerciseStartDate = null;
+            ExerciseEndDate = null;
+            var activateCreatedExercise = ExerciseIsActive;
+            ExerciseIsActive = true;
+            DialogKind = string.Empty;
+            FiscalPeriodsFeedback =
+                $"L’exercice « {created.DisplayLabel} » et ses {created.Periods.Count} période(s) ont été créés"
+                + (activateCreatedExercise ? " et activés." : " en état clôturé.");
+            await LoadAccountingExercisesAsync(preferOpen: activateCreatedExercise);
+            if (!activateCreatedExercise)
+            {
+                SelectedAccountingExercise = AccountingExercises.FirstOrDefault(exercise => exercise.Id == created.Id);
+            }
+        }
+        catch (Exception exception) when (IsFiscalApiException(exception))
+        {
+            FiscalPeriodsError = FormatFiscalApiError("POST /api/accounting/exercises", exception);
+            Debug.WriteLine(exception);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task CloseAccountingExerciseAsync()
+    {
+        if (!CanCloseSelectedAccountingExercise || SelectedAccountingExercise is null)
+        {
+            return;
+        }
+
+        await RunAccountingExerciseActionAsync(
+            $"POST /api/accounting/exercises/{SelectedAccountingExercise.Id}/close",
+            () => _authenticationApiClient!.CloseAccountingExerciseAsync(
+                SelectedAccountingExercise.Id, _accessToken!),
+            $"L’exercice « {SelectedAccountingExercise.DisplayLabel} » est clôturé.");
+        if (!HasFiscalPeriodsError)
+        {
+            DialogKind = string.Empty;
+        }
+    }
+
+    [RelayCommand]
+    private async Task LockAccountingExerciseAsync()
+    {
+        if (!CanLockSelectedAccountingExercise || SelectedAccountingExercise is null)
+        {
+            return;
+        }
+
+        await RunAccountingExerciseActionAsync(
+            $"POST /api/accounting/exercises/{SelectedAccountingExercise.Id}/lock",
+            () => _authenticationApiClient!.LockAccountingExerciseAsync(
+                SelectedAccountingExercise.Id, _accessToken!),
+            $"L’exercice « {SelectedAccountingExercise.DisplayLabel} » est verrouillé.");
+        if (!HasFiscalPeriodsError)
+        {
+            DialogKind = string.Empty;
+        }
+    }
+
+    [RelayCommand]
+    private async Task ClosePastAccountingPeriodsAsync()
+    {
+        if (!CanClosePastPeriods || SelectedAccountingExercise is null)
+        {
+            return;
+        }
+
+        var exercise = SelectedAccountingExercise;
+        await RunAccountingExerciseActionAsync(
+            $"POST /api/accounting/exercises/{exercise.Id}/periods/close-past",
+            () => _authenticationApiClient!.ClosePastAccountingPeriodsAsync(exercise.Id, _accessToken!),
+            $"Les périodes échues ouvertes de l’exercice « {exercise.DisplayLabel} » ont été fermées.");
+    }
+
+    [RelayCommand]
+    private void ShowAllPeriods() => PeriodFilter = "ALL";
+
+    [RelayCommand]
+    private void ShowOpenPeriods() => PeriodFilter = "OPEN";
+
+    [RelayCommand]
+    private void ShowClosedPeriods() => PeriodFilter = "CLOSED";
+
+    [RelayCommand]
+    private void ShowPeriodsWithEntries() => PeriodFilter = "ENTRIES";
+
+    [RelayCommand]
+    private async Task ToggleAccountingPeriodAsync(AuthenticationApiClient.AccountingPeriod? period)
+    {
+        if (!CanManageSelectedAccountingExercise || SelectedAccountingExercise is null || period is null)
+        {
+            return;
+        }
+
+        await RunAccountingExerciseActionAsync(
+            $"PATCH /api/accounting/exercises/{SelectedAccountingExercise.Id}/periods/{period.Id}",
+            () => _authenticationApiClient!.SetAccountingPeriodStatusAsync(
+                SelectedAccountingExercise.Id,
+                period.Id,
+                !period.IsOpen,
+                _accessToken!),
+            $"La période {period.Number} est maintenant {(period.IsOpen ? "fermée" : "ouverte")}.");
+    }
 
     [RelayCommand]
     private void ShowCreateRoleDialog()
@@ -772,6 +1105,12 @@ public partial class AdminPageViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsRoleDeleteDialog));
         OnPropertyChanged(nameof(IsResetPasswordDialog));
         OnPropertyChanged(nameof(IsUserDeletionDialog));
+        OnPropertyChanged(nameof(IsCreateAccountingExerciseDialog));
+        OnPropertyChanged(nameof(IsCloseExercisePrecheckDialog));
+        OnPropertyChanged(nameof(IsLockExercisePrecheckDialog));
+        OnPropertyChanged(nameof(CanConfirmExerciseClose));
+        OnPropertyChanged(nameof(CanConfirmExerciseLock));
+        OnPropertyChanged(nameof(HasProvisionalEntriesToClose));
         OnPropertyChanged(nameof(DialogTitle));
     }
 
@@ -818,6 +1157,7 @@ public partial class AdminPageViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsRolesEmpty));
         OnPropertyChanged(nameof(IsNotLoading));
         OnPropertyChanged(nameof(CanSaveRole));
+        NotifyFiscalPeriodProperties();
     }
 
     partial void OnIsBusyChanged(bool value)
@@ -828,7 +1168,48 @@ public partial class AdminPageViewModel : ViewModelBase
         OnPropertyChanged(nameof(CanAssignRoles));
         OnPropertyChanged(nameof(IsNotLoading));
         OnPropertyChanged(nameof(CanSaveRole));
+        NotifyFiscalPeriodProperties();
     }
+
+    partial void OnAccountingExercisesChanged(
+        ObservableCollection<AuthenticationApiClient.AccountingExercise> value)
+    {
+        OnPropertyChanged(nameof(HasAccountingExercises));
+        OnPropertyChanged(nameof(IsAccountingExercisesEmpty));
+        OnPropertyChanged(nameof(IsAccountingExerciseSelectionEmpty));
+        OnPropertyChanged(nameof(ActiveExerciseSummary));
+        OnPropertyChanged(nameof(TotalExercisesSummary));
+        NotifyFiscalPeriodProperties();
+    }
+
+    partial void OnSelectedAccountingExerciseChanged(
+        AuthenticationApiClient.AccountingExercise? value)
+    {
+        RefreshFilteredAccountingPeriods();
+        NotifyFiscalPeriodProperties();
+    }
+
+    partial void OnPeriodFilterChanged(string value)
+    {
+        RefreshFilteredAccountingPeriods();
+        OnPropertyChanged(nameof(IsAllPeriodsFilter));
+        OnPropertyChanged(nameof(IsOpenPeriodsFilter));
+        OnPropertyChanged(nameof(IsClosedPeriodsFilter));
+        OnPropertyChanged(nameof(IsEntriesPeriodsFilter));
+    }
+
+    partial void OnFilteredAccountingPeriodsChanged(
+        ObservableCollection<AuthenticationApiClient.AccountingPeriod> value)
+    {
+        OnPropertyChanged(nameof(HasAccountingPeriods));
+        OnPropertyChanged(nameof(IsFilteredAccountingPeriodsEmpty));
+    }
+
+    partial void OnFiscalPeriodsFeedbackChanged(string value) =>
+        OnPropertyChanged(nameof(HasFiscalPeriodsFeedback));
+
+    partial void OnFiscalPeriodsErrorChanged(string value) =>
+        OnPropertyChanged(nameof(HasFiscalPeriodsError));
 
     partial void OnFeedbackMessageChanged(string value) =>
         OnPropertyChanged(nameof(HasFeedback));
@@ -980,6 +1361,89 @@ public partial class AdminPageViewModel : ViewModelBase
         }
     }
 
+    private async Task LoadAccountingExercisesAsync(bool preferOpen = false)
+    {
+        if (_authenticationApiClient is null || string.IsNullOrWhiteSpace(_accessToken))
+        {
+            FiscalPeriodsError = "La session API est absente. Reconnectez-vous puis réessayez.";
+            return;
+        }
+
+        var selectedId = SelectedAccountingExercise?.Id;
+        IsLoading = true;
+        FiscalPeriodsError = string.Empty;
+        try
+        {
+            var exercises = await _authenticationApiClient.GetAccountingExercisesAsync(_accessToken);
+            AccountingExercises = new ObservableCollection<AuthenticationApiClient.AccountingExercise>(exercises);
+            SelectedAccountingExercise = (!preferOpen && selectedId is not null
+                    ? exercises.FirstOrDefault(exercise => exercise.Id == selectedId)
+                    : null)
+                ?? exercises.FirstOrDefault(exercise => exercise.Status == "OUVERT");
+
+            if (_refreshAccountingExercises is not null)
+            {
+                await _refreshAccountingExercises();
+            }
+        }
+        catch (Exception exception) when (IsFiscalApiException(exception))
+        {
+            FiscalPeriodsError = FormatFiscalApiError("GET /api/accounting/exercises", exception);
+            Debug.WriteLine(exception);
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private async Task RunAccountingExerciseActionAsync(
+        string endpoint,
+        Func<Task<AuthenticationApiClient.AccountingExercise>> operation,
+        string successMessage)
+    {
+        if (_authenticationApiClient is null || string.IsNullOrWhiteSpace(_accessToken))
+        {
+            FiscalPeriodsError = "La session API est absente. Reconnectez-vous puis réessayez.";
+            return;
+        }
+
+        IsBusy = true;
+        FiscalPeriodsError = string.Empty;
+        FiscalPeriodsFeedback = string.Empty;
+        try
+        {
+            await operation();
+            FiscalPeriodsFeedback = successMessage;
+            await LoadAccountingExercisesAsync(preferOpen: false);
+        }
+        catch (Exception exception) when (IsFiscalApiException(exception))
+        {
+            FiscalPeriodsError = FormatFiscalApiError(endpoint, exception);
+            Debug.WriteLine(exception);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private static bool IsFiscalApiException(Exception exception) =>
+        exception is AuthenticationApiException
+            or HttpRequestException
+            or JsonException
+            or InvalidDataException;
+
+    private static string FormatFiscalApiError(string endpoint, Exception exception) =>
+        exception switch
+        {
+            AuthenticationApiException api => FormatApiError(endpoint, api),
+            HttpRequestException http => FormatHttpError(endpoint, http),
+            JsonException json => $"{endpoint} : réponse JSON invalide ({json.Message})",
+            InvalidDataException data => $"{endpoint} : {data.Message}",
+            _ => $"{endpoint} a échoué."
+        };
+
     private void SetSelectedRoles(AuthenticationApiClient.UserAccount user)
     {
         foreach (var role in RoleOptions)
@@ -1002,7 +1466,44 @@ public partial class AdminPageViewModel : ViewModelBase
         {
             IsReadOnly = isReadOnly;
             OnPropertyChanged(nameof(CanManageUsers));
+            NotifyFiscalPeriodProperties();
         }
+    }
+
+    private void NotifyFiscalPeriodProperties()
+    {
+        OnPropertyChanged(nameof(HasAccountingPeriods));
+        OnPropertyChanged(nameof(HasAnyAccountingPeriods));
+        OnPropertyChanged(nameof(HasSelectedAccountingExercise));
+        OnPropertyChanged(nameof(IsAccountingExerciseSelectionEmpty));
+        OnPropertyChanged(nameof(IsAccountingPeriodsEmpty));
+        OnPropertyChanged(nameof(IsFilteredAccountingPeriodsEmpty));
+        OnPropertyChanged(nameof(AccountingPeriodsTitle));
+        OnPropertyChanged(nameof(OpenPeriodsSummary));
+        OnPropertyChanged(nameof(ExerciseEndDateSummary));
+        OnPropertyChanged(nameof(PastOpenPeriodsCount));
+        OnPropertyChanged(nameof(CanManageFiscalPeriods));
+        OnPropertyChanged(nameof(CanCreateAccountingExercise));
+        OnPropertyChanged(nameof(CanCloseSelectedAccountingExercise));
+        OnPropertyChanged(nameof(CanLockSelectedAccountingExercise));
+        OnPropertyChanged(nameof(CanManageSelectedAccountingExercise));
+        OnPropertyChanged(nameof(CanClosePastPeriods));
+        OnPropertyChanged(nameof(CanConfirmExerciseClose));
+        OnPropertyChanged(nameof(CanConfirmExerciseLock));
+        OnPropertyChanged(nameof(HasProvisionalEntriesToClose));
+    }
+
+    private void RefreshFilteredAccountingPeriods()
+    {
+        var periods = SelectedAccountingExercise?.Periods ?? Array.Empty<AuthenticationApiClient.AccountingPeriod>();
+        var filtered = PeriodFilter switch
+        {
+            "OPEN" => periods.Where(period => period.IsOpen),
+            "CLOSED" => periods.Where(period => !period.IsOpen),
+            "ENTRIES" => periods.Where(period => period.EntryCount > 0),
+            _ => periods
+        };
+        FilteredAccountingPeriods = new ObservableCollection<AuthenticationApiClient.AccountingPeriod>(filtered);
     }
 
     private void ReplaceUser(AuthenticationApiClient.UserAccount updated)

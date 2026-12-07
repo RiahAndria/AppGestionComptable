@@ -149,6 +149,57 @@ public sealed class AuthenticationApiClient
         SendAuthorizedAsync<IReadOnlyList<PermissionAccount>>(
             HttpMethod.Get, "api/roles/permissions", accessToken, null, cancellationToken);
 
+    public Task<IReadOnlyList<AccountingExercise>> GetAccountingExercisesAsync(
+        string accessToken,
+        CancellationToken cancellationToken = default) =>
+        SendAuthorizedAsync<IReadOnlyList<AccountingExercise>>(
+            HttpMethod.Get, "api/accounting/exercises", accessToken, null, cancellationToken);
+
+    public Task<AccountingExercise> CreateAccountingExerciseAsync(
+        CreateAccountingExerciseRequest request,
+        string accessToken,
+        CancellationToken cancellationToken = default) =>
+        SendAuthorizedAsync<AccountingExercise>(
+            HttpMethod.Post, "api/accounting/exercises", accessToken, request, cancellationToken);
+
+    public Task<AccountingExercise> CloseAccountingExerciseAsync(
+        int exerciseId,
+        string accessToken,
+        CancellationToken cancellationToken = default) =>
+        SendAuthorizedAsync<AccountingExercise>(
+            HttpMethod.Post, $"api/accounting/exercises/{exerciseId}/close", accessToken, null, cancellationToken);
+
+    public Task<AccountingExercise> LockAccountingExerciseAsync(
+        int exerciseId,
+        string accessToken,
+        CancellationToken cancellationToken = default) =>
+        SendAuthorizedAsync<AccountingExercise>(
+            HttpMethod.Post, $"api/accounting/exercises/{exerciseId}/lock", accessToken, null, cancellationToken);
+
+    public Task<AccountingExercise> ClosePastAccountingPeriodsAsync(
+        int exerciseId,
+        string accessToken,
+        CancellationToken cancellationToken = default) =>
+        SendAuthorizedAsync<AccountingExercise>(
+            HttpMethod.Post,
+            $"api/accounting/exercises/{exerciseId}/periods/close-past",
+            accessToken,
+            null,
+            cancellationToken);
+
+    public Task<AccountingExercise> SetAccountingPeriodStatusAsync(
+        int exerciseId,
+        int periodId,
+        bool isOpen,
+        string accessToken,
+        CancellationToken cancellationToken = default) =>
+        SendAuthorizedAsync<AccountingExercise>(
+            HttpMethod.Patch,
+            $"api/accounting/exercises/{exerciseId}/periods/{periodId}",
+            accessToken,
+            new SetAccountingPeriodStatusRequest(isOpen),
+            cancellationToken);
+
     public Task<RoleAccount> SaveRoleAsync(
         RoleSaveRequest role,
         int? roleId,
@@ -425,6 +476,71 @@ public sealed class AuthenticationApiClient
         bool IsSystem = false)
     {
         public bool CanDelete => !IsSystem && AssignedUserCount == 0;
+    }
+
+    public sealed record CreateAccountingExerciseRequest(
+        string Code,
+        string? Label,
+        DateOnly StartDate,
+        DateOnly EndDate,
+        bool IsActive = true);
+
+    public sealed record SetAccountingPeriodStatusRequest(bool IsOpen);
+
+    public sealed record AccountingExercise(
+        int Id,
+        string Code,
+        string? Label,
+        DateOnly StartDate,
+        DateOnly EndDate,
+        string Status,
+        DateTimeOffset? LockedAt,
+        string? LockedBy,
+        int ProvisionalEntryCount,
+        IReadOnlyList<AccountingPeriod> Periods)
+    {
+        public string DisplayLabel => string.IsNullOrWhiteSpace(Label) ? Code : $"{Code} — {Label}";
+
+        public string StartDateLabel => StartDate.ToString("dd/MM/yyyy");
+
+        public string EndDateLabel => EndDate.ToString("dd/MM/yyyy");
+
+        public string StatusLabel => Status switch
+        {
+            "OUVERT" => "Ouvert",
+            "CLOTURE" => "Clôturé",
+            "VERROUILLE" => "Verrouillé",
+            _ => Status
+        };
+    }
+
+    public sealed record AccountingPeriod(
+        int Id,
+        int Number,
+        DateOnly StartDate,
+        DateOnly EndDate,
+        string Status,
+        int EntryCount,
+        int ProvisionalEntryCount)
+    {
+        public string MonthLabel
+        {
+            get
+            {
+                var culture = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
+                return culture.TextInfo.ToTitleCase(StartDate.ToString("MMMM yyyy", culture));
+            }
+        }
+
+        public string StartDateLabel => StartDate.ToString("dd/MM/yyyy");
+
+        public string EndDateLabel => EndDate.ToString("dd/MM/yyyy");
+
+        public string StatusLabel => Status;
+
+        public string ToggleLabel => Status == "OUVERTE" ? "Fermer" : "Rouvrir";
+
+        public bool IsOpen => Status == "OUVERTE";
     }
 
     public sealed record PermissionAccount(string Code, string Module, string Action, string Label);

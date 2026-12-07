@@ -2,6 +2,7 @@
 @token = {{login.response.body.accessToken}}
 @userId = 1
 @roleId = 2
+@exerciseCode = EX-2027
 
 ### Use an ID returned here; ADMIN (role ID 1) is intentionally unavailable at registration
 GET {{baseUrl}}/api/auth/registration-roles
@@ -109,4 +110,47 @@ Content-Type: application/json
 
 ### Sign out and revoke the bearer token
 POST {{baseUrl}}/api/auth/logout
+Authorization: Bearer {{token}}
+
+### List exercises and their generated monthly periods
+GET {{baseUrl}}/api/accounting/exercises
+Authorization: Bearer {{token}}
+
+### Create an exercise (period count follows the inclusive month range)
+# @name createExercise
+POST {{baseUrl}}/api/accounting/exercises
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "code": "{{exerciseCode}}",
+  "label": "Exercice 2027",
+  "startDate": "2027-01-01",
+  "endDate": "2027-09-30",
+  "isActive": true
+}
+
+### Get exercise details
+GET {{baseUrl}}/api/accounting/exercises/{{createExercise.response.body.id}}
+Authorization: Bearer {{token}}
+
+### Close the first period (use only while its exercise is open)
+PATCH {{baseUrl}}/api/accounting/exercises/{{createExercise.response.body.id}}/periods/{{createExercise.response.body.periods[0].id}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "isOpen": false
+}
+
+### Close all open periods ending before today
+POST {{baseUrl}}/api/accounting/exercises/{{createExercise.response.body.id}}/periods/close-past
+Authorization: Bearer {{token}}
+
+### Close the exercise; returns 409 if provisional entries remain
+POST {{baseUrl}}/api/accounting/exercises/{{createExercise.response.body.id}}/close
+Authorization: Bearer {{token}}
+
+### Lock the closed exercise
+POST {{baseUrl}}/api/accounting/exercises/{{createExercise.response.body.id}}/lock
 Authorization: Bearer {{token}}
